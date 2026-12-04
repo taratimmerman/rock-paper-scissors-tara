@@ -1931,6 +1931,7 @@ var _viewDefault = parcelHelpers.interopDefault(_view);
 var _dataUtils = require("../../utils/dataUtils");
 var _imageUtils = require("../../utils/imageUtils");
 var _i18N = require("../../utils/i18n");
+var _renderCardInner = require("../../components/card/renderCardInner");
 const ARENA_ANNOUNCEMENT_TRANSLATION_KEYS = {
     DOUBLE_KO: "arena_doubleKo",
     TIE: "arena_tie",
@@ -1949,19 +1950,25 @@ class ArenaView extends (0, _viewDefault.default) {
         if (phase === "waiting") return `<div class="arena-content" inert></div>`;
         const isFullyRevealed = phase === "combat" || phase === "result";
         const positionClass = isFullyRevealed ? "slide-in" : "";
-        const flipClass = isFullyRevealed ? "is-flipped" : "";
         const getStanceClass = (moveId)=>{
             return phase === "combat" && moveId ? `stance-${moveId}` : "";
         };
-        const getCardContent = (moveId)=>{
-            if (!moveId) return `<div class="icon">\u{2753}</div><div class="label">Waiting...</div>`;
+        const getCardContent = (theme, backImage, moveId)=>{
+            if (!moveId) return (0, _renderCardInner.renderCardInner)({
+                theme,
+                backImage,
+                flipped: isFullyRevealed
+            });
             const moveData = (0, _dataUtils.PLAYER_MOVES_DATA).find((m)=>m.id === moveId);
             const icon = moveData ? moveData.icon : "\u2753";
             const label = moveData ? moveData.text : moveId;
-            return `
-    <div class="icon">${(0, _imageUtils.renderIcon)(icon)}</div>
-    <div class="label">${label}</div>
-  `;
+            return (0, _renderCardInner.renderCardInner)({
+                theme,
+                backImage,
+                iconMarkup: (0, _imageUtils.renderIcon)(icon),
+                label,
+                flipped: isFullyRevealed
+            });
         };
         const playerStanceClass = getStanceClass(playerMoveId);
         const computerStanceClass = getStanceClass(computerMoveId);
@@ -1973,37 +1980,13 @@ class ArenaView extends (0, _viewDefault.default) {
         
         <div id="move-reveal">
           <div id="reveal-player" class="card entering-player ${positionClass} ${playerStanceClass}" style="--facing: 1;">
-            <div class="card-inner ${flipClass}">
-              <div class="card-back player-theme">
-                <img
-                  src="${(0, _dataUtils.CARD_BACKS_DATABASE).PLAYER.image}"
-                  alt=""
-                  class="card-back-image"
-                  aria-hidden="true"
-                />
-              </div>
-              <div class="card-front player-theme">
-                ${getCardContent(playerMoveId)}
-              </div>
-            </div>
+            ${getCardContent("player", (0, _dataUtils.CARD_BACKS_DATABASE).PLAYER.image, playerMoveId)}
           </div>
 
           <div class="vs-label">VS</div>
 
           <div id="reveal-computer" class="card entering-computer ${positionClass} ${computerStanceClass}" style="--facing: -1;">
-            <div class="card-inner ${flipClass}">
-              <div class="card-back computer-theme">
-                <img
-                  src="${(0, _dataUtils.CARD_BACKS_DATABASE).COMPUTER.image}"
-                  alt=""
-                  class="card-back-image"
-                  aria-hidden="true"
-                />
-              </div>
-              <div class="card-front computer-theme">
-                 ${getCardContent(computerMoveId)}
-              </div>
-            </div>
+            ${getCardContent("computer", (0, _dataUtils.CARD_BACKS_DATABASE).COMPUTER.image, computerMoveId)}
           </div>
         </div>
       </div>
@@ -2207,7 +2190,7 @@ class ArenaView extends (0, _viewDefault.default) {
 }
 exports.default = ArenaView;
 
-},{"../View":"dvzuG","../../utils/dataUtils":"hnBcW","../../utils/imageUtils":"3rXs5","../../utils/i18n":"8qZcS","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"dvzuG":[function(require,module,exports,__globalThis) {
+},{"../View":"dvzuG","../../utils/dataUtils":"hnBcW","../../utils/imageUtils":"3rXs5","../../utils/i18n":"8qZcS","../../components/card/renderCardInner":"8AGxh","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"dvzuG":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 class View {
@@ -2356,13 +2339,37 @@ function t(key, variables) {
 },{"../locales/en.json":"6L9RB","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"6L9RB":[function(require,module,exports,__globalThis) {
 module.exports = JSON.parse("{\"arena_doubleKo\":\"MUTUAL DESTRUCTION!\",\"arena_gameDraw\":\"GAME OVER! IT'S A DRAW!\",\"arena_gameLose\":\"GAME OVER! YOU LOSE!\",\"arena_gameWin\":\"GAME OVER! YOU WIN!\",\"arena_matchDoubleKo\":\"DOUBLE KO! NOBODY WINS!\",\"arena_matchDraw\":\"IT'S A DRAW! NOBODY WINS!\",\"arena_matchWinner\":\"{{winner}} WON THE MATCH!\",\"arena_roundWin\":\"{{winner}} LANDS A BLOW!\",\"arena_tie\":\"IT'S A TIE!\",\"status_choose\":\"Choose your attack!\",\"status_lockIn\":\"Locking in move...\",\"status_matchLimitReached\":\"Match limit reached. Game over.\",\"status_prepare\":\"Prepare your next move...\",\"status_roundLimitReached\":\"Round limit reached. Match resolved by remaining health.\",\"status_ready\":\"Get ready...\",\"status_roundResult\":\"You played {{playerMove}}. Computer played {{computerMove}}.\"}");
 
-},{}],"h40xR":[function(require,module,exports,__globalThis) {
+},{}],"8AGxh":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "renderCardInner", ()=>renderCardInner);
+function renderCardInner({ theme, backImage, iconMarkup = "\u2753", label = "Waiting...", flipped = false }) {
+    return `
+    <div class="card-inner${flipped ? " is-flipped" : ""}">
+      <div class="card-back ${theme}-theme">
+        <img
+          src="${backImage}"
+          alt=""
+          class="card-back-image"
+          aria-hidden="true"
+        />
+      </div>
+      <div class="card-front ${theme}-theme">
+        <span class="icon" aria-hidden="true">${iconMarkup}</span>
+        <span class="label">${label}</span>
+      </div>
+    </div>
+  `;
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"h40xR":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 var _view = require("../View");
 var _viewDefault = parcelHelpers.interopDefault(_view);
 var _dataUtils = require("../../utils/dataUtils");
 var _imageUtils = require("../../utils/imageUtils");
+var _renderCardInner = require("../../components/card/renderCardInner");
 class ControlsView extends (0, _viewDefault.default) {
     _moveHandler;
     _isFaceUp = false;
@@ -2399,27 +2406,19 @@ class ControlsView extends (0, _viewDefault.default) {
       <div id="choices" role="group" aria-label="Select your move">
         ${moves.map((move)=>{
             const isRuleDisabled = move.id === "tara" && !taraIsEnabled;
-            const flipClass = this._isFaceUp ? "is-flipped" : "";
             return `
             <button
               id="${move.id}"
               class="card-button"
               ${isRuleDisabled ? "disabled" : ""}
             >
-              <div class="card-inner ${flipClass}">
-                <div class="card-back player-theme">
-                  <img
-                    src="${(0, _dataUtils.CARD_BACKS_DATABASE).PLAYER.image}"
-                    alt=""
-                    class="card-back-image"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div class="card-front player-theme">
-                  <span class="icon" aria-hidden="true">${(0, _imageUtils.renderIcon)(move.icon)}</span>
-                  <span class="label">${move.text}</span>
-                </div>
-              </div>
+              ${(0, _renderCardInner.renderCardInner)({
+                theme: "player",
+                backImage: (0, _dataUtils.CARD_BACKS_DATABASE).PLAYER.image,
+                iconMarkup: (0, _imageUtils.renderIcon)(move.icon),
+                label: move.text,
+                flipped: this._isFaceUp
+            })}
             </button>`;
         }).join("")}
       </div>`;
@@ -2461,7 +2460,7 @@ class ControlsView extends (0, _viewDefault.default) {
 }
 exports.default = ControlsView;
 
-},{"../View":"dvzuG","../../utils/dataUtils":"hnBcW","../../utils/imageUtils":"3rXs5","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"6jvBq":[function(require,module,exports,__globalThis) {
+},{"../View":"dvzuG","../../utils/dataUtils":"hnBcW","../../utils/imageUtils":"3rXs5","../../components/card/renderCardInner":"8AGxh","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"6jvBq":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 var _view = require("../View");
