@@ -24,9 +24,11 @@
 .common-move-label {
   font-size: 0.65rem;
   font-weight: 700;
-  color: var(--color-label);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-variant: small-caps;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.08em;
 }
 
 /* The actual "slot" placeholder */
@@ -44,6 +46,22 @@
   border-radius: var(--radius-sm);
   box-shadow: inset 0 1px 3px var(--color-shadow-soft);
   transition: all 0.3s ease;
+}
+
+#player-stats .common-move-slot {
+  border-color: var(--color-player-inner-frame);
+  background-color: var(--color-panel-background);
+  box-shadow:
+    inset 0 0 0 1px var(--color-player-outer-border),
+    inset 0 1px 3px var(--color-shadow);
+}
+
+#computer-stats .common-move-slot {
+  border-color: var(--color-computer-inner-frame);
+  background-color: var(--color-panel-background);
+  box-shadow:
+    inset 0 0 0 1px var(--color-computer-outer-border),
+    inset 0 1px 3px var(--color-shadow);
 }
 
 .common-icon-slot {
