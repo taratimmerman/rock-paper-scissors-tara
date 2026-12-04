@@ -47,6 +47,44 @@
   --color-shadow-soft: rgba(0, 0, 0, 0.1);
   --color-modal-backdrop: rgba(0, 0, 0, 0.58);
 
+  /* Retro cabinet frame */
+  --color-frame-bezel-outer: #38666b;
+  --color-frame-bezel-inner: #4d9da2;
+  --color-frame-bezel-highlight: #73d6d5;
+
+  /* Dark cabinet panels and board */
+  --color-panel-background: #10191c;
+  --color-panel-border: #3b7379;
+  --color-panel-label-text: #c9fcf7;
+  --color-board-background: #081316;
+  --color-board-grid-line: rgba(96, 221, 225, 0.18);
+
+  /* Decorative card-art swatches sampled from the pixel cards */
+  --color-player-outer-border: #06163c;
+  --color-player-inner-frame: #78afff;
+  --color-player-field: #4682ff;
+  --color-computer-outer-border: #3c0608;
+  --color-computer-inner-frame: #ff7878;
+  --color-computer-field: #ff3c3c;
+
+  /* Button fills pair with the existing --color-primary-contrast */
+  --color-button-fill: #176b65;
+  --color-button-border: #10504b;
+  --color-button-hover: #10504b;
+  --color-button-pressed: #0d4742;
+  --color-button-focus-ring: #0c9ca5;
+  --color-button-disabled: #657b77;
+
+  /* Page backdrop */
+  --color-backdrop-base: #e8f4f2;
+  --color-backdrop-pattern-dot: rgba(28, 105, 111, 0.14);
+  --color-backdrop-glow: rgba(37, 170, 174, 0.18);
+
+  /* Existing font stacks, ready for the later pixel-font swap */
+  --font-display: sans-serif;
+  --font-ui: sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
   /* Spacing & Layout */
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -100,6 +138,44 @@
   --color-shadow: rgba(0, 0, 0, 0.48);
   --color-shadow-soft: rgba(0, 0, 0, 0.28);
   --color-modal-backdrop: rgba(0, 0, 0, 0.72);
+
+  /* Retro cabinet frame */
+  --color-frame-bezel-outer: #163a40;
+  --color-frame-bezel-inner: #1d5e66;
+  --color-frame-bezel-highlight: #57c8cd;
+
+  /* Dark cabinet panels and board */
+  --color-panel-background: #0c1518;
+  --color-panel-border: #28676d;
+  --color-panel-label-text: #d9fbf8;
+  --color-board-background: #060d0f;
+  --color-board-grid-line: rgba(85, 204, 211, 0.2);
+
+  /* Decorative card-art swatches sampled from the pixel cards */
+  --color-player-outer-border: #06163c;
+  --color-player-inner-frame: #78afff;
+  --color-player-field: #4682ff;
+  --color-computer-outer-border: #3c0608;
+  --color-computer-inner-frame: #ff7878;
+  --color-computer-field: #ff3c3c;
+
+  /* Button fills pair with the existing --color-primary-contrast */
+  --color-button-fill: #61b8a8;
+  --color-button-border: #469d8e;
+  --color-button-hover: #79c8b9;
+  --color-button-pressed: #469d8e;
+  --color-button-focus-ring: #76f0e8;
+  --color-button-disabled: #a3b9b3;
+
+  /* Page backdrop */
+  --color-backdrop-base: #070d0f;
+  --color-backdrop-pattern-dot: rgba(101, 218, 222, 0.14);
+  --color-backdrop-glow: rgba(27, 159, 169, 0.2);
+
+  /* Existing font stacks, ready for the later pixel-font swap */
+  --font-display: sans-serif;
+  --font-ui: sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -133,6 +209,44 @@
     --color-shadow: rgba(0, 0, 0, 0.48);
     --color-shadow-soft: rgba(0, 0, 0, 0.28);
     --color-modal-backdrop: rgba(0, 0, 0, 0.72);
+
+    /* Retro cabinet frame */
+    --color-frame-bezel-outer: #163a40;
+    --color-frame-bezel-inner: #1d5e66;
+    --color-frame-bezel-highlight: #57c8cd;
+
+    /* Dark cabinet panels and board */
+    --color-panel-background: #0c1518;
+    --color-panel-border: #28676d;
+    --color-panel-label-text: #d9fbf8;
+    --color-board-background: #060d0f;
+    --color-board-grid-line: rgba(85, 204, 211, 0.2);
+
+    /* Decorative card-art swatches sampled from the pixel cards */
+    --color-player-outer-border: #06163c;
+    --color-player-inner-frame: #78afff;
+    --color-player-field: #4682ff;
+    --color-computer-outer-border: #3c0608;
+    --color-computer-inner-frame: #ff7878;
+    --color-computer-field: #ff3c3c;
+
+    /* Button fills pair with the existing --color-primary-contrast */
+    --color-button-fill: #61b8a8;
+    --color-button-border: #469d8e;
+    --color-button-hover: #79c8b9;
+    --color-button-pressed: #469d8e;
+    --color-button-focus-ring: #76f0e8;
+    --color-button-disabled: #a3b9b3;
+
+    /* Page backdrop */
+    --color-backdrop-base: #070d0f;
+    --color-backdrop-pattern-dot: rgba(101, 218, 222, 0.14);
+    --color-backdrop-glow: rgba(27, 159, 169, 0.2);
+
+    /* Existing font stacks, ready for the later pixel-font swap */
+    --font-display: sans-serif;
+    --font-ui: sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 }
 
