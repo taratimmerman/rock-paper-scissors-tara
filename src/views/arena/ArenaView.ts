@@ -17,6 +17,7 @@ import {
 } from "../../utils/dataObjectUtils";
 import { renderIcon } from "../../utils/imageUtils";
 import { t, TranslationKey } from "../../utils/i18n";
+import { renderCardInner } from "../../components/card/renderCardInner";
 
 const ARENA_ANNOUNCEMENT_TRANSLATION_KEYS = {
   DOUBLE_KO: "arena_doubleKo",
@@ -55,25 +56,34 @@ export default class ArenaView
     const isFullyRevealed = phase === "combat" || phase === "result";
 
     const positionClass = isFullyRevealed ? "slide-in" : "";
-    const flipClass = isFullyRevealed ? "is-flipped" : "";
 
     const getStanceClass = (moveId: string | null | undefined): string => {
       return phase === "combat" && moveId ? `stance-${moveId}` : "";
     };
 
-    const getCardContent = (moveId: string | null | undefined) => {
+    const getCardContent = (
+      theme: "player" | "computer",
+      backImage: string,
+      moveId: string | null | undefined,
+    ) => {
       if (!moveId) {
-        return `<div class="icon">❓</div><div class="label">Waiting...</div>`;
+        return renderCardInner({
+          theme,
+          backImage,
+          flipped: isFullyRevealed,
+        });
       }
-
       const moveData = PLAYER_MOVES_DATA.find((m) => m.id === moveId);
       const icon = moveData ? moveData.icon : "❓";
       const label = moveData ? moveData.text : moveId;
 
-      return `
-    <div class="icon">${renderIcon(icon)}</div>
-    <div class="label">${label}</div>
-  `;
+      return renderCardInner({
+        theme,
+        backImage,
+        iconMarkup: renderIcon(icon),
+        label,
+        flipped: isFullyRevealed,
+      });
     };
 
     const playerStanceClass = getStanceClass(playerMoveId);
@@ -87,37 +97,13 @@ export default class ArenaView
         
         <div id="move-reveal">
           <div id="reveal-player" class="card entering-player ${positionClass} ${playerStanceClass}" style="--facing: 1;">
-            <div class="card-inner ${flipClass}">
-              <div class="card-back player-theme">
-                <img
-                  src="${CARD_BACKS_DATABASE.PLAYER.image}"
-                  alt=""
-                  class="card-back-image"
-                  aria-hidden="true"
-                />
-              </div>
-              <div class="card-front player-theme">
-                ${getCardContent(playerMoveId)}
-              </div>
-            </div>
+            ${getCardContent("player", CARD_BACKS_DATABASE.PLAYER.image, playerMoveId)}
           </div>
 
           <div class="vs-label">VS</div>
 
           <div id="reveal-computer" class="card entering-computer ${positionClass} ${computerStanceClass}" style="--facing: -1;">
-            <div class="card-inner ${flipClass}">
-              <div class="card-back computer-theme">
-                <img
-                  src="${CARD_BACKS_DATABASE.COMPUTER.image}"
-                  alt=""
-                  class="card-back-image"
-                  aria-hidden="true"
-                />
-              </div>
-              <div class="card-front computer-theme">
-                 ${getCardContent(computerMoveId)}
-              </div>
-            </div>
+            ${getCardContent("computer", CARD_BACKS_DATABASE.COMPUTER.image, computerMoveId)}
           </div>
         </div>
       </div>

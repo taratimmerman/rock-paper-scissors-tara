@@ -3,6 +3,7 @@ import { Move } from "../../utils/dataObjectUtils";
 import { CARD_BACKS_DATABASE } from "../../utils/dataUtils";
 import { ControlsViewData, IControlsView } from "./IControlsView";
 import { renderIcon } from "../../utils/imageUtils";
+import { renderCardInner } from "../../components/card/renderCardInner";
 
 export default class ControlsView
   extends View<ControlsViewData>
@@ -60,7 +61,6 @@ export default class ControlsView
         ${moves
           .map((move) => {
             const isRuleDisabled = move.id === "tara" && !taraIsEnabled;
-            const flipClass = this._isFaceUp ? "is-flipped" : "";
 
             return `
             <button
@@ -68,20 +68,13 @@ export default class ControlsView
               class="card-button"
               ${isRuleDisabled ? "disabled" : ""}
             >
-              <div class="card-inner ${flipClass}">
-                <div class="card-back player-theme">
-                  <img
-                    src="${CARD_BACKS_DATABASE.PLAYER.image}"
-                    alt=""
-                    class="card-back-image"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div class="card-front player-theme">
-                  <span class="icon" aria-hidden="true">${renderIcon(move.icon)}</span>
-                  <span class="label">${move.text}</span>
-                </div>
-              </div>
+              ${renderCardInner({
+                theme: "player",
+                backImage: CARD_BACKS_DATABASE.PLAYER.image,
+                iconMarkup: renderIcon(move.icon),
+                label: move.text,
+                flipped: this._isFaceUp,
+              })}
             </button>`;
           })
           .join("")}
