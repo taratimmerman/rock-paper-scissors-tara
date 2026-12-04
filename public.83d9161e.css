@@ -69,6 +69,7 @@
   --font-display: sans-serif;
   --font-ui: sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --game-gap: 1rem;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -81,6 +82,12 @@
     var(--color-card-highlight) 0%,
     var(--color-card-clear) 50%,
     var(--color-card-shadow) 100%);
+}
+
+@media (width >= 768px) {
+  :root {
+    --game-gap: 2rem;
+  }
 }
 
 :root[data-theme="light"] {
@@ -255,10 +262,10 @@ main {
   padding: .5rem;
 }
 
-#game-container {
-  flex-direction: column;
+#game-container, #playfield {
   align-items: center;
-  gap: 1rem;
+  gap: var(--game-gap);
+  flex-direction: column;
   width: 100%;
   display: flex;
 }
@@ -269,7 +276,7 @@ main {
   }
 
   #game-container {
-    gap: 2rem;
+    gap: var(--game-gap);
   }
 }
 
