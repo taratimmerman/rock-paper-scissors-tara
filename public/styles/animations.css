@@ -1,0 +1,107 @@
+/* =============================================================================
+   8. MOVE ARCHETYPE ANIMATIONS
+   ============================================================================= */
+
+/* ROCK: The Heavy Slam */
+.stance-rock {
+  animation: rock-slam 0.5s cubic-bezier(0.36, 0, 0.66, -0.56) forwards;
+}
+@keyframes rock-slam {
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-40px) rotate(calc(-5deg * var(--facing, 1)));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* PAPER: The Enveloping Flow */
+.stance-paper {
+  animation: paper-float 1.2s ease-in-out infinite alternate;
+}
+@keyframes paper-float {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    transform: scale(1.1) translateY(-15px)
+      rotate(calc(2deg * var(--facing, 1)));
+  }
+}
+
+/* SCISSORS: The Sharp Strike */
+.stance-scissors {
+  animation: scissors-strike 0.3s ease-in-out 2;
+}
+@keyframes scissors-strike {
+  0% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(calc(15deg * var(--facing, 1))) scale(1.05);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+/* TARA: The Boss Presence */
+.stance-tara {
+  animation: tara-ascend 1.5s ease-in-out infinite alternate;
+}
+@keyframes tara-ascend {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-15px);
+  }
+}
+
+/* Shake effect */
+.arena-shake {
+  animation: shake 0.2s ease-in-out;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+/* Impact effect */
+.card-impact {
+  animation: impact-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  z-index: 50;
+}
+
+@keyframes impact-shake {
+  10%,
+  90% {
+    transform: translate3d(-2px, 0, 0) scale(0.95);
+  }
+  20%,
+  80% {
+    transform: translate3d(4px, 0, 0) scale(0.9);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-6px, 0, 0);
+    filter: brightness(1.5) contrast(1.2);
+  }
+  40%,
+  60% {
+    transform: translate3d(6px, 0, 0);
+  }
+}
+

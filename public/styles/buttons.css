@@ -1,0 +1,73 @@
+button {
+  font-family: inherit;
+  font-size: 1rem;
+  touch-action: manipulation;
+}
+
+button:focus {
+  outline: none;
+}
+button:focus-visible {
+  outline: 3px solid var(--color-warning);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+#play-again {
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+}
+
+.btn-primary,
+#play-again {
+  background-color: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border: 2px solid var(--color-primary);
+}
+
+.btn-primary:hover,
+#play-again:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--color-shadow-soft);
+}
+
+.btn-danger:hover {
+  background-color: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--color-shadow-soft);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--color-text);
+  border: 2px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: var(--color-primary-contrast);
+  border: 2px solid var(--color-danger);
+}
+
+.btn-primary:active,
+.btn-danger:active,
+.card-button:active {
+  transform: scale(0.98);
+  filter: brightness(0.9);
+}
