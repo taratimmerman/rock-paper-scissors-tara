@@ -786,6 +786,11 @@ button:focus-visible {
   border: 2px solid var(--color-danger);
 }
 
+.btn-primary:active, .btn-danger:active, .card-button:active {
+  filter: brightness(.9);
+  transform: scale(.98);
+}
+
 .modal {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -901,11 +906,6 @@ button:focus-visible {
   .modal[open].is-open, .modal[open].is-closing {
     animation-duration: 1ms;
   }
-}
-
-.btn-primary:active, .btn-danger:active, .card-button:active {
-  filter: brightness(.9);
-  transform: scale(.98);
 }
 
 #arena {
