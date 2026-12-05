@@ -22,6 +22,16 @@
   gap: inherit; /* Pulls the 0.5rem (or 1rem on desktop) from #arena */
   background-color: var(--color-board-background);
   background-image:
+    radial-gradient(
+      ellipse at center,
+      transparent 58%,
+      rgb(0 0 0 / 18%) 100%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      rgb(0 0 0 / 12%) 2px 3px
+    ),
     linear-gradient(
       var(--color-board-grid-line) 1px,
       transparent 1px
@@ -31,7 +41,7 @@
       var(--color-board-grid-line) 1px,
       transparent 1px
     );
-  background-size: 24px 24px;
+  background-size: auto, 100% 3px, 24px 24px, 24px 24px;
 }
 
 .arena-content:has(.card-defeated) {

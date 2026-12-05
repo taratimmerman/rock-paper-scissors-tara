@@ -1,5 +1,5 @@
 button {
-  font-family: inherit;
+  font-family: var(--font-display);
   font-size: 1rem;
   touch-action: manipulation;
 }

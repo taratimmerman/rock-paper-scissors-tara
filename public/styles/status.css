@@ -37,7 +37,7 @@
     0 0 12px var(--color-dot-matrix-glow),
     0 2px 5px var(--color-shadow-soft);
   color: var(--color-dot-matrix-ink);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-display);
   font-size: clamp(0.75rem, 3.5vw, 1rem);
   font-weight: 700;
   line-height: 1.4;
