@@ -217,6 +217,14 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   overscroll-behavior: none;
+  background-color: var(--color-backdrop-base);
+  background-image: radial-gradient(ellipse at 12% 10%,
+      var(--color-backdrop-glow),
+      transparent 34rem),
+    radial-gradient(circle,
+      var(--color-backdrop-pattern-dot) 1px,
+      transparent 1.5px);
+  background-size: auto, 24px 24px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -229,18 +237,26 @@ body {
   overflow-x: hidden;
 }
 
-body:after {
+#game-container {
+  position: relative;
+}
+
+#game-container:before, #playfield:before {
   content: "";
-  z-index: 9998;
+  z-index: 1;
   pointer-events: none;
-  background-image: repeating-linear-gradient(to right,
-      var(--color-pixel-grid) 0 1px,
-      transparent 1px 5px),
-    repeating-linear-gradient(to bottom,
-      var(--color-pixel-grid) 0 1px,
-      transparent 1px 5px);
-  position: fixed;
-  inset: 0;
+  border: 2px solid var(--color-frame-bezel-outer);
+  border-color: var(--color-frame-bezel-highlight)
+    var(--color-frame-bezel-outer)
+    var(--color-frame-bezel-outer)
+    var(--color-frame-bezel-highlight);
+  position: absolute;
+}
+
+#game-container:before {
+  box-shadow: inset 0 0 0 2px var(--color-frame-bezel-inner),
+    inset 0 0 0 4px var(--color-frame-bezel-highlight);
+  inset: -6px;
 }
 
 header, main, #result-display {
@@ -256,12 +272,27 @@ main {
   padding: .5rem;
 }
 
-#game-container, #playfield {
+#game-container {
+  align-items: center;
+  gap: var(--game-gap);
+  background-color: var(--color-frame-bezel-inner);
+  flex-direction: column;
+  width: 100%;
+  display: flex;
+}
+
+#playfield {
   align-items: center;
   gap: var(--game-gap);
   flex-direction: column;
   width: 100%;
   display: flex;
+  position: relative;
+}
+
+#playfield:before {
+  box-shadow: inset 0 0 0 2px var(--color-frame-bezel-inner);
+  inset: -4px;
 }
 
 @media (width >= 768px) {
@@ -271,6 +302,13 @@ main {
 
   #game-container {
     gap: var(--game-gap);
+    padding: var(--game-gap);
+  }
+}
+
+@media (width >= 768px) and (height >= 900px) {
+  #game-container {
+    margin-block: calc(0rem - var(--game-gap));
   }
 }
 
