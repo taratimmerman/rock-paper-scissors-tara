@@ -1,3 +1,12 @@
+@font-face {
+  font-family: VT323;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("vt323-latin.24fb2bef.woff2") format("woff2");
+  unicode-range: U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: light;
   --color-text: #1b2528;
@@ -66,8 +75,9 @@
   --color-backdrop-base: #e8f4f2;
   --color-backdrop-pattern-dot: #1c696f24;
   --color-backdrop-glow: #25aaae2e;
-  --font-display: sans-serif;
-  --font-ui: sans-serif;
+  --font-display: "VT323", "Courier New", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --game-gap: 1rem;
   --radius-sm: 4px;
@@ -141,8 +151,9 @@
   --color-backdrop-base: #070d0f;
   --color-backdrop-pattern-dot: #65dade24;
   --color-backdrop-glow: #1b9fa933;
-  --font-display: sans-serif;
-  --font-ui: sans-serif;
+  --font-display: "VT323", "Courier New", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -200,8 +211,9 @@
     --color-backdrop-base: #070d0f;
     --color-backdrop-pattern-dot: #65dade24;
     --color-backdrop-glow: #1b9fa933;
-    --font-display: sans-serif;
-    --font-ui: sans-serif;
+    --font-display: "VT323", "Courier New", ui-monospace, SFMono-Regular, Menlo, Consolas,
+      monospace;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 }
@@ -214,6 +226,7 @@
 }
 
 body {
+  font-family: var(--font-ui);
   background-color: var(--color-bg);
   color: var(--color-text);
   overscroll-behavior: none;
@@ -231,10 +244,13 @@ body {
   width: 100vw;
   min-height: 100vh;
   margin: 0;
-  font-family: sans-serif;
   line-height: 1.5;
   display: flex;
   overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
 }
 
 #game-container {
@@ -346,6 +362,7 @@ main {
 }
 
 .score-row {
+  font-family: var(--font-display);
   font-variant: small-caps;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -361,11 +378,13 @@ main {
 #player-stats .score-row span:first-child, #computer-stats .score-row span:last-child {
   font-family: var(--font-mono);
   letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
 }
 
 #player-stats .score-row span:last-child, #computer-stats .score-row span:first-child {
   color: var(--color-panel-label-text);
-  font-size: .68rem;
+  font-family: var(--font-ui);
+  font-size: .75rem;
 }
 
 .bar-wrapper {
@@ -392,6 +411,7 @@ main {
 }
 
 .bar-text {
+  font-family: var(--font-ui);
   color: var(--color-on-status);
   z-index: 5;
   white-space: nowrap;
@@ -692,6 +712,8 @@ main {
 
 .card-front .label {
   color: #fff;
+  min-height: 1.35rem;
+  font-family: var(--font-display);
   letter-spacing: .08em;
   text-shadow: 1px 1px #000;
   z-index: 2;
@@ -700,9 +722,7 @@ main {
   border-radius: 2px;
   justify-content: center;
   align-items: center;
-  min-height: 1.35rem;
   padding: .15rem .2rem;
-  font-family: ui-monospace, Courier New, monospace;
   font-weight: 900;
   display: flex;
   position: absolute;
@@ -914,8 +934,8 @@ main {
 }
 
 button {
+  font-family: var(--font-display);
   touch-action: manipulation;
-  font-family: inherit;
   font-size: 1rem;
 }
 
@@ -1121,12 +1141,18 @@ button:focus {
   align-items: center;
   gap: inherit;
   background-color: var(--color-board-background);
-  background-image: linear-gradient(var(--color-board-grid-line) 1px,
+  background-image: radial-gradient(ellipse at center,
+      transparent 58%,
+      #0000002e 100%),
+    repeating-linear-gradient(to bottom,
+      transparent 0 2px,
+      #0000001f 2px 3px),
+    linear-gradient(var(--color-board-grid-line) 1px,
       transparent 1px),
     linear-gradient(90deg,
       var(--color-board-grid-line) 1px,
       transparent 1px);
-  background-size: 24px 24px;
+  background-size: auto, 100% 3px, 24px 24px, 24px 24px;
   flex-direction: column;
   width: 100%;
   height: 100%;
@@ -1207,6 +1233,7 @@ button:focus {
     0 0 12px var(--color-dot-matrix-glow),
     0 2px 5px var(--color-shadow-soft);
   color: var(--color-dot-matrix-ink);
+  font-family: var(--font-display);
   letter-spacing: .035em;
   text-align: center;
   text-shadow: 0 0 1px #fff0bd,
@@ -1218,7 +1245,6 @@ button:focus {
   justify-content: center;
   align-items: center;
   padding: .5rem clamp(.75rem, 4vw, 1.25rem);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: clamp(.75rem, 3.5vw, 1rem);
   font-weight: 700;
   line-height: 1.4;
@@ -1523,9 +1549,9 @@ button:focus {
 
 .common-move-label {
   color: var(--color-text);
-  font-size: .65rem;
+  font-size: .7rem;
   font-weight: 700;
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-variant: small-caps;
   text-transform: uppercase;
   letter-spacing: .08em;
