@@ -715,8 +715,8 @@ function hmrAccept(bundle /*: ParcelRequire */ , id /*: string */ ) {
 
 },{}],"gH3Lb":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
-var _model = require("./model/model");
-var _controller = require("./controller/controller");
+var _model = require("./model/Model");
+var _controller = require("./controller/Controller");
 var _modal = require("./components/modal/Modal");
 var _modalDefault = parcelHelpers.interopDefault(_modal);
 var _arenaView = require("./views/arena/ArenaView");
@@ -744,13 +744,13 @@ document.addEventListener("DOMContentLoaded", ()=>{
     controller.initialize();
 });
 
-},{"./model/model":"04Yt3","./controller/controller":"gC2t0","./components/modal/Modal":"fs8YJ","./views/arena/ArenaView":"3JtbA","./views/controls/ControlsView":"h40xR","./views/game/GameView":"6jvBq","./views/menu/MenuView":"bsCwB","./views/stats/StatsView":"gGdhp","./views/status/StatusView":"1xK0k","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"04Yt3":[function(require,module,exports,__globalThis) {
+},{"./model/Model":"8yl1u","./controller/Controller":"k59bR","./components/modal/Modal":"fs8YJ","./views/arena/ArenaView":"3JtbA","./views/controls/ControlsView":"h40xR","./views/game/GameView":"6jvBq","./views/menu/MenuView":"bsCwB","./views/stats/StatsView":"gGdhp","./views/status/StatusView":"1xK0k","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8yl1u":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "Model", ()=>Model);
 var _dataUtils = require("../utils/dataUtils");
 var _adaptiveComputer = require("../utils/computer/AdaptiveComputer");
-var _localStorageGameStorage = require("../storage/localStorageGameStorage");
+var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
 class Model {
     themePreference = "system";
     state = {
@@ -1167,7 +1167,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/localStorageGameStorage":"ht5L2","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1474,7 +1474,7 @@ function getAvailableMoves(hasTara) {
     else return 0, _dataUtils.STANDARD_MOVE_NAMES;
 }
 
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"ht5L2":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8pX44":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 /**
@@ -1607,7 +1607,7 @@ class LocalStorageGameStorage {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"gC2t0":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"k59bR":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "Controller", ()=>Controller);
