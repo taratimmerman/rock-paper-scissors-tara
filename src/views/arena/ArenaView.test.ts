@@ -27,13 +27,16 @@ describe("ArenaView", () => {
   });
 
   describe("Initialization & Clear", () => {
-    it("should render an empty state when phase is 'waiting'", () => {
+    it("should render inert card slots and a VS marker when phase is 'waiting'", () => {
       view.render({ phase: "waiting" });
 
       const content = arenaContainer.querySelector(".arena-content");
-      // Assert it is empty or essentially blank
-      expect(content?.innerHTML.trim()).toBe("");
       expect(content?.hasAttribute("inert")).toBe(true);
+      expect(content?.querySelectorAll(".arena-idle-slot")).toHaveLength(2);
+      expect(content?.querySelector("#move-reveal")?.getAttribute("aria-hidden"))
+        .toBe("true");
+      expect(content?.querySelector(".vs-label")?.textContent).toBe("VS");
+      expect(content?.querySelector("#announcement-container")).toBeNull();
     });
 
     it("should clear content when clear() is called", () => {
@@ -49,7 +52,9 @@ describe("ArenaView", () => {
       view.clear();
 
       const content = arenaContainer.querySelector(".arena-content");
-      expect(content?.innerHTML.trim()).toBe("");
+      expect(content?.hasAttribute("inert")).toBe(true);
+      expect(content?.querySelectorAll(".arena-idle-slot")).toHaveLength(2);
+      expect(content?.querySelector("#announcement-container")).toBeNull();
     });
   });
 

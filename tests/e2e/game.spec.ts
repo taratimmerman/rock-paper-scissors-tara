@@ -155,6 +155,37 @@ test.describe("Round 1", () => {
   }
 });
 
+test("Clips defeated cards to the arena interior", async ({
+  gamePage,
+  landingPage,
+}) => {
+  await landingPage.startMatch();
+
+  const arenaContent = gamePage.page.locator(".arena-content");
+  await expect(arenaContent).toHaveCSS("overflow", "visible");
+
+  const playerCard = gamePage.page.locator("#reveal-player");
+  await gamePage.setComputerMove(Move.ROCK);
+  await gamePage.choosePlayerAction(Move.SCISSORS);
+
+  await expect(playerCard).toHaveClass(/slide-in/);
+  await gamePage.page.waitForTimeout(700);
+  const startingCenterY = await playerCard.evaluate((card) => {
+    const rect = card.getBoundingClientRect();
+    return rect.top + rect.height / 2;
+  });
+
+  await expect(playerCard).toHaveClass(/card-defeated/);
+  await expect(arenaContent).toHaveCSS("overflow", "clip");
+  await gamePage.page.waitForTimeout(900);
+
+  const defeatedCenterY = await playerCard.evaluate((card) => {
+    const rect = card.getBoundingClientRect();
+    return rect.top + rect.height / 2;
+  });
+  expect(Math.abs(defeatedCenterY - startingCenterY)).toBeLessThan(2);
+});
+
 // ==========================================
 // ROUND 2 TESTS
 // ==========================================
