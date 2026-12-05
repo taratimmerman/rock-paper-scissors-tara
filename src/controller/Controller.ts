@@ -6,7 +6,7 @@ import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView, StatsViewData } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
 import { Move, Participant } from "../utils/dataObjectUtils";
-import { ThemePreference } from "../storage/gameStorage";
+import { ThemePreference } from "../storage/IGameStorage";
 import {
   MAX_PROGRESS,
   MOVE_DISPLAY_NAMES,
