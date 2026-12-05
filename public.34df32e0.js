@@ -747,44 +747,15 @@ document.addEventListener("DOMContentLoaded", ()=>{
 },{"./model/Model":"8yl1u","./controller/Controller":"k59bR","./components/modal/Modal":"fs8YJ","./views/arena/ArenaView":"3JtbA","./views/controls/ControlsView":"h40xR","./views/game/GameView":"6jvBq","./views/menu/MenuView":"bsCwB","./views/stats/StatsView":"gGdhp","./views/status/StatusView":"1xK0k","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8yl1u":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "createInitialGameState", ()=>(0, _createInitialGameState.createInitialGameState));
 parcelHelpers.export(exports, "Model", ()=>Model);
 var _dataUtils = require("../utils/dataUtils");
 var _adaptiveComputer = require("../utils/computer/AdaptiveComputer");
 var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
+var _createInitialGameState = require("./createInitialGameState");
 class Model {
     themePreference = "system";
-    state = {
-        scores: {
-            player: 0,
-            computer: 0
-        },
-        moves: {
-            player: null,
-            computer: null
-        },
-        taras: {
-            player: 0,
-            computer: 0
-        },
-        mostCommonMove: {
-            player: null,
-            computer: null
-        },
-        moveCounts: {
-            player: {
-                rock: 0,
-                paper: 0,
-                scissors: 0
-            },
-            computer: {
-                rock: 0,
-                paper: 0,
-                scissors: 0
-            }
-        },
-        globalMatchNumber: null,
-        currentMatch: null
-    };
+    state = (0, _createInitialGameState.createInitialGameState)();
     gameStorage;
     computer;
     constructor(gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)(), computer = new (0, _adaptiveComputer.AdaptiveComputer)()){
@@ -1167,7 +1138,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./createInitialGameState":"dAxjy","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1607,7 +1578,46 @@ class LocalStorageGameStorage {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"k59bR":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"dAxjy":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "createInitialGameState", ()=>createInitialGameState);
+function createInitialGameState() {
+    return {
+        scores: {
+            player: 0,
+            computer: 0
+        },
+        moves: {
+            player: null,
+            computer: null
+        },
+        taras: {
+            player: 0,
+            computer: 0
+        },
+        mostCommonMove: {
+            player: null,
+            computer: null
+        },
+        moveCounts: {
+            player: {
+                rock: 0,
+                paper: 0,
+                scissors: 0
+            },
+            computer: {
+                rock: 0,
+                paper: 0,
+                scissors: 0
+            }
+        },
+        globalMatchNumber: null,
+        currentMatch: null
+    };
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"k59bR":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "Controller", ()=>Controller);
