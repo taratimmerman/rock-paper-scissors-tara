@@ -16,8 +16,38 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   width: 100%;
+  height: 100%;
   gap: inherit; /* Pulls the 0.5rem (or 1rem on desktop) from #arena */
+  background-color: var(--color-board-background);
+  background-image:
+    linear-gradient(
+      var(--color-board-grid-line) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      var(--color-board-grid-line) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+
+.arena-content:has(.card-defeated) {
+  overflow: clip;
+}
+
+.arena-idle-slot {
+  border: 1px solid var(--color-board-grid-line);
+  border-radius: 5px;
+  background-color: var(--color-panel-background);
+  pointer-events: none;
+}
+
+.vs-label {
+  font-family: var(--font-display);
+  color: var(--color-panel-label-text);
 }
 
 @media (min-width: 768px) {
@@ -34,6 +64,9 @@
 
 #announcement-container h2 {
   font-size: 1.25rem;
+  font-family: var(--font-display);
+  color: var(--color-panel-label-text);
+  text-shadow: 0 0 8px var(--color-board-grid-line);
   margin: 0;
 }
 
