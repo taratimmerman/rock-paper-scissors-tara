@@ -1,4 +1,4 @@
-import { Model } from "./model";
+import { Model } from "./Model";
 import {
   DAMAGE_PER_LOSS,
   DAMAGE_PER_TARA_LOSS,
@@ -20,7 +20,7 @@ import {
   Participant,
   StandardMove,
 } from "../utils/dataObjectUtils";
-import { IGameStorage } from "../storage/gameStorage";
+import { IGameStorage } from "../storage/IGameStorage";
 
 // Utility to count frequency over many runs
 function simulateComputerChoices(

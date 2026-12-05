@@ -24,8 +24,8 @@ import {
 import { IComputerBrain } from "../utils/computer/IComputerBrain";
 import { AdaptiveComputer } from "../utils/computer/AdaptiveComputer";
 import { RoundResult } from "../utils/dataObjectUtils";
-import { IGameStorage, ThemePreference } from "../storage/gameStorage";
-import { LocalStorageGameStorage } from "../storage/localStorageGameStorage";
+import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
+import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 
 export class Model {
   private themePreference: ThemePreference = "system";

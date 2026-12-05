@@ -1,4 +1,4 @@
-import { IGameStorage, ThemePreference } from "./gameStorage";
+import { IGameStorage, ThemePreference } from "./IGameStorage";
 import {
   Match,
   MoveCount,

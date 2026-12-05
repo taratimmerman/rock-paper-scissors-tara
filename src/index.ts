@@ -1,5 +1,5 @@
-import { Model } from "./model/model";
-import { Controller } from "./controller/controller";
+import { Model } from "./model/Model";
+import { Controller } from "./controller/Controller";
 import Modal from "./components/modal/Modal";
 
 import ArenaView from "./views/arena/ArenaView";

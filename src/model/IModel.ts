@@ -7,7 +7,7 @@ import {
   RoundResult,
   StandardMove,
 } from "../utils/dataObjectUtils";
-import { ThemePreference } from "../storage/gameStorage";
+import { ThemePreference } from "../storage/IGameStorage";
 
 export interface IModel {
   getThemePreference(): ThemePreference;

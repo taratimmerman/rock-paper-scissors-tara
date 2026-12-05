@@ -1,4 +1,4 @@
-import { ThemePreference } from "../../storage/gameStorage";
+import { ThemePreference } from "../../storage/IGameStorage";
 
 export interface MenuViewData {
   isMatchActive: boolean;
