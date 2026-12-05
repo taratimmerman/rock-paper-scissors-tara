@@ -792,8 +792,7 @@ main {
   pointer-events: none;
   z-index: 0;
   filter: grayscale() brightness(.3) sepia(.1) !important;
-  transform: translateY(40px) rotate(calc(var(--facing, 1) * -20deg))
-    scale(.85) !important;
+  transform: rotate(calc(var(--facing, 1) * -20deg)) scale(.85) !important;
   box-shadow: none !important;
   transition: all .8s cubic-bezier(.175, .885, .32, 1.275) !important;
 }
@@ -1071,11 +1070,36 @@ button:focus-visible {
 }
 
 .arena-content {
+  justify-content: center;
   align-items: center;
   gap: inherit;
+  background-color: var(--color-board-background);
+  background-image: linear-gradient(var(--color-board-grid-line) 1px,
+      transparent 1px),
+    linear-gradient(90deg,
+      var(--color-board-grid-line) 1px,
+      transparent 1px);
+  background-size: 24px 24px;
   flex-direction: column;
   width: 100%;
+  height: 100%;
   display: flex;
+}
+
+.arena-content:has(.card-defeated) {
+  overflow: clip;
+}
+
+.arena-idle-slot {
+  border: 1px solid var(--color-board-grid-line);
+  background-color: var(--color-panel-background);
+  pointer-events: none;
+  border-radius: 5px;
+}
+
+.vs-label {
+  font-family: var(--font-display);
+  color: var(--color-panel-label-text);
 }
 
 @media (width >= 768px) {
@@ -1091,8 +1115,11 @@ button:focus-visible {
 }
 
 #announcement-container h2 {
-  margin: 0;
   font-size: 1.25rem;
+  font-family: var(--font-display);
+  color: var(--color-panel-label-text);
+  text-shadow: 0 0 8px var(--color-board-grid-line);
+  margin: 0;
 }
 
 @media (width >= 768px) {

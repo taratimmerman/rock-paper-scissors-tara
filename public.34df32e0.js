@@ -1947,7 +1947,15 @@ class ArenaView extends (0, _viewDefault.default) {
     _parentElement = document.getElementById("arena");
     _generateMarkup() {
         const { phase, playerMoveId, computerMoveId, announcementMessage } = this._data;
-        if (phase === "waiting") return `<div class="arena-content" inert></div>`;
+        if (phase === "waiting") return `
+        <div class="arena-content" inert>
+          <div id="move-reveal" aria-hidden="true">
+            <div class="card arena-idle-slot"></div>
+            <div class="vs-label">VS</div>
+            <div class="card arena-idle-slot"></div>
+          </div>
+        </div>
+      `;
         const isFullyRevealed = phase === "combat" || phase === "result";
         const positionClass = isFullyRevealed ? "slide-in" : "";
         const getStanceClass = (moveId)=>{
