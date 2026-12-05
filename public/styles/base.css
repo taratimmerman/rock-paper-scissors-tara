@@ -25,25 +25,44 @@ body {
   overflow-x: hidden;
   /* Prevent bounce on mobile */
   overscroll-behavior: none;
+  background-color: var(--color-backdrop-base);
+  background-image:
+    radial-gradient(
+      ellipse at 12% 10%,
+      var(--color-backdrop-glow),
+      transparent 34rem
+    ),
+    radial-gradient(
+      circle,
+      var(--color-backdrop-pattern-dot) 1px,
+      transparent 1.5px
+    );
+  background-size: auto, 24px 24px;
 }
 
-body::after {
+#game-container {
+  position: relative;
+}
+
+#game-container::before,
+#playfield::before {
   content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
+  position: absolute;
+  z-index: 1;
   pointer-events: none;
-  background-image:
-    repeating-linear-gradient(
-      to right,
-      var(--color-pixel-grid) 0 1px,
-      transparent 1px 5px
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      var(--color-pixel-grid) 0 1px,
-      transparent 1px 5px
-    );
+  border: 2px solid var(--color-frame-bezel-outer);
+  border-color:
+    var(--color-frame-bezel-highlight)
+    var(--color-frame-bezel-outer)
+    var(--color-frame-bezel-outer)
+    var(--color-frame-bezel-highlight);
+}
+
+#game-container::before {
+  inset: -6px;
+  box-shadow:
+    inset 0 0 0 2px var(--color-frame-bezel-inner),
+    inset 0 0 0 4px var(--color-frame-bezel-highlight);
 }
 
 header,
@@ -67,14 +86,21 @@ main {
   align-items: center;
   width: 100%;
   gap: var(--game-gap);
+  background-color: var(--color-frame-bezel-inner);
 }
 
 #playfield {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
   gap: var(--game-gap);
+}
+
+#playfield::before {
+  inset: -4px;
+  box-shadow: inset 0 0 0 2px var(--color-frame-bezel-inner);
 }
 
 @media (min-width: 768px) {
@@ -83,6 +109,13 @@ main {
   }
   #game-container {
     gap: var(--game-gap);
+    padding: var(--game-gap);
+  }
+}
+
+@media (min-width: 768px) and (min-height: 900px) {
+  #game-container {
+    margin-block: calc(0rem - var(--game-gap));
   }
 }
 
