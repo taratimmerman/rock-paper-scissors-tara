@@ -22,10 +22,10 @@
 
 /* Match the styling of your card labels for visual consistency */
 .common-move-label {
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--color-text);
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-variant: small-caps;
   text-transform: uppercase;
   letter-spacing: 0.08em;

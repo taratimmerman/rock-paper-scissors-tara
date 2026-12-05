@@ -16,7 +16,7 @@ body {
   align-items: center;
   justify-content: center;
   margin: 0;
-  font-family: sans-serif;
+  font-family: var(--font-ui);
   line-height: 1.5;
   background-color: var(--color-bg);
   color: var(--color-text);
@@ -38,6 +38,12 @@ body {
       transparent 1.5px
     );
   background-size: auto, 24px 24px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }
 
 #game-container {

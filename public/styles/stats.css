@@ -40,6 +40,7 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  font-family: var(--font-display);
   font-weight: bold;
   font-size: 0.9rem;
   font-variant: small-caps;
@@ -53,12 +54,14 @@
 #computer-stats .score-row span:last-child {
   font-family: var(--font-mono);
   letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 #player-stats .score-row span:last-child,
 #computer-stats .score-row span:first-child {
   color: var(--color-panel-label-text);
-  font-size: 0.68rem;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
 }
 
 .bar-wrapper {
@@ -90,6 +93,7 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
+  font-family: var(--font-ui);
   font-size: 0.9rem;
   font-weight: bold;
   color: var(--color-on-status);
