@@ -16,11 +16,11 @@ import {
 import {
   Match,
   Move,
-  MoveCount,
   Participant,
-  StandardMove,
 } from "../utils/dataObjectUtils";
 import { IGameStorage } from "../storage/IGameStorage";
+import { createMockGameStorage } from "../test/mockGameStorage";
+import { createInitialGameState } from "./createInitialGameState";
 
 // Utility to count frequency over many runs
 function simulateComputerChoices(
@@ -48,80 +48,22 @@ describe("Model", () => {
 
   beforeEach(() => {
     localStorage.clear();
-
-    mockGameStorage = {
-      getScore: jest.fn((participant: Participant) => {
-        return parseInt(localStorage.getItem(`${participant}Score`) || "0", 10);
-      }),
-      setScore: jest.fn(),
-      removeScore: jest.fn(),
-      getTaraCount: jest.fn((participant: Participant) => {
-        return parseInt(
-          localStorage.getItem(`${participant}TaraCount`) || "0",
-          10,
-        );
-      }),
-      setTaraCount: jest.fn(),
-      removeTaraCount: jest.fn(),
-      getMostCommonMove: jest.fn((participant: Participant) => {
-        const move = localStorage.getItem(`${participant}MostCommonMove`);
-        return move &&
-          (["rock", "paper", "scissors"] as StandardMove[]).includes(
-            move as StandardMove,
-          )
-          ? (move as StandardMove)
-          : null;
-      }),
-      setMostCommonMove: jest.fn(
-        (participant: Participant, move: StandardMove | null) => {
-          if (move) {
-            localStorage.setItem(`${participant}MostCommonMove`, move);
-          } else {
-            localStorage.removeItem(`${participant}MostCommonMove`);
-          }
-        },
-      ),
-      removeMostCommonMove: jest.fn((participant: Participant) => {
-        localStorage.removeItem(`${participant}MostCommonMove`);
-      }),
-      getMoveCounts: jest.fn((participant: Participant) => {
-        const raw = localStorage.getItem(`${participant}MoveCounts`);
-        const parsed = raw ? JSON.parse(raw) : null;
-        return parsed || { rock: 0, paper: 0, scissors: 0 };
-      }),
-      setMoveCounts: jest.fn(
-        (participant: Participant, moveCounts: MoveCount) => {
-          // JSON.stringify the moveCounts object and store it
-          localStorage.setItem(
-            `${participant}MoveCounts`,
-            JSON.stringify(moveCounts),
-          );
-        },
-      ),
-      removeMoveCounts: jest.fn((participant: Participant) => {
-        localStorage.removeItem(`${participant}MoveCounts`);
-      }),
-      removeHistory: jest.fn((participant: Participant) => {
-        localStorage.removeItem(`${participant}History`);
-      }),
-      getMatch: jest.fn(() => null),
-      getThemePreference: jest.fn(() => {
-        const preference = localStorage.getItem("themePreference");
-        return preference === "light" ||
-          preference === "dark" ||
-          preference === "system"
-          ? preference
-          : null;
-      }),
-      setMatch: jest.fn(),
-      setThemePreference: jest.fn((preference: "system" | "light" | "dark") => {
-        localStorage.setItem("themePreference", preference);
-      }),
-      getGlobalMatchNumber: jest.fn(() => 1),
-      setGlobalMatchNumber: jest.fn(),
-      removeGlobalMatchNumber: jest.fn(),
-    } as jest.Mocked<IGameStorage>;
+    mockGameStorage = createMockGameStorage();
     model = new Model(mockGameStorage);
+  });
+
+  test("createInitialGameState returns a fresh state for each participant", () => {
+    const firstState = createInitialGameState();
+    const secondState = createInitialGameState();
+
+    firstState.moveCounts.player.rock = 1;
+
+    expect(firstState).not.toBe(secondState);
+    expect(firstState.moveCounts.player).not.toBe(
+      firstState.moveCounts.computer,
+    );
+    expect(firstState.moveCounts.player).not.toBe(secondState.moveCounts.player);
+    expect(secondState.moveCounts.player.rock).toBe(0);
   });
 
   describe("Theme preference", () => {
@@ -1181,17 +1123,8 @@ describe("Model", () => {
     let model: Model;
 
     beforeEach(() => {
-      // We create a fully implemented mock to prevent "is not a function" errors
-      // when the Model constructor runs immediately upon instantiation.
-      mockGameStorage = {
-        getScore: jest.fn(() => 0),
-        getTaraCount: jest.fn(() => 0),
-        getMostCommonMove: jest.fn(() => null),
-        getMoveCounts: jest.fn(() => ({ rock: 0, paper: 0, scissors: 0 })),
-        getMatch: jest.fn(() => null),
-        getThemePreference: jest.fn(() => null),
-        getGlobalMatchNumber: jest.fn(() => null),
-      } as unknown as jest.Mocked<IGameStorage>;
+      mockGameStorage = createMockGameStorage();
+      mockGameStorage.getGlobalMatchNumber.mockReturnValue(null);
 
       jest.clearAllMocks();
     });

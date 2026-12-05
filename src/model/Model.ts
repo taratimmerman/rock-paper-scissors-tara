@@ -26,22 +26,14 @@ import { AdaptiveComputer } from "../utils/computer/AdaptiveComputer";
 import { RoundResult } from "../utils/dataObjectUtils";
 import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
+import { createInitialGameState } from "./createInitialGameState";
+
+export { createInitialGameState } from "./createInitialGameState";
 
 export class Model {
   private themePreference: ThemePreference = "system";
 
-  private state: GameState = {
-    scores: { player: 0, computer: 0 },
-    moves: { player: null, computer: null },
-    taras: { player: 0, computer: 0 },
-    mostCommonMove: { player: null, computer: null },
-    moveCounts: {
-      player: { rock: 0, paper: 0, scissors: 0 },
-      computer: { rock: 0, paper: 0, scissors: 0 },
-    },
-    globalMatchNumber: null,
-    currentMatch: null,
-  };
+  private state: GameState = createInitialGameState();
 
   private gameStorage: IGameStorage;
   private computer: IComputerBrain;
