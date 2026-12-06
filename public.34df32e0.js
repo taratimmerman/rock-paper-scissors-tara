@@ -754,18 +754,19 @@ var _adaptiveComputer = require("../utils/computer/AdaptiveComputer");
 var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
 var _themeSettings = require("./ThemeSettings");
 var _createInitialGameState = require("./createInitialGameState");
+var _scoreKeeper = require("./ScoreKeeper");
 var _gameRules = require("../utils/gameRules");
 class Model {
     state = (0, _createInitialGameState.createInitialGameState)();
     gameStorage;
     computer;
     themeSettings;
+    scoreKeeper;
     constructor(gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)(), computer = new (0, _adaptiveComputer.AdaptiveComputer)()){
         this.gameStorage = gameStorage;
         this.computer = computer;
         this.themeSettings = new (0, _themeSettings.ThemeSettings)(this.gameStorage);
-        this.state.scores.player = this.gameStorage.getScore((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.state.scores.computer = this.gameStorage.getScore((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        this.scoreKeeper = new (0, _scoreKeeper.ScoreKeeper)(this.state, this.gameStorage);
         this.state.taras.player = this.gameStorage.getTaraCount((0, _dataUtils.PARTICIPANTS).PLAYER);
         this.state.taras.computer = this.gameStorage.getTaraCount((0, _dataUtils.PARTICIPANTS).COMPUTER);
         this.state.mostCommonMove.player = this.gameStorage.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
@@ -831,43 +832,28 @@ class Model {
         return this.state.globalMatchNumber !== null || this.state.currentMatch !== null;
     }
     hasDataToReset() {
-        return this.hasNonZeroValue(this.state.scores) || this.hasNonZeroValue(this.state.taras) || Object.values(this.state.mostCommonMove).some((move)=>move !== null) || Object.values(this.state.moveCounts).some((moveCounts)=>this.hasNonZeroValue(moveCounts)) || this.hasResettableMatchData();
+        return this.scoreKeeper.hasData() || this.hasNonZeroValue(this.state.taras) || Object.values(this.state.mostCommonMove).some((move)=>move !== null) || Object.values(this.state.moveCounts).some((moveCounts)=>this.hasNonZeroValue(moveCounts)) || this.hasResettableMatchData();
     }
     resetGame() {
         // Keep these categories aligned with hasDataToReset and its reset contract test.
-        this.resetScores();
+        this.scoreKeeper.reset();
         this.resetTaras();
         this.resetMostCommonMoves();
         this.resetMoveCounts();
         this.resetMatchData();
     }
     // ===== Score Methods =====
-    setScore(key, value) {
-        this.state.scores[key] = value;
-        this.gameStorage.setScore(key, value);
-    }
-    getScore(key) {
-        return this.state.scores[key];
-    }
-    resetScore(key) {
-        this.state.scores[key] = 0;
-        this.gameStorage.removeScore(key);
-    }
-    resetScores() {
-        this.resetScore((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.resetScore((0, _dataUtils.PARTICIPANTS).COMPUTER);
-    }
     setPlayerScore(score) {
-        this.setScore((0, _dataUtils.PARTICIPANTS).PLAYER, score);
+        this.scoreKeeper.set((0, _dataUtils.PARTICIPANTS).PLAYER, score);
     }
     setComputerScore(score) {
-        this.setScore((0, _dataUtils.PARTICIPANTS).COMPUTER, score);
+        this.scoreKeeper.set((0, _dataUtils.PARTICIPANTS).COMPUTER, score);
     }
     getPlayerScore() {
-        return this.getScore((0, _dataUtils.PARTICIPANTS).PLAYER);
+        return this.scoreKeeper.get((0, _dataUtils.PARTICIPANTS).PLAYER);
     }
     getComputerScore() {
-        return this.getScore((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        return this.scoreKeeper.get((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     // ===== Move Methods =====
     setMove(key, move) {
@@ -1037,7 +1023,7 @@ class Model {
         return (0, _gameRules.getWinnerByHealth)(playerHealth, computerHealth);
     }
     incrementWinnerScore(winner) {
-        this.setScore(winner, this.getScore(winner) + 1);
+        this.scoreKeeper.increment(winner);
     }
     isDoubleKO() {
         return this.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER) === 0 && this.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER) === 0;
@@ -1109,7 +1095,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./ScoreKeeper":"9XktG","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1652,7 +1638,42 @@ function createInitialGameState() {
     };
 }
 
-},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"k59bR":[function(require,module,exports,__globalThis) {
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"9XktG":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "ScoreKeeper", ()=>ScoreKeeper);
+var _dataUtils = require("../utils/dataUtils");
+class ScoreKeeper {
+    state;
+    storage;
+    constructor(state, storage){
+        this.state = state;
+        this.storage = storage;
+        this.state.scores.player = this.storage.getScore((0, _dataUtils.PARTICIPANTS).PLAYER);
+        this.state.scores.computer = this.storage.getScore((0, _dataUtils.PARTICIPANTS).COMPUTER);
+    }
+    get(participant) {
+        return this.state.scores[participant];
+    }
+    set(participant, score) {
+        this.state.scores[participant] = score;
+        this.storage.setScore(participant, score);
+    }
+    increment(participant) {
+        this.set(participant, this.get(participant) + 1);
+    }
+    reset() {
+        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS))){
+            this.state.scores[participant] = 0;
+            this.storage.removeScore(participant);
+        }
+    }
+    hasData() {
+        return Object.values(this.state.scores).some((score)=>score !== 0);
+    }
+}
+
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"k59bR":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "Controller", ()=>Controller);
