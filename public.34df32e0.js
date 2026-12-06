@@ -756,6 +756,7 @@ var _themeSettings = require("./ThemeSettings");
 var _createInitialGameState = require("./createInitialGameState");
 var _scoreKeeper = require("./ScoreKeeper");
 var _taraTracker = require("./TaraTracker");
+var _moveTracker = require("./MoveTracker");
 var _gameRules = require("../utils/gameRules");
 class Model {
     state = (0, _createInitialGameState.createInitialGameState)();
@@ -764,16 +765,14 @@ class Model {
     themeSettings;
     scoreKeeper;
     taraTracker;
+    moveTracker;
     constructor(gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)(), computer = new (0, _adaptiveComputer.AdaptiveComputer)()){
         this.gameStorage = gameStorage;
         this.computer = computer;
         this.themeSettings = new (0, _themeSettings.ThemeSettings)(this.gameStorage);
         this.scoreKeeper = new (0, _scoreKeeper.ScoreKeeper)(this.state, this.gameStorage);
         this.taraTracker = new (0, _taraTracker.TaraTracker)(this.gameStorage, this.state.taras);
-        this.state.mostCommonMove.player = this.gameStorage.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.state.mostCommonMove.computer = this.gameStorage.getMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
-        this.state.moveCounts.player = this.gameStorage.getMoveCounts((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.state.moveCounts.computer = this.gameStorage.getMoveCounts((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        this.moveTracker = new (0, _moveTracker.MoveTracker)(this.state, this.gameStorage);
         this._loadMatchState();
     }
     // ===== General Methods =====
@@ -823,21 +822,17 @@ class Model {
     isMatchActive() {
         return this.gameStorage.getMatch() !== null;
     }
-    hasNonZeroValue(values) {
-        return Object.values(values).some((value)=>value !== 0);
-    }
     hasResettableMatchData() {
         return this.state.globalMatchNumber !== null || this.state.currentMatch !== null;
     }
     hasDataToReset() {
-        return this.scoreKeeper.hasData() || this.taraTracker.hasData() || Object.values(this.state.mostCommonMove).some((move)=>move !== null) || Object.values(this.state.moveCounts).some((moveCounts)=>this.hasNonZeroValue(moveCounts)) || this.hasResettableMatchData();
+        return this.scoreKeeper.hasData() || this.taraTracker.hasData() || this.moveTracker.hasData() || this.hasResettableMatchData();
     }
     resetGame() {
         // Keep these categories aligned with hasDataToReset and its reset contract test.
         this.scoreKeeper.reset();
         this.taraTracker.reset();
-        this.resetMostCommonMoves();
-        this.resetMoveCounts();
+        this.moveTracker.reset();
         this.resetMatchData();
     }
     // ===== Score Methods =====
@@ -855,26 +850,13 @@ class Model {
     }
     // ===== Move Methods =====
     setMove(key, move) {
-        this.state.moves[key] = move;
+        this.moveTracker.setMove(key, move);
     }
     getMove(key) {
-        return this.state.moves[key];
-    }
-    resetMostCommonMove(key) {
-        this.state.mostCommonMove[key] = null;
-        this.gameStorage.removeMostCommonMove(key);
-    }
-    resetMostCommonMoves() {
-        this.resetMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.resetMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
-    }
-    setMostCommonMove(key, moveCounts) {
-        const mostCommonMove = (0, _gameRules.determineMostCommonMove)(moveCounts);
-        this.state.mostCommonMove[key] = mostCommonMove;
-        this.gameStorage.setMostCommonMove(key, mostCommonMove);
+        return this.moveTracker.getMove(key);
     }
     getMostCommonMove(key) {
-        return this.state.mostCommonMove[key];
+        return this.moveTracker.getMostCommonMove(key);
     }
     setPlayerMove(move) {
         this.setMove((0, _dataUtils.PARTICIPANTS).PLAYER, move);
@@ -889,58 +871,28 @@ class Model {
         return this.getMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     resetMoves() {
-        this.setPlayerMove(null);
-        this.setComputerMove(null);
+        this.moveTracker.resetMoves();
     }
     getCalculatedComputerMove() {
         return this.computer.calculateNextMove(this.state);
     }
     registerPlayerMove(move) {
-        this.setPlayerMove(move);
-        if ((0, _gameRules.isStandardMove)(move)) {
-            this.setMoveCounts((0, _dataUtils.PARTICIPANTS).PLAYER, move);
-            this.setPlayerMostCommonMove();
-        }
+        this.moveTracker.register((0, _dataUtils.PARTICIPANTS).PLAYER, move);
     }
     registerComputerMove(move) {
-        this.setComputerMove(move);
-        if ((0, _gameRules.isStandardMove)(move)) {
-            this.setMoveCounts((0, _dataUtils.PARTICIPANTS).COMPUTER, move);
-            this.setComputerMostCommonMove();
-        }
+        this.moveTracker.register((0, _dataUtils.PARTICIPANTS).COMPUTER, move);
     }
     setPlayerMostCommonMove() {
-        const moveCounts = this.getMoveCounts((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.setMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER, moveCounts);
+        this.moveTracker.setMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
     }
     setComputerMostCommonMove() {
-        const moveCounts = this.getMoveCounts((0, _dataUtils.PARTICIPANTS).COMPUTER);
-        this.setMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER, moveCounts);
+        this.moveTracker.setMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     getPlayerMostCommonMove() {
         return this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
     }
     getComputerMostCommonMove() {
         return this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
-    }
-    setMoveCounts(key, move) {
-        this.state.moveCounts[key][move] = (this.state.moveCounts[key][move] || 0) + 1;
-        this.gameStorage.setMoveCounts(key, this.state.moveCounts[key]);
-    }
-    resetMoveCount(key) {
-        this.state.moveCounts[key] = {
-            rock: 0,
-            paper: 0,
-            scissors: 0
-        };
-        this.gameStorage.removeMoveCounts(key);
-    }
-    resetMoveCounts() {
-        this.resetMoveCount((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.resetMoveCount((0, _dataUtils.PARTICIPANTS).COMPUTER);
-    }
-    getMoveCounts(key) {
-        return this.state.moveCounts[key];
     }
     showMostCommonMove() {
         return this.getPlayerMostCommonMove() !== null || this.getComputerMostCommonMove() !== null;
@@ -1070,7 +1022,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","./MoveTracker":"3nFRb","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1691,7 +1643,83 @@ class TaraTracker {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"k59bR":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"3nFRb":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "MoveTracker", ()=>MoveTracker);
+var _dataUtils = require("../utils/dataUtils");
+var _gameRules = require("../utils/gameRules");
+class MoveTracker {
+    state;
+    storage;
+    constructor(stateOrStorage, storageOrState){
+        if ("scores" in stateOrStorage) {
+            this.state = stateOrStorage;
+            this.storage = storageOrState;
+        } else {
+            this.storage = stateOrStorage;
+            this.state = storageOrState;
+        }
+        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS))){
+            this.state.mostCommonMove[participant] = this.storage.getMostCommonMove(participant);
+            this.state.moveCounts[participant] = {
+                ...this.storage.getMoveCounts(participant)
+            };
+        }
+    }
+    setMove(participant, move) {
+        this.state.moves[participant] = move;
+    }
+    getMove(participant) {
+        return this.state.moves[participant];
+    }
+    resetMoves() {
+        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS)))this.setMove(participant, null);
+    }
+    register(participant, move) {
+        this.setMove(participant, move);
+        if (!(0, _gameRules.isStandardMove)(move)) return;
+        this.state.moveCounts[participant][move] = (this.state.moveCounts[participant][move] || 0) + 1;
+        this.storage.setMoveCounts(participant, this.state.moveCounts[participant]);
+        const moveCounts = this.state.moveCounts[participant];
+        this.updateMostCommonMove(participant, moveCounts);
+    }
+    getMostCommonMove(participant) {
+        return this.state.mostCommonMove[participant];
+    }
+    setMostCommonMove(participant) {
+        this.updateMostCommonMove(participant, this.state.moveCounts[participant]);
+    }
+    showMostCommonMove() {
+        return this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER) !== null || this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER) !== null;
+    }
+    reset() {
+        this.resetMoves();
+        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS))){
+            this.state.moveCounts[participant] = {
+                rock: 0,
+                paper: 0,
+                scissors: 0
+            };
+            this.state.mostCommonMove[participant] = null;
+            this.storage.removeMoveCounts(participant);
+            this.storage.removeMostCommonMove(participant);
+        }
+    }
+    hasData() {
+        const hasMove = Object.values(this.state.moves).some((move)=>move !== null);
+        const hasMoveCount = Object.values(this.state.moveCounts).some((moveCounts)=>Object.values(moveCounts).some((count)=>count !== 0));
+        const hasMostCommonMove = Object.values(this.state.mostCommonMove).some((move)=>move !== null);
+        return hasMove || hasMoveCount || hasMostCommonMove;
+    }
+    updateMostCommonMove(participant, moveCounts) {
+        const mostCommonMove = (0, _gameRules.determineMostCommonMove)(moveCounts);
+        this.state.mostCommonMove[participant] = mostCommonMove;
+        this.storage.setMostCommonMove(participant, mostCommonMove);
+    }
+}
+
+},{"../utils/dataUtils":"hnBcW","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"k59bR":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "Controller", ()=>Controller);
