@@ -58,7 +58,7 @@ export class MatchState {
   }
 
   isMatchActive(): boolean {
-    return this.gameStorage.getMatch() !== null;
+    return this.state.currentMatch !== null;
   }
 
   reset(): void {
