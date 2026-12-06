@@ -89,12 +89,11 @@ export class MatchState {
     return value !== undefined && value !== null ? value : INITIAL_HEALTH;
   }
 
-  decrementHealth(participant: Participant, damage: number): boolean {
+  decrementHealth(participant: Participant, damage: number): void {
     const match = this.getMatch();
-    if (!match) return false;
+    if (!match) return;
     const key = HEALTH_KEYS[participant];
     this.setMatch({ ...match, [key]: Math.max(0, (match[key] ?? 0) - damage) });
-    return true;
   }
 
   isDefeated(participant: Participant): boolean {

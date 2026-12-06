@@ -19,7 +19,6 @@ describe("MatchState", () => {
       getMatch: jest.fn(() => null),
       setGlobalMatchNumber: jest.fn(),
       setMatch: jest.fn(),
-      removeGlobalMatchNumber: jest.fn(),
     };
     matchState = new MatchState(gameStorage);
   });
@@ -123,19 +122,19 @@ describe("MatchState", () => {
         playerHealth: 20,
       });
 
-      expect(matchState.decrementHealth(PARTICIPANTS.PLAYER, 15)).toBe(true);
+      matchState.decrementHealth(PARTICIPANTS.PLAYER, 15);
       expect(matchState.getHealth(PARTICIPANTS.PLAYER)).toBe(5);
       expect(gameStorage.setMatch).toHaveBeenLastCalledWith({
         ...DEFAULT_MATCH,
         playerHealth: 5,
       });
 
-      expect(matchState.decrementHealth(PARTICIPANTS.PLAYER, 10)).toBe(true);
+      matchState.decrementHealth(PARTICIPANTS.PLAYER, 10);
       expect(matchState.getHealth(PARTICIPANTS.PLAYER)).toBe(0);
     });
 
     test("does not decrement health or persist without an active match", () => {
-      expect(matchState.decrementHealth(PARTICIPANTS.PLAYER, 10)).toBe(false);
+      matchState.decrementHealth(PARTICIPANTS.PLAYER, 10);
       expect(gameStorage.setMatch).not.toHaveBeenCalled();
     });
 

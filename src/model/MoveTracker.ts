@@ -5,7 +5,7 @@ import {
   Participant,
   StandardMove,
 } from "../utils/dataObjectUtils";
-import { MOVES, PARTICIPANTS } from "../utils/dataUtils";
+import { PARTICIPANTS } from "../utils/dataUtils";
 import { determineMostCommonMove, isStandardMove } from "../utils/gameRules";
 
 export class MoveTracker {
@@ -75,15 +75,6 @@ export class MoveTracker {
       this.getMostCommonMove(PARTICIPANTS.PLAYER) !== null ||
       this.getMostCommonMove(PARTICIPANTS.COMPUTER) !== null
     );
-  }
-
-  isTie(): boolean | "tara-tie" {
-    const playerMove = this.getMove(PARTICIPANTS.PLAYER);
-    const computerMove = this.getMove(PARTICIPANTS.COMPUTER);
-    if (playerMove === MOVES.TARA && computerMove === MOVES.TARA) {
-      return "tara-tie";
-    }
-    return playerMove !== null && playerMove === computerMove;
   }
 
   reset(): void {

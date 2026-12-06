@@ -37,7 +37,6 @@ export interface IMatchStorage {
   getMatch(): Match | null;
   setGlobalMatchNumber(match: number | null): void;
   setMatch(match: Match | null): void;
-  removeGlobalMatchNumber(): void;
 }
 
 export interface IThemeStorage {
