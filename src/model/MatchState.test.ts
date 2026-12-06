@@ -8,18 +8,14 @@ import {
 import { Match } from "../utils/dataObjectUtils";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import { createMockGameStorage } from "../test/mockGameStorage";
-import { createInitialGameState } from "./createInitialGameState";
-
 describe("MatchState", () => {
-  let state: ReturnType<typeof createInitialGameState>;
   let gameStorage: ReturnType<typeof createMockGameStorage>;
   let matchState: MatchState;
 
   beforeEach(() => {
     localStorage.clear();
-    state = createInitialGameState();
     gameStorage = createMockGameStorage();
-    matchState = new MatchState(state, gameStorage);
+    matchState = new MatchState(gameStorage);
   });
 
   describe("Round Number", () => {
@@ -33,7 +29,7 @@ describe("MatchState", () => {
         playerHealth: INITIAL_HEALTH,
         computerHealth: INITIAL_HEALTH,
       });
-      matchState = new MatchState(state, gameStorage);
+      matchState = new MatchState(gameStorage);
 
       matchState.setRoundNumber(3);
 
@@ -209,26 +205,25 @@ describe("MatchState", () => {
   describe("match number persistence", () => {
     test("loads, sets, increments, and clears the persisted match number", () => {
       const storage = new LocalStorageGameStorage();
-      const initialState = createInitialGameState();
-      let currentMatchState = new MatchState(initialState, storage);
+      let currentMatchState = new MatchState(storage);
       expect(currentMatchState.getMatchNumber()).toBe(DEFAULT_MATCH_NUMBER);
 
       currentMatchState.setMatchNumber(5);
-      currentMatchState = new MatchState(createInitialGameState(), storage);
+      currentMatchState = new MatchState(storage);
       expect(currentMatchState.getMatchNumber()).toBe(5);
 
       currentMatchState.incrementMatchNumber();
-      currentMatchState = new MatchState(createInitialGameState(), storage);
+      currentMatchState = new MatchState(storage);
       expect(currentMatchState.getMatchNumber()).toBe(6);
 
       currentMatchState.setMatchNumber(null);
-      currentMatchState = new MatchState(createInitialGameState(), storage);
+      currentMatchState = new MatchState(storage);
       expect(currentMatchState.getMatchNumber()).toBe(DEFAULT_MATCH_NUMBER);
     });
   });
 
   describe("constructor", () => {
-    test("loads the current match and match number into the root state", () => {
+    test("loads the current match and match number from storage", () => {
       const existingMatch: Match = {
         matchRoundNumber: 3,
         playerHealth: 50,
@@ -237,29 +232,29 @@ describe("MatchState", () => {
       gameStorage.getMatch.mockReturnValue(existingMatch);
       gameStorage.getGlobalMatchNumber.mockReturnValue(5);
 
-      matchState = new MatchState(state, gameStorage);
+      matchState = new MatchState(gameStorage);
 
-      expect(state.currentMatch).toEqual(existingMatch);
-      expect(state.globalMatchNumber).toBe(5);
+      expect(matchState.getMatch()).toEqual(existingMatch);
+      expect(matchState.getMatchNumber()).toBe(5);
     });
 
     test("loads the match number when there is no active match", () => {
       gameStorage.getGlobalMatchNumber.mockReturnValue(42);
 
-      matchState = new MatchState(state, gameStorage);
+      matchState = new MatchState(gameStorage);
 
-      expect(state.currentMatch).toBeNull();
-      expect(state.globalMatchNumber).toBe(42);
+      expect(matchState.getMatch()).toBeNull();
+      expect(matchState.getMatchNumber()).toBe(42);
     });
 
     test("preserves null match data when storage is empty", () => {
       gameStorage.getGlobalMatchNumber.mockReturnValue(null);
       gameStorage.getMatch.mockReturnValue(null);
 
-      matchState = new MatchState(state, gameStorage);
+      matchState = new MatchState(gameStorage);
 
-      expect(state.currentMatch).toBeNull();
-      expect(state.globalMatchNumber).toBeNull();
+      expect(matchState.getMatch()).toBeNull();
+      expect(matchState.getMatchNumber()).toBe(DEFAULT_MATCH_NUMBER);
     });
   });
 

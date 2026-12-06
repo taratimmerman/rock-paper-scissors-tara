@@ -10,7 +10,7 @@ describe("TaraTracker", () => {
   test("loads counts from storage and returns zero by default", () => {
     localStorage.setItem("playerTaraCount", "2");
     const storage = createMockGameStorage();
-    const tracker = new TaraTracker(storage, { player: 0, computer: 0 });
+    const tracker = new TaraTracker(storage);
 
     expect(tracker.get(PARTICIPANTS.PLAYER)).toBe(2);
     expect(tracker.get(PARTICIPANTS.COMPUTER)).toBe(0);
@@ -18,7 +18,7 @@ describe("TaraTracker", () => {
 
   test("sets and persists a participant's count", () => {
     const storage = createMockGameStorage();
-    const tracker = new TaraTracker(storage, { player: 0, computer: 0 });
+    const tracker = new TaraTracker(storage);
 
     tracker.set(PARTICIPANTS.PLAYER, 2);
 
@@ -32,20 +32,17 @@ describe("TaraTracker", () => {
       localStorage.setItem(`${participant}TaraCount`, count.toString());
     });
 
-    new TaraTracker(storage, { player: 0, computer: 0 }).set(
+    new TaraTracker(storage).set(
       PARTICIPANTS.COMPUTER,
       1,
     );
-    const reloadedTracker = new TaraTracker(storage, { player: 0, computer: 0 });
+    const reloadedTracker = new TaraTracker(storage);
 
     expect(reloadedTracker.get(PARTICIPANTS.COMPUTER)).toBe(1);
   });
 
   test("grants counts up to the cap", () => {
-    const tracker = new TaraTracker(createMockGameStorage(), {
-      player: 0,
-      computer: 0,
-    });
+    const tracker = new TaraTracker(createMockGameStorage());
     tracker.set(PARTICIPANTS.PLAYER, MAX_TARA_COUNT - 1);
 
     tracker.grant(PARTICIPANTS.PLAYER);
@@ -56,7 +53,7 @@ describe("TaraTracker", () => {
 
   test("consumes available counts and reports when none remain", () => {
     const storage = createMockGameStorage();
-    const tracker = new TaraTracker(storage, { player: 1, computer: 0 });
+    const tracker = new TaraTracker(storage);
     tracker.set(PARTICIPANTS.PLAYER, 1);
 
     expect(tracker.consume(PARTICIPANTS.PLAYER)).toBe(true);
@@ -67,7 +64,7 @@ describe("TaraTracker", () => {
 
   test("reset clears and removes both participant counts; hasData tracks counts", () => {
     const storage = createMockGameStorage();
-    const tracker = new TaraTracker(storage, { player: 0, computer: 0 });
+    const tracker = new TaraTracker(storage);
     tracker.set(PARTICIPANTS.PLAYER, 1);
     tracker.set(PARTICIPANTS.COMPUTER, 2);
 

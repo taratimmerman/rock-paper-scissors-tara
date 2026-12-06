@@ -47,6 +47,11 @@ describe("Model facade", () => {
     expect(model.getThemePreference()).toBe("dark");
     expect(model.getCalculatedComputerMove()).toBe(MOVES.PAPER);
     expect(computer.calculateNextMove).toHaveBeenCalledTimes(1);
+    expect(computer.calculateNextMove).toHaveBeenCalledWith({
+      scores: { player: 4, computer: 2 },
+      taras: { player: 3, computer: 1 },
+      mostCommonMove: { player: null, computer: null },
+    });
   });
 
   test("delegates score, move, match, and theme operations to collaborators", () => {

@@ -1,23 +1,24 @@
-import { GameOutcome, GameState, Participant } from "../utils/dataObjectUtils";
+import { GameOutcome, Participant } from "../utils/dataObjectUtils";
 import { PARTICIPANTS } from "../utils/dataUtils";
 import { IGameStorage } from "../storage/IGameStorage";
 import { determineGameOutcome } from "../utils/gameRules";
 
 export class ScoreKeeper {
-  constructor(
-    private readonly state: GameState,
-    private readonly storage: IGameStorage,
-  ) {
-    this.state.scores.player = this.storage.getScore(PARTICIPANTS.PLAYER);
-    this.state.scores.computer = this.storage.getScore(PARTICIPANTS.COMPUTER);
+  private readonly scores: Record<Participant, number>;
+
+  constructor(private readonly storage: IGameStorage) {
+    this.scores = {
+      player: this.storage.getScore(PARTICIPANTS.PLAYER),
+      computer: this.storage.getScore(PARTICIPANTS.COMPUTER),
+    };
   }
 
   get(participant: Participant): number {
-    return this.state.scores[participant];
+    return this.scores[participant];
   }
 
   set(participant: Participant, score: number): void {
-    this.state.scores[participant] = score;
+    this.scores[participant] = score;
     this.storage.setScore(participant, score);
   }
 
@@ -34,12 +35,12 @@ export class ScoreKeeper {
 
   reset(): void {
     for (const participant of Object.values(PARTICIPANTS)) {
-      this.state.scores[participant] = 0;
+      this.scores[participant] = 0;
       this.storage.removeScore(participant);
     }
   }
 
   hasData(): boolean {
-    return Object.values(this.state.scores).some((score) => score !== 0);
+    return Object.values(this.scores).some((score) => score !== 0);
   }
 }

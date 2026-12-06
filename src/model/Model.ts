@@ -1,6 +1,5 @@
 import {
   GameOutcome,
-  GameState,
   Health,
   Match,
   Move,
@@ -9,7 +8,10 @@ import {
   StandardMove,
 } from "../utils/dataObjectUtils";
 import { MOVES, PARTICIPANTS } from "../utils/dataUtils";
-import { IComputerBrain } from "../utils/computer/IComputerBrain";
+import {
+  ComputerContext,
+  IComputerBrain,
+} from "../utils/computer/IComputerBrain";
 import { AdaptiveComputer } from "../utils/computer/AdaptiveComputer";
 import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
@@ -22,13 +24,10 @@ import {
 } from "../utils/gameRules";
 import { ThemeSettings } from "./ThemeSettings";
 import { IModel } from "./IModel";
-import { createInitialGameState } from "./createInitialGameState";
 import { MatchState } from "./MatchState";
 import { MoveTracker } from "./MoveTracker";
 import { ScoreKeeper } from "./ScoreKeeper";
 import { TaraTracker } from "./TaraTracker";
-
-export { createInitialGameState } from "./createInitialGameState";
 
 type ResettableModule = {
   reset(): void;
@@ -36,7 +35,6 @@ type ResettableModule = {
 };
 
 export class Model implements IModel {
-  private readonly state: GameState = createInitialGameState();
   private readonly computer: IComputerBrain;
   private readonly themeSettings: ThemeSettings;
   private readonly matchState: MatchState;
@@ -50,11 +48,11 @@ export class Model implements IModel {
     computer: IComputerBrain = new AdaptiveComputer(),
   ) {
     this.computer = computer;
-    this.matchState = new MatchState(this.state, gameStorage);
+    this.matchState = new MatchState(gameStorage);
     this.themeSettings = new ThemeSettings(gameStorage);
-    this.scoreKeeper = new ScoreKeeper(this.state, gameStorage);
-    this.taraTracker = new TaraTracker(gameStorage, this.state.taras);
-    this.moveTracker = new MoveTracker(this.state, gameStorage);
+    this.scoreKeeper = new ScoreKeeper(gameStorage);
+    this.taraTracker = new TaraTracker(gameStorage);
+    this.moveTracker = new MoveTracker(gameStorage);
     this.resettableModules = [
       this.scoreKeeper,
       this.taraTracker,
@@ -133,7 +131,23 @@ export class Model implements IModel {
   getPlayerMove(): Move | null { return this.moveTracker.getMove(PARTICIPANTS.PLAYER); }
   setComputerMove(move: Move | null): void { this.moveTracker.setMove(PARTICIPANTS.COMPUTER, move); }
   getComputerMove(): Move | null { return this.moveTracker.getMove(PARTICIPANTS.COMPUTER); }
-  getCalculatedComputerMove(): Move { return this.computer.calculateNextMove(this.state); }
+  getCalculatedComputerMove(): Move {
+    const context: ComputerContext = {
+      scores: {
+        player: this.getPlayerScore(),
+        computer: this.getComputerScore(),
+      },
+      taras: {
+        player: this.getPlayerTaraCount(),
+        computer: this.getComputerTaraCount(),
+      },
+      mostCommonMove: {
+        player: this.getPlayerMostCommonMove(),
+        computer: this.getComputerMostCommonMove(),
+      },
+    };
+    return this.computer.calculateNextMove(context);
+  }
   resetMoves(): void { this.moveTracker.resetMoves(); }
   registerPlayerMove(move: Move): void { this.moveTracker.register(PARTICIPANTS.PLAYER, move); }
   registerComputerMove(move: Move): void { this.moveTracker.register(PARTICIPANTS.COMPUTER, move); }

@@ -1,19 +1,19 @@
 import { MOVES } from "../dataUtils";
-import { GameState, Move, StandardMove } from "../dataObjectUtils";
-import { IComputerBrain } from "./IComputerBrain";
+import { Move, StandardMove } from "../dataObjectUtils";
+import { ComputerContext, IComputerBrain } from "./IComputerBrain";
 import { getAvailableMoves } from "../gameRules";
 
 export class AdaptiveComputer implements IComputerBrain {
-  calculateNextMove(state: GameState): Move {
+  calculateNextMove(context: ComputerContext): Move {
     // E2E Test Boundary
     if (process.env.NODE_ENV !== "production") {
       const forcedMove = this.checkForTestSetMove();
       if (forcedMove) return forcedMove;
     }
 
-    const hasTara = state.taras.computer > 0;
+    const hasTara = context.taras.computer > 0;
     const availableMoves = getAvailableMoves(hasTara);
-    const weights = this.getComputerMoveWeights(state, availableMoves);
+    const weights = this.getComputerMoveWeights(context, availableMoves);
 
     return this.chooseWeightedRandomMove(availableMoves, weights);
   }
@@ -41,10 +41,10 @@ export class AdaptiveComputer implements IComputerBrain {
     };
   }
 
-  private getTaraWeight(state: GameState, moves: Move[]): number | null {
+  private getTaraWeight(context: ComputerContext, moves: Move[]): number | null {
     if (!moves.includes(MOVES.TARA)) return null;
 
-    const { player, computer } = state.scores;
+    const { player, computer } = context.scores;
     const scoreDiff = player - computer;
 
     if (scoreDiff > 0) return Math.min(3 + scoreDiff, 10);
@@ -53,7 +53,7 @@ export class AdaptiveComputer implements IComputerBrain {
   }
 
   private getStandardMoveWeights(
-    state: GameState,
+    context: ComputerContext,
   ): Record<StandardMove, number> {
     const weights: Record<StandardMove, number> = {
       [MOVES.ROCK]: 1,
@@ -61,8 +61,8 @@ export class AdaptiveComputer implements IComputerBrain {
       [MOVES.SCISSORS]: 1,
     };
 
-    const playerMostCommon = state.mostCommonMove.player;
-    const computerMostCommon = state.mostCommonMove.computer;
+    const playerMostCommon = context.mostCommonMove.player;
+    const computerMostCommon = context.mostCommonMove.computer;
 
     // SCENARIO A: Counter the player
     if (playerMostCommon) {
@@ -89,12 +89,12 @@ export class AdaptiveComputer implements IComputerBrain {
   }
 
   private getComputerMoveWeights(
-    state: GameState,
+    context: ComputerContext,
     moves: Move[],
   ): Record<Move, number> {
     const baseWeights = this.getBaseWeights();
-    const taraWeight = this.getTaraWeight(state, moves);
-    const standardWeights = this.getStandardMoveWeights(state);
+    const taraWeight = this.getTaraWeight(context, moves);
+    const standardWeights = this.getStandardMoveWeights(context);
 
     return {
       ...baseWeights,
