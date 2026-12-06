@@ -22,6 +22,7 @@ import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import { ThemeSettings } from "./ThemeSettings";
 import { createInitialGameState } from "./createInitialGameState";
+import { ScoreKeeper } from "./ScoreKeeper";
 import {
   determineGameOutcome,
   determineMostCommonMove,
@@ -40,6 +41,7 @@ export class Model {
   private gameStorage: IGameStorage;
   private computer: IComputerBrain;
   private themeSettings: ThemeSettings;
+  private scoreKeeper: ScoreKeeper;
 
   constructor(
     gameStorage: IGameStorage = new LocalStorageGameStorage(),
@@ -48,11 +50,8 @@ export class Model {
     this.gameStorage = gameStorage;
     this.computer = computer;
     this.themeSettings = new ThemeSettings(this.gameStorage);
+    this.scoreKeeper = new ScoreKeeper(this.state, this.gameStorage);
 
-    this.state.scores.player = this.gameStorage.getScore(PARTICIPANTS.PLAYER);
-    this.state.scores.computer = this.gameStorage.getScore(
-      PARTICIPANTS.COMPUTER,
-    );
     this.state.taras.player = this.gameStorage.getTaraCount(
       PARTICIPANTS.PLAYER,
     );
@@ -164,7 +163,7 @@ export class Model {
 
   hasDataToReset(): boolean {
     return (
-      this.hasNonZeroValue(this.state.scores) ||
+      this.scoreKeeper.hasData() ||
       this.hasNonZeroValue(this.state.taras) ||
       Object.values(this.state.mostCommonMove).some((move) => move !== null) ||
       Object.values(this.state.moveCounts).some((moveCounts) =>
@@ -176,7 +175,7 @@ export class Model {
 
   resetGame(): void {
     // Keep these categories aligned with hasDataToReset and its reset contract test.
-    this.resetScores();
+    this.scoreKeeper.reset();
     this.resetTaras();
     this.resetMostCommonMoves();
     this.resetMoveCounts();
@@ -185,36 +184,17 @@ export class Model {
 
   // ===== Score Methods =====
 
-  private setScore(key: Participant, value: number): void {
-    this.state.scores[key] = value;
-    this.gameStorage.setScore(key, value);
-  }
-
-  private getScore(key: Participant): number {
-    return this.state.scores[key];
-  }
-
-  private resetScore(key: Participant): void {
-    this.state.scores[key] = 0;
-    this.gameStorage.removeScore(key);
-  }
-
-  private resetScores(): void {
-    this.resetScore(PARTICIPANTS.PLAYER);
-    this.resetScore(PARTICIPANTS.COMPUTER);
-  }
-
   setPlayerScore(score: number) {
-    this.setScore(PARTICIPANTS.PLAYER, score);
+    this.scoreKeeper.set(PARTICIPANTS.PLAYER, score);
   }
   setComputerScore(score: number) {
-    this.setScore(PARTICIPANTS.COMPUTER, score);
+    this.scoreKeeper.set(PARTICIPANTS.COMPUTER, score);
   }
   getPlayerScore(): number {
-    return this.getScore(PARTICIPANTS.PLAYER);
+    return this.scoreKeeper.get(PARTICIPANTS.PLAYER);
   }
   getComputerScore() {
-    return this.getScore(PARTICIPANTS.COMPUTER);
+    return this.scoreKeeper.get(PARTICIPANTS.COMPUTER);
   }
 
   // ===== Move Methods =====
@@ -439,7 +419,7 @@ export class Model {
   }
 
   incrementWinnerScore(winner: Participant): void {
-    this.setScore(winner, this.getScore(winner) + 1);
+    this.scoreKeeper.increment(winner);
   }
 
   isDoubleKO(): boolean {

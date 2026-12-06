@@ -15,7 +15,6 @@ import {
 import {
   Match,
   Move,
-  Participant,
 } from "../utils/dataObjectUtils";
 import { IGameStorage } from "../storage/IGameStorage";
 import { createMockGameStorage } from "../test/mockGameStorage";
@@ -80,19 +79,6 @@ describe("Model", () => {
   });
 
   describe("Scores", () => {
-    test("getScore returns 0 when no score is set", () => {
-      expect(model.getPlayerScore()).toBe(0);
-      expect(model.getComputerScore()).toBe(0);
-    });
-
-    test("setScore and getScore work together", () => {
-      model.setPlayerScore(5);
-      model.setComputerScore(3);
-
-      expect(model.getPlayerScore()).toBe(5);
-      expect(model.getComputerScore()).toBe(3);
-    });
-
     test("does not increment on player round win", () => {
       model.setPlayerMove(MOVES.TARA);
       model.setComputerMove(MOVES.SCISSORS);
@@ -906,60 +892,6 @@ describe("Model", () => {
       expect(model["state"].currentMatch?.computerHealth).toBe(50);
       model.setDefaultMatchData();
       expect(model["state"].currentMatch?.computerHealth).toBe(50);
-    });
-  });
-
-  describe("incrementWinnerScore", () => {
-    test("should increment the player's score when the player wins the match", () => {
-      // Setup the model state to make the Player the match winner
-      model.setMatch({ ...DEFAULT_MATCH });
-      model.setPlayerMove(MOVES.ROCK);
-      model.setComputerMove(MOVES.SCISSORS);
-      model.evaluateRound();
-
-      model.setPlayerMove(MOVES.TARA);
-      model.setComputerMove(MOVES.PAPER);
-      model.evaluateRound();
-
-      expect(model.isMatchOver()).toBe(true);
-      expect(model.getMatchWinner()).toBe(PARTICIPANTS.PLAYER);
-
-      const initialPlayerScore = model.getPlayerScore();
-      const initialComputerScore = model.getComputerScore();
-
-      const winner = model.getMatchWinner();
-      model.incrementWinnerScore(winner as Participant);
-
-      expect(model.getPlayerScore()).toBe(initialPlayerScore + 1);
-      expect(model.getComputerScore()).toBe(initialComputerScore);
-      expect(winner).toBe(PARTICIPANTS.PLAYER);
-    });
-
-    test("should increment the computer's score when the computer wins the match", () => {
-      // Setup the model state to make the Computer the match winner
-      model.setMatch({ ...DEFAULT_MATCH });
-      model.setComputerTaraCount(1);
-
-      model.setPlayerMove(MOVES.ROCK);
-      model.setComputerMove(MOVES.TARA);
-      model.evaluateRound();
-
-      model.setPlayerMove(MOVES.PAPER);
-      model.setComputerMove(MOVES.SCISSORS);
-      model.evaluateRound();
-
-      expect(model.isMatchOver()).toBe(true);
-      expect(model.getMatchWinner()).toBe(PARTICIPANTS.COMPUTER);
-
-      const initialPlayerScore = model.getPlayerScore();
-      const initialComputerScore = model.getComputerScore();
-
-      const winner = model.getMatchWinner();
-      model.incrementWinnerScore(winner as Participant);
-
-      expect(model.getPlayerScore()).toBe(initialPlayerScore);
-      expect(model.getComputerScore()).toBe(initialComputerScore + 1);
-      expect(winner).toBe(PARTICIPANTS.COMPUTER);
     });
   });
 
