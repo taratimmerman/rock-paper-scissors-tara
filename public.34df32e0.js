@@ -719,6 +719,7 @@ var _model = require("./model/Model");
 var _controller = require("./controller/Controller");
 var _modal = require("./components/modal/Modal");
 var _modalDefault = parcelHelpers.interopDefault(_modal);
+var _createComputerBrain = require("./utils/computer/createComputerBrain");
 var _arenaView = require("./views/arena/ArenaView");
 var _arenaViewDefault = parcelHelpers.interopDefault(_arenaView);
 var _controlsView = require("./views/controls/ControlsView");
@@ -732,7 +733,7 @@ var _statsViewDefault = parcelHelpers.interopDefault(_statsView);
 var _statusView = require("./views/status/StatusView");
 var _statusViewDefault = parcelHelpers.interopDefault(_statusView);
 document.addEventListener("DOMContentLoaded", ()=>{
-    const model = new (0, _model.Model)();
+    const model = new (0, _model.Model)(undefined, (0, _createComputerBrain.createComputerBrain)());
     const controller = new (0, _controller.Controller)(model, {
         arenaView: new (0, _arenaViewDefault.default)(),
         controlsView: new (0, _controlsViewDefault.default)(),
@@ -744,7 +745,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     controller.initialize();
 });
 
-},{"./model/Model":"8yl1u","./controller/Controller":"k59bR","./components/modal/Modal":"fs8YJ","./views/arena/ArenaView":"3JtbA","./views/controls/ControlsView":"h40xR","./views/game/GameView":"6jvBq","./views/menu/MenuView":"bsCwB","./views/stats/StatsView":"gGdhp","./views/status/StatusView":"1xK0k","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8yl1u":[function(require,module,exports,__globalThis) {
+},{"./model/Model":"8yl1u","./controller/Controller":"k59bR","./components/modal/Modal":"fs8YJ","./utils/computer/createComputerBrain":"1XHnJ","./views/arena/ArenaView":"3JtbA","./views/controls/ControlsView":"h40xR","./views/game/GameView":"6jvBq","./views/menu/MenuView":"bsCwB","./views/stats/StatsView":"gGdhp","./views/status/StatusView":"1xK0k","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8yl1u":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "Model", ()=>Model);
@@ -1182,26 +1183,10 @@ var _dataUtils = require("../dataUtils");
 var _gameRules = require("../gameRules");
 class AdaptiveComputer {
     calculateNextMove(context) {
-        {
-            const forcedMove = this.checkForTestSetMove();
-            if (forcedMove) return forcedMove;
-        }
         const hasTara = context.taras.computer > 0;
         const availableMoves = (0, _gameRules.getAvailableMoves)(hasTara);
         const weights = this.getComputerMoveWeights(context, availableMoves);
         return this.chooseWeightedRandomMove(availableMoves, weights);
-    }
-    /**
-     * Checks for a forced deterministic move set by an E2E test.
-     * If found, removes it from sessionStorage and returns the move.
-     */ checkForTestSetMove() {
-        const key = "__E2E_NEXT_COMPUTER_MOVE__";
-        const e2eForcedMove = sessionStorage.getItem(key);
-        if (e2eForcedMove) {
-            sessionStorage.removeItem(key);
-            return e2eForcedMove;
-        }
-        return null;
     }
     getBaseWeights() {
         return {
@@ -2064,6 +2049,37 @@ class Modal {
     };
 }
 exports.default = Modal;
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"1XHnJ":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "createComputerBrain", ()=>createComputerBrain);
+var _adaptiveComputer = require("./AdaptiveComputer");
+var _e2EcomputerBrain = require("./E2EComputerBrain");
+function createComputerBrain() {
+    const brain = new (0, _adaptiveComputer.AdaptiveComputer)();
+    return new (0, _e2EcomputerBrain.E2EComputerBrain)(brain);
+}
+
+},{"./AdaptiveComputer":"giSqN","./E2EComputerBrain":"h9DIh","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"h9DIh":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "E2EComputerBrain", ()=>E2EComputerBrain);
+const E2E_NEXT_COMPUTER_MOVE_KEY = "__E2E_NEXT_COMPUTER_MOVE__";
+class E2EComputerBrain {
+    brain;
+    constructor(brain){
+        this.brain = brain;
+    }
+    calculateNextMove(context) {
+        const forcedMove = sessionStorage.getItem(E2E_NEXT_COMPUTER_MOVE_KEY);
+        if (forcedMove) {
+            sessionStorage.removeItem(E2E_NEXT_COMPUTER_MOVE_KEY);
+            return forcedMove;
+        }
+        return this.brain.calculateNextMove(context);
+    }
+}
 
 },{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"3JtbA":[function(require,module,exports,__globalThis) {
 // ArenaView.ts
