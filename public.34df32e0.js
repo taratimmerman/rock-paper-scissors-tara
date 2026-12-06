@@ -752,32 +752,36 @@ parcelHelpers.export(exports, "Model", ()=>Model);
 var _dataUtils = require("../utils/dataUtils");
 var _adaptiveComputer = require("../utils/computer/AdaptiveComputer");
 var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
+var _gameRules = require("../utils/gameRules");
 var _themeSettings = require("./ThemeSettings");
 var _createInitialGameState = require("./createInitialGameState");
 var _matchState = require("./MatchState");
+var _moveTracker = require("./MoveTracker");
 var _scoreKeeper = require("./ScoreKeeper");
 var _taraTracker = require("./TaraTracker");
-var _moveTracker = require("./MoveTracker");
-var _gameRules = require("../utils/gameRules");
 class Model {
     state = (0, _createInitialGameState.createInitialGameState)();
-    gameStorage;
     computer;
     themeSettings;
     matchState;
     scoreKeeper;
     taraTracker;
     moveTracker;
+    resettableModules;
     constructor(gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)(), computer = new (0, _adaptiveComputer.AdaptiveComputer)()){
-        this.gameStorage = gameStorage;
         this.computer = computer;
-        this.matchState = new (0, _matchState.MatchState)(this.state, this.gameStorage);
-        this.themeSettings = new (0, _themeSettings.ThemeSettings)(this.gameStorage);
-        this.scoreKeeper = new (0, _scoreKeeper.ScoreKeeper)(this.state, this.gameStorage);
-        this.taraTracker = new (0, _taraTracker.TaraTracker)(this.gameStorage, this.state.taras);
-        this.moveTracker = new (0, _moveTracker.MoveTracker)(this.state, this.gameStorage);
+        this.matchState = new (0, _matchState.MatchState)(this.state, gameStorage);
+        this.themeSettings = new (0, _themeSettings.ThemeSettings)(gameStorage);
+        this.scoreKeeper = new (0, _scoreKeeper.ScoreKeeper)(this.state, gameStorage);
+        this.taraTracker = new (0, _taraTracker.TaraTracker)(gameStorage, this.state.taras);
+        this.moveTracker = new (0, _moveTracker.MoveTracker)(this.state, gameStorage);
+        this.resettableModules = [
+            this.scoreKeeper,
+            this.taraTracker,
+            this.moveTracker,
+            this.matchState
+        ];
     }
-    // ===== General Methods =====
     getThemePreference() {
         return this.themeSettings.get();
     }
@@ -787,54 +791,52 @@ class Model {
     doesMoveBeat(a, b) {
         return (0, _gameRules.doesMoveBeat)(a, b);
     }
-    handleRoundWin(winner, winningMove) {
-        if ((0, _gameRules.isStandardMove)(winningMove)) this.taraTracker.grant(winner);
-    }
-    applyRoundResults(winner, pMove, cMove, damage) {
-        if (winner === "tie") {
-            this.matchState.decrementHealth((0, _dataUtils.PARTICIPANTS).PLAYER, damage);
-            this.matchState.decrementHealth((0, _dataUtils.PARTICIPANTS).COMPUTER, damage);
-            return;
-        }
-        const winningMove = winner === (0, _dataUtils.PARTICIPANTS).PLAYER ? pMove : cMove;
-        const loser = winner === (0, _dataUtils.PARTICIPANTS).PLAYER ? (0, _dataUtils.PARTICIPANTS).COMPUTER : (0, _dataUtils.PARTICIPANTS).PLAYER;
-        this.handleRoundWin(winner, winningMove);
-        this.matchState.decrementHealth(loser, damage);
-    }
     evaluateRound() {
+        // Validate intended moves, including Tara consumption and fallback.
         const rawPlayerMove = this.getPlayerMove();
         const rawComputerMove = this.getComputerMove();
         if (!rawPlayerMove || !rawComputerMove) throw new Error("Cannot evaluate round with missing moves.");
-        // Step 1: Validate intended moves (Handles Tara consumption/penalties)
-        const pMove = this.getEffectiveMove((0, _dataUtils.PARTICIPANTS).PLAYER, rawPlayerMove);
-        const cMove = this.getEffectiveMove((0, _dataUtils.PARTICIPANTS).COMPUTER, rawComputerMove);
-        // Step 2: Calculate the outcome
-        const winner = (0, _gameRules.determineWinner)(pMove, cMove);
-        const taraInPlay = pMove === (0, _dataUtils.MOVES).TARA || cMove === (0, _dataUtils.MOVES).TARA;
+        const playerMove = this.getEffectiveMove((0, _dataUtils.PARTICIPANTS).PLAYER, rawPlayerMove);
+        const computerMove = this.getEffectiveMove((0, _dataUtils.PARTICIPANTS).COMPUTER, rawComputerMove);
+        // Calculate the outcome.
+        const winner = (0, _gameRules.determineWinner)(playerMove, computerMove);
+        const taraInPlay = playerMove === (0, _dataUtils.MOVES).TARA || computerMove === (0, _dataUtils.MOVES).TARA;
         const damage = (0, _gameRules.getDamageAmount)(winner === "tie", taraInPlay);
-        // Step 3: Apply the outcome to the Model's state
-        this.applyRoundResults(winner, pMove, cMove, damage);
-        // Step 4: Return pure data for the Controller/View to use
+        // Apply the outcome.
+        this.applyRoundResults(winner, playerMove, computerMove, damage);
+        // Return data for the Controller and View.
         return {
             winner,
             damageCalculated: damage,
             isDoubleKO: this.isDoubleKO()
         };
     }
+    applyRoundResults(winner, playerMove, computerMove, damage) {
+        if (winner === "tie") {
+            this.matchState.decrementHealth((0, _dataUtils.PARTICIPANTS).PLAYER, damage);
+            this.matchState.decrementHealth((0, _dataUtils.PARTICIPANTS).COMPUTER, damage);
+            return;
+        }
+        const winningMove = winner === (0, _dataUtils.PARTICIPANTS).PLAYER ? playerMove : computerMove;
+        if ((0, _gameRules.isStandardMove)(winningMove)) this.taraTracker.grant(winner);
+        const loser = winner === (0, _dataUtils.PARTICIPANTS).PLAYER ? (0, _dataUtils.PARTICIPANTS).COMPUTER : (0, _dataUtils.PARTICIPANTS).PLAYER;
+        this.matchState.decrementHealth(loser, damage);
+    }
+    getEffectiveMove(participant, intendedMove) {
+        if (intendedMove !== (0, _dataUtils.MOVES).TARA) return intendedMove;
+        if (this.taraTracker.consume(participant)) return (0, _dataUtils.MOVES).TARA;
+        this.moveTracker.setMove(participant, (0, _dataUtils.MOVES).ROCK);
+        return (0, _dataUtils.MOVES).ROCK;
+    }
     isMatchActive() {
         return this.matchState.isMatchActive();
     }
     hasDataToReset() {
-        return this.scoreKeeper.hasData() || this.taraTracker.hasData() || this.moveTracker.hasData() || this.matchState.hasData();
+        return this.resettableModules.some((module)=>module.hasData());
     }
     resetGame() {
-        // Keep these categories aligned with hasDataToReset and its reset contract test.
-        this.scoreKeeper.reset();
-        this.taraTracker.reset();
-        this.moveTracker.reset();
-        this.matchState.reset();
+        for (const module of this.resettableModules)module.reset();
     }
-    // ===== Score Methods =====
     setPlayerScore(score) {
         this.scoreKeeper.set((0, _dataUtils.PARTICIPANTS).PLAYER, score);
     }
@@ -847,33 +849,23 @@ class Model {
     getComputerScore() {
         return this.scoreKeeper.get((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
-    // ===== Move Methods =====
-    setMove(key, move) {
-        this.moveTracker.setMove(key, move);
-    }
-    getMove(key) {
-        return this.moveTracker.getMove(key);
-    }
-    getMostCommonMove(key) {
-        return this.moveTracker.getMostCommonMove(key);
-    }
     setPlayerMove(move) {
-        this.setMove((0, _dataUtils.PARTICIPANTS).PLAYER, move);
+        this.moveTracker.setMove((0, _dataUtils.PARTICIPANTS).PLAYER, move);
     }
     getPlayerMove() {
-        return this.getMove((0, _dataUtils.PARTICIPANTS).PLAYER);
+        return this.moveTracker.getMove((0, _dataUtils.PARTICIPANTS).PLAYER);
     }
     setComputerMove(move) {
-        this.setMove((0, _dataUtils.PARTICIPANTS).COMPUTER, move);
+        this.moveTracker.setMove((0, _dataUtils.PARTICIPANTS).COMPUTER, move);
     }
     getComputerMove() {
-        return this.getMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
-    }
-    resetMoves() {
-        this.moveTracker.resetMoves();
+        return this.moveTracker.getMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     getCalculatedComputerMove() {
         return this.computer.calculateNextMove(this.state);
+    }
+    resetMoves() {
+        this.moveTracker.resetMoves();
     }
     registerPlayerMove(move) {
         this.moveTracker.register((0, _dataUtils.PARTICIPANTS).PLAYER, move);
@@ -888,15 +880,14 @@ class Model {
         this.moveTracker.setMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     getPlayerMostCommonMove() {
-        return this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
+        return this.moveTracker.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
     }
     getComputerMostCommonMove() {
-        return this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        return this.moveTracker.getMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     showMostCommonMove() {
-        return this.getPlayerMostCommonMove() !== null || this.getComputerMostCommonMove() !== null;
+        return this.moveTracker.showMostCommonMove();
     }
-    // ===== Round Methods =====
     getRoundNumber() {
         return this.matchState.getRoundNumber();
     }
@@ -907,22 +898,7 @@ class Model {
         this.matchState.increaseRoundNumber();
     }
     isTie() {
-        const playerMove = this.getPlayerMove();
-        const computerMove = this.getComputerMove();
-        const isTaraTie = playerMove === (0, _dataUtils.MOVES).TARA && computerMove === (0, _dataUtils.MOVES).TARA;
-        if (isTaraTie) return "tara-tie";
-        return playerMove !== null && computerMove !== null && playerMove === computerMove ? true : false;
-    }
-    // ===== Tara Methods =====
-    /**
-     * Checks if a Tara move is valid. If valid, consumes a charge.
-     * If invalid (no charges left), forces the move to ROCK as a fallback.
-     */ getEffectiveMove(participant, intendedMove) {
-        if (intendedMove !== (0, _dataUtils.MOVES).TARA) return intendedMove;
-        if (this.taraTracker.consume(participant)) return (0, _dataUtils.MOVES).TARA;
-        // Invalid Tara! Force fallback to Rock and update the state to match.
-        this.setMove(participant, (0, _dataUtils.MOVES).ROCK);
-        return (0, _dataUtils.MOVES).ROCK;
+        return this.moveTracker.isTie();
     }
     setPlayerTaraCount(count) {
         this.taraTracker.set((0, _dataUtils.PARTICIPANTS).PLAYER, count);
@@ -937,9 +913,8 @@ class Model {
         return this.taraTracker.get((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     taraIsEnabled() {
-        return this.taraTracker.get((0, _dataUtils.PARTICIPANTS).PLAYER) > 0;
+        return this.getPlayerTaraCount() > 0;
     }
-    // ===== Match Methods =====
     forceMatchWinner() {
         const playerHealth = this.matchState.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER);
         const computerHealth = this.matchState.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER);
@@ -971,20 +946,17 @@ class Model {
         return this.matchState.getMatchWinner();
     }
     determineGameOutcome() {
-        const playerScore = this.getPlayerScore();
-        const computerScore = this.getComputerScore();
-        return (0, _gameRules.determineGameOutcome)(playerScore, computerScore);
+        return this.scoreKeeper.determineGameOutcome();
     }
     incrementMatchNumber() {
         this.matchState.incrementMatchNumber();
     }
-    // ===== Health Methods =====
     getHealth(participant) {
         return this.matchState.getHealth(participant);
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./MatchState":"ebLoX","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","./MoveTracker":"3nFRb","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","../utils/gameRules":"20DWz","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./MatchState":"ebLoX","./MoveTracker":"3nFRb","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1623,84 +1595,6 @@ class MatchState {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"9XktG":[function(require,module,exports,__globalThis) {
-var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
-parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "ScoreKeeper", ()=>ScoreKeeper);
-var _dataUtils = require("../utils/dataUtils");
-class ScoreKeeper {
-    state;
-    storage;
-    constructor(state, storage){
-        this.state = state;
-        this.storage = storage;
-        this.state.scores.player = this.storage.getScore((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.state.scores.computer = this.storage.getScore((0, _dataUtils.PARTICIPANTS).COMPUTER);
-    }
-    get(participant) {
-        return this.state.scores[participant];
-    }
-    set(participant, score) {
-        this.state.scores[participant] = score;
-        this.storage.setScore(participant, score);
-    }
-    increment(participant) {
-        this.set(participant, this.get(participant) + 1);
-    }
-    reset() {
-        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS))){
-            this.state.scores[participant] = 0;
-            this.storage.removeScore(participant);
-        }
-    }
-    hasData() {
-        return Object.values(this.state.scores).some((score)=>score !== 0);
-    }
-}
-
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8e3FP":[function(require,module,exports,__globalThis) {
-var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
-parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "TaraTracker", ()=>TaraTracker);
-var _dataUtils = require("../utils/dataUtils");
-class TaraTracker {
-    storage;
-    counts;
-    constructor(storage, counts){
-        this.storage = storage;
-        this.counts = counts;
-        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS)))this.counts[participant] = this.storage.getTaraCount(participant);
-    }
-    get(participant) {
-        return this.counts[participant];
-    }
-    set(participant, count) {
-        this.counts[participant] = count;
-        this.storage.setTaraCount(participant, count);
-    }
-    grant(participant) {
-        const currentCount = this.get(participant);
-        if (currentCount < (0, _dataUtils.MAX_TARA_COUNT)) this.set(participant, currentCount + 1);
-    }
-    consume(participant) {
-        const currentCount = this.get(participant);
-        if (currentCount <= 0) return false;
-        if (currentCount === 1) this.resetCount(participant);
-        else this.set(participant, currentCount - 1);
-        return true;
-    }
-    reset() {
-        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS)))this.resetCount(participant);
-    }
-    hasData() {
-        return Object.values(this.counts).some((count)=>count !== 0);
-    }
-    resetCount(participant) {
-        this.counts[participant] = 0;
-        this.storage.removeTaraCount(participant);
-    }
-}
-
 },{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"3nFRb":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
@@ -1751,6 +1645,12 @@ class MoveTracker {
     showMostCommonMove() {
         return this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER) !== null || this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER) !== null;
     }
+    isTie() {
+        const playerMove = this.getMove((0, _dataUtils.PARTICIPANTS).PLAYER);
+        const computerMove = this.getMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        if (playerMove === (0, _dataUtils.MOVES).TARA && computerMove === (0, _dataUtils.MOVES).TARA) return "tara-tie";
+        return playerMove !== null && playerMove === computerMove;
+    }
     reset() {
         this.resetMoves();
         for (const participant of Object.values((0, _dataUtils.PARTICIPANTS))){
@@ -1777,7 +1677,89 @@ class MoveTracker {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"k59bR":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"9XktG":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "ScoreKeeper", ()=>ScoreKeeper);
+var _dataUtils = require("../utils/dataUtils");
+var _gameRules = require("../utils/gameRules");
+class ScoreKeeper {
+    state;
+    storage;
+    constructor(state, storage){
+        this.state = state;
+        this.storage = storage;
+        this.state.scores.player = this.storage.getScore((0, _dataUtils.PARTICIPANTS).PLAYER);
+        this.state.scores.computer = this.storage.getScore((0, _dataUtils.PARTICIPANTS).COMPUTER);
+    }
+    get(participant) {
+        return this.state.scores[participant];
+    }
+    set(participant, score) {
+        this.state.scores[participant] = score;
+        this.storage.setScore(participant, score);
+    }
+    increment(participant) {
+        this.set(participant, this.get(participant) + 1);
+    }
+    determineGameOutcome() {
+        return (0, _gameRules.determineGameOutcome)(this.get((0, _dataUtils.PARTICIPANTS).PLAYER), this.get((0, _dataUtils.PARTICIPANTS).COMPUTER));
+    }
+    reset() {
+        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS))){
+            this.state.scores[participant] = 0;
+            this.storage.removeScore(participant);
+        }
+    }
+    hasData() {
+        return Object.values(this.state.scores).some((score)=>score !== 0);
+    }
+}
+
+},{"../utils/dataUtils":"hnBcW","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8e3FP":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "TaraTracker", ()=>TaraTracker);
+var _dataUtils = require("../utils/dataUtils");
+class TaraTracker {
+    storage;
+    counts;
+    constructor(storage, counts){
+        this.storage = storage;
+        this.counts = counts;
+        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS)))this.counts[participant] = this.storage.getTaraCount(participant);
+    }
+    get(participant) {
+        return this.counts[participant];
+    }
+    set(participant, count) {
+        this.counts[participant] = count;
+        this.storage.setTaraCount(participant, count);
+    }
+    grant(participant) {
+        const currentCount = this.get(participant);
+        if (currentCount < (0, _dataUtils.MAX_TARA_COUNT)) this.set(participant, currentCount + 1);
+    }
+    consume(participant) {
+        const currentCount = this.get(participant);
+        if (currentCount <= 0) return false;
+        if (currentCount === 1) this.resetCount(participant);
+        else this.set(participant, currentCount - 1);
+        return true;
+    }
+    reset() {
+        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS)))this.resetCount(participant);
+    }
+    hasData() {
+        return Object.values(this.counts).some((count)=>count !== 0);
+    }
+    resetCount(participant) {
+        this.counts[participant] = 0;
+        this.storage.removeTaraCount(participant);
+    }
+}
+
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"k59bR":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "Controller", ()=>Controller);
