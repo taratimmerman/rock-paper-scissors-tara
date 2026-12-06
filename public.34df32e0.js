@@ -752,17 +752,18 @@ parcelHelpers.export(exports, "Model", ()=>Model);
 var _dataUtils = require("../utils/dataUtils");
 var _adaptiveComputer = require("../utils/computer/AdaptiveComputer");
 var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
+var _themeSettings = require("./ThemeSettings");
 var _createInitialGameState = require("./createInitialGameState");
 var _gameRules = require("../utils/gameRules");
 class Model {
-    themePreference = "system";
     state = (0, _createInitialGameState.createInitialGameState)();
     gameStorage;
     computer;
+    themeSettings;
     constructor(gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)(), computer = new (0, _adaptiveComputer.AdaptiveComputer)()){
         this.gameStorage = gameStorage;
         this.computer = computer;
-        this.themePreference = this.gameStorage.getThemePreference() ?? "system";
+        this.themeSettings = new (0, _themeSettings.ThemeSettings)(this.gameStorage);
         this.state.scores.player = this.gameStorage.getScore((0, _dataUtils.PARTICIPANTS).PLAYER);
         this.state.scores.computer = this.gameStorage.getScore((0, _dataUtils.PARTICIPANTS).COMPUTER);
         this.state.taras.player = this.gameStorage.getTaraCount((0, _dataUtils.PARTICIPANTS).PLAYER);
@@ -775,11 +776,10 @@ class Model {
     }
     // ===== General Methods =====
     getThemePreference() {
-        return this.themePreference;
+        return this.themeSettings.get();
     }
     setThemePreference(theme) {
-        this.themePreference = theme;
-        this.gameStorage.setThemePreference(theme);
+        this.themeSettings.set(theme);
     }
     doesMoveBeat(a, b) {
         return (0, _gameRules.doesMoveBeat)(a, b);
@@ -1109,7 +1109,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./createInitialGameState":"dAxjy","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1593,7 +1593,27 @@ class LocalStorageGameStorage {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"dAxjy":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"5dlYT":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "ThemeSettings", ()=>ThemeSettings);
+class ThemeSettings {
+    gameStorage;
+    preference;
+    constructor(gameStorage){
+        this.gameStorage = gameStorage;
+        this.preference = this.gameStorage.getThemePreference() ?? "system";
+    }
+    get() {
+        return this.preference;
+    }
+    set(theme) {
+        this.preference = theme;
+        this.gameStorage.setThemePreference(theme);
+    }
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"dAxjy":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "createInitialGameState", ()=>createInitialGameState);
