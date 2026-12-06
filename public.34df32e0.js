@@ -755,6 +755,7 @@ var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
 var _themeSettings = require("./ThemeSettings");
 var _createInitialGameState = require("./createInitialGameState");
 var _scoreKeeper = require("./ScoreKeeper");
+var _taraTracker = require("./TaraTracker");
 var _gameRules = require("../utils/gameRules");
 class Model {
     state = (0, _createInitialGameState.createInitialGameState)();
@@ -762,13 +763,13 @@ class Model {
     computer;
     themeSettings;
     scoreKeeper;
+    taraTracker;
     constructor(gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)(), computer = new (0, _adaptiveComputer.AdaptiveComputer)()){
         this.gameStorage = gameStorage;
         this.computer = computer;
         this.themeSettings = new (0, _themeSettings.ThemeSettings)(this.gameStorage);
         this.scoreKeeper = new (0, _scoreKeeper.ScoreKeeper)(this.state, this.gameStorage);
-        this.state.taras.player = this.gameStorage.getTaraCount((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.state.taras.computer = this.gameStorage.getTaraCount((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        this.taraTracker = new (0, _taraTracker.TaraTracker)(this.gameStorage, this.state.taras);
         this.state.mostCommonMove.player = this.gameStorage.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
         this.state.mostCommonMove.computer = this.gameStorage.getMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
         this.state.moveCounts.player = this.gameStorage.getMoveCounts((0, _dataUtils.PARTICIPANTS).PLAYER);
@@ -786,10 +787,7 @@ class Model {
         return (0, _gameRules.doesMoveBeat)(a, b);
     }
     handleRoundWin(winner, winningMove) {
-        if ((0, _gameRules.isStandardMove)(winningMove)) {
-            const currentTara = this.getTaraCount(winner);
-            if (currentTara < 3) this.setTaraCount(winner, currentTara + 1);
-        }
+        if ((0, _gameRules.isStandardMove)(winningMove)) this.taraTracker.grant(winner);
     }
     applyRoundResults(winner, pMove, cMove, damage) {
         if (winner === "tie") {
@@ -832,12 +830,12 @@ class Model {
         return this.state.globalMatchNumber !== null || this.state.currentMatch !== null;
     }
     hasDataToReset() {
-        return this.scoreKeeper.hasData() || this.hasNonZeroValue(this.state.taras) || Object.values(this.state.mostCommonMove).some((move)=>move !== null) || Object.values(this.state.moveCounts).some((moveCounts)=>this.hasNonZeroValue(moveCounts)) || this.hasResettableMatchData();
+        return this.scoreKeeper.hasData() || this.taraTracker.hasData() || Object.values(this.state.mostCommonMove).some((move)=>move !== null) || Object.values(this.state.moveCounts).some((moveCounts)=>this.hasNonZeroValue(moveCounts)) || this.hasResettableMatchData();
     }
     resetGame() {
         // Keep these categories aligned with hasDataToReset and its reset contract test.
         this.scoreKeeper.reset();
-        this.resetTaras();
+        this.taraTracker.reset();
         this.resetMostCommonMoves();
         this.resetMoveCounts();
         this.resetMatchData();
@@ -967,53 +965,30 @@ class Model {
         return playerMove !== null && computerMove !== null && playerMove === computerMove ? true : false;
     }
     // ===== Tara Methods =====
-    decrementTaraCount(key) {
-        const current = this.getTaraCount(key);
-        if (current > 1) this.setTaraCount(key, current - 1);
-        else if (current === 1) this.resetTaraCount(key);
-    }
     /**
      * Checks if a Tara move is valid. If valid, consumes a charge.
      * If invalid (no charges left), forces the move to ROCK as a fallback.
      */ getEffectiveMove(participant, intendedMove) {
         if (intendedMove !== (0, _dataUtils.MOVES).TARA) return intendedMove;
-        if (this.getTaraCount(participant) > 0) {
-            this.decrementTaraCount(participant);
-            return (0, _dataUtils.MOVES).TARA; // Valid Tara
-        }
+        if (this.taraTracker.consume(participant)) return (0, _dataUtils.MOVES).TARA;
         // Invalid Tara! Force fallback to Rock and update the state to match.
         this.setMove(participant, (0, _dataUtils.MOVES).ROCK);
         return (0, _dataUtils.MOVES).ROCK;
     }
-    setTaraCount(key, value) {
-        this.state.taras[key] = value;
-        this.gameStorage.setTaraCount(key, value);
-    }
-    getTaraCount(key) {
-        return this.state.taras[key];
-    }
-    resetTaraCount(key) {
-        this.state.taras[key] = 0;
-        this.gameStorage.removeTaraCount(key);
-    }
-    resetTaras() {
-        this.resetTaraCount((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.resetTaraCount((0, _dataUtils.PARTICIPANTS).COMPUTER);
-    }
     setPlayerTaraCount(count) {
-        this.setTaraCount((0, _dataUtils.PARTICIPANTS).PLAYER, count);
+        this.taraTracker.set((0, _dataUtils.PARTICIPANTS).PLAYER, count);
     }
     setComputerTaraCount(count) {
-        this.setTaraCount((0, _dataUtils.PARTICIPANTS).COMPUTER, count);
+        this.taraTracker.set((0, _dataUtils.PARTICIPANTS).COMPUTER, count);
     }
     getPlayerTaraCount() {
-        return this.getTaraCount((0, _dataUtils.PARTICIPANTS).PLAYER);
+        return this.taraTracker.get((0, _dataUtils.PARTICIPANTS).PLAYER);
     }
     getComputerTaraCount() {
-        return this.getTaraCount((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        return this.taraTracker.get((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     taraIsEnabled() {
-        return this.getTaraCount((0, _dataUtils.PARTICIPANTS).PLAYER) > 0;
+        return this.taraTracker.get((0, _dataUtils.PARTICIPANTS).PLAYER) > 0;
     }
     // ===== Match Methods =====
     forceMatchWinner() {
@@ -1095,7 +1070,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./ScoreKeeper":"9XktG","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1125,7 +1100,7 @@ parcelHelpers.export(exports, "DAMAGE_PER_TARA_TIE", ()=>DAMAGE_PER_TARA_TIE);
 parcelHelpers.export(exports, "DAMAGE_PER_TIE", ()=>DAMAGE_PER_TIE);
 parcelHelpers.export(exports, "DEFAULT_MATCH_NUMBER", ()=>DEFAULT_MATCH_NUMBER);
 parcelHelpers.export(exports, "MAX_PROGRESS", ()=>MAX_PROGRESS);
-parcelHelpers.export(exports, "MAX_TARA", ()=>MAX_TARA);
+parcelHelpers.export(exports, "MAX_TARA_COUNT", ()=>MAX_TARA_COUNT);
 parcelHelpers.export(exports, "DEFAULT_MATCH", ()=>DEFAULT_MATCH);
 parcelHelpers.export(exports, "HEALTH_KEYS", ()=>HEALTH_KEYS);
 parcelHelpers.export(exports, "GAME_OUTCOME", ()=>GAME_OUTCOME);
@@ -1238,7 +1213,7 @@ const DAMAGE_PER_TARA_TIE = 20;
 const DAMAGE_PER_TIE = 10;
 const DEFAULT_MATCH_NUMBER = 1;
 const MAX_PROGRESS = 99;
-const MAX_TARA = 3;
+const MAX_TARA_COUNT = 3;
 const DEFAULT_MATCH = {
     matchRoundNumber: INITIAL_ROUND_NUMBER,
     playerHealth: INITIAL_HEALTH,
@@ -1670,6 +1645,49 @@ class ScoreKeeper {
     }
     hasData() {
         return Object.values(this.state.scores).some((score)=>score !== 0);
+    }
+}
+
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8e3FP":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "TaraTracker", ()=>TaraTracker);
+var _dataUtils = require("../utils/dataUtils");
+class TaraTracker {
+    storage;
+    counts;
+    constructor(storage, counts){
+        this.storage = storage;
+        this.counts = counts;
+        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS)))this.counts[participant] = this.storage.getTaraCount(participant);
+    }
+    get(participant) {
+        return this.counts[participant];
+    }
+    set(participant, count) {
+        this.counts[participant] = count;
+        this.storage.setTaraCount(participant, count);
+    }
+    grant(participant) {
+        const currentCount = this.get(participant);
+        if (currentCount < (0, _dataUtils.MAX_TARA_COUNT)) this.set(participant, currentCount + 1);
+    }
+    consume(participant) {
+        const currentCount = this.get(participant);
+        if (currentCount <= 0) return false;
+        if (currentCount === 1) this.resetCount(participant);
+        else this.set(participant, currentCount - 1);
+        return true;
+    }
+    reset() {
+        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS)))this.resetCount(participant);
+    }
+    hasData() {
+        return Object.values(this.counts).some((count)=>count !== 0);
+    }
+    resetCount(participant) {
+        this.counts[participant] = 0;
+        this.storage.removeTaraCount(participant);
     }
 }
 
@@ -2735,7 +2753,7 @@ class StatsView extends (0, _viewDefault.default) {
     }
     _generateTaraIcons(availableCount) {
         let iconsMarkup = "";
-        for(let i = 0; i < (0, _dataUtils.MAX_TARA); i++){
+        for(let i = 0; i < (0, _dataUtils.MAX_TARA_COUNT); i++){
             // If the current index is less than the available count, it's active
             const statusClass = i < availableCount ? "tara-active" : "tara-inactive";
             iconsMarkup += `
