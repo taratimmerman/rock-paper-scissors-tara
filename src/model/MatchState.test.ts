@@ -59,7 +59,7 @@ describe("MatchState", () => {
   });
 
   describe("setDefaultMatchData", () => {
-    test("creates a fresh default match when storage has no active match", () => {
+    test("creates a fresh default match when no match is active", () => {
       matchState.setDefaultMatchData();
 
       expect(matchState.getMatch()).toEqual(DEFAULT_MATCH);
@@ -67,30 +67,36 @@ describe("MatchState", () => {
       expect(gameStorage.setMatch).toHaveBeenCalledWith(DEFAULT_MATCH);
     });
 
-    test("preserves the match when storage reports an active match", () => {
+    test("preserves the match when a match is active", () => {
       const activeMatch: Match = {
         matchRoundNumber: 16,
         playerHealth: INITIAL_HEALTH,
         computerHealth: 50,
       };
-      gameStorage.getMatch.mockReturnValue(activeMatch);
-      matchState = new MatchState(state, gameStorage);
+      matchState.setMatch(activeMatch);
 
       matchState.setDefaultMatchData();
 
       expect(matchState.getMatch()).toEqual(activeMatch);
-      expect(gameStorage.setMatch).not.toHaveBeenCalled();
+      expect(gameStorage.setMatch).toHaveBeenCalledTimes(1);
+      expect(gameStorage.setMatch).toHaveBeenCalledWith(activeMatch);
     });
   });
 
   describe("isMatchActive", () => {
-    test("uses storage as its source of truth", () => {
-      state.currentMatch = { ...DEFAULT_MATCH };
-      gameStorage.getMatch.mockReturnValue(null);
+    test("uses in-memory state as its source of truth", () => {
+      expect(matchState.isMatchActive()).toBe(false);
+      matchState.setMatch({ ...DEFAULT_MATCH });
+      expect(matchState.isMatchActive()).toBe(true);
+    });
+
+    test("does not let storage disagree with in-memory state", () => {
+      gameStorage.getMatch.mockReturnValue({ ...DEFAULT_MATCH });
+      matchState.setMatch(null);
       expect(matchState.isMatchActive()).toBe(false);
 
-      const storedMatch = { ...DEFAULT_MATCH };
-      gameStorage.getMatch.mockReturnValue(storedMatch);
+      matchState.setMatch({ ...DEFAULT_MATCH });
+      gameStorage.getMatch.mockReturnValue(null);
       expect(matchState.isMatchActive()).toBe(true);
     });
   });
