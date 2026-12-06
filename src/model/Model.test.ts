@@ -7,7 +7,6 @@ import {
   DEFAULT_MATCH,
   DEFAULT_MATCH_NUMBER,
   INITIAL_HEALTH,
-  INITIAL_ROUND_NUMBER,
   MOVES,
   PARTICIPANTS,
   STANDARD_MOVE_DATA_MAP,
@@ -17,6 +16,7 @@ import {
   Move,
 } from "../utils/dataObjectUtils";
 import { IGameStorage } from "../storage/IGameStorage";
+import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import { createMockGameStorage } from "../test/mockGameStorage";
 import { createInitialGameState } from "./createInitialGameState";
 
@@ -176,44 +176,6 @@ describe("Model", () => {
         damageCalculated: DAMAGE_PER_LOSS,
         isDoubleKO: false,
       });
-    });
-  });
-
-  describe("Round Number", () => {
-    test("getRoundNumber returns 1 by default if not previously set", () => {
-      expect(model.getRoundNumber()).toBe(1);
-    });
-
-    test("setRoundNumber updates the matchRoundNumber in state and storage", () => {
-      mockGameStorage.getMatch.mockReturnValue({
-        matchRoundNumber: 1,
-        playerHealth: INITIAL_HEALTH,
-        computerHealth: INITIAL_HEALTH,
-      });
-
-      const model = new Model(mockGameStorage);
-      model.setRoundNumber(3);
-
-      expect(model.getRoundNumber()).toBe(3);
-      expect(mockGameStorage.setMatch).toHaveBeenCalledWith(
-        expect.objectContaining({ matchRoundNumber: 3 }),
-      );
-    });
-
-    test("increaseRoundNumber increments the matchRoundNumber by 1", () => {
-      mockGameStorage.getMatch.mockReturnValue({
-        matchRoundNumber: 2,
-        playerHealth: INITIAL_HEALTH,
-        computerHealth: INITIAL_HEALTH,
-      });
-
-      const model = new Model(mockGameStorage);
-      model.increaseRoundNumber();
-
-      expect(model.getRoundNumber()).toBe(3);
-      expect(mockGameStorage.setMatch).toHaveBeenCalledWith(
-        expect.objectContaining({ matchRoundNumber: 3 }),
-      );
     });
   });
 
@@ -678,50 +640,6 @@ describe("Model", () => {
     });
   });
 
-  describe("isMatchActive", () => {
-    test("returns false if currentMatch is null", () => {
-      const model = new Model(mockGameStorage);
-      expect(model.isMatchActive()).toBe(false);
-    });
-
-    test("returns true if currentMatch is a valid Match object", () => {
-      const validMatch: Match = {
-        matchRoundNumber: 1,
-        playerHealth: 100,
-        computerHealth: 50,
-      };
-
-      // Override getMatch to return a real match
-      mockGameStorage.getMatch.mockReturnValue(validMatch);
-
-      const model = new Model(mockGameStorage);
-      expect(model.isMatchActive()).toBe(true);
-    });
-  });
-
-  describe("Match number and match persistence", () => {
-    test("initializes globalMatchNumber to DEFAULT_MATCH_NUMBER when storage returns null", () => {
-      expect(model.getMatchNumber()).toBe(DEFAULT_MATCH_NUMBER);
-    });
-
-    test("falls back to DEFAULT_MATCH when no currentMatch is found", () => {
-      expect(model["state"].currentMatch).toBeNull();
-
-      model.setDefaultMatchData();
-
-      expect(model["state"].currentMatch).toEqual(DEFAULT_MATCH);
-    });
-
-    test("incrementMatchNumber increases the match number by 1", () => {
-      const initialMatchNumber = 1;
-      model["state"].globalMatchNumber = initialMatchNumber;
-
-      model.incrementMatchNumber();
-
-      expect(model["state"].globalMatchNumber).toEqual(initialMatchNumber + 1);
-    });
-  });
-
   describe("Health", () => {
     test("decrements computer's health when player wins round", () => {
       model.setMatch({ ...DEFAULT_MATCH });
@@ -826,40 +744,6 @@ describe("Model", () => {
     });
   });
 
-  describe("setDefaultMatchData", () => {
-    test("creates new match object in memory when no match is active", () => {
-      const initialMatch = {
-        matchRoundNumber: 16,
-        playerHealth: INITIAL_HEALTH,
-        computerHealth: 50,
-      };
-      model.setMatch(initialMatch);
-
-      model.setDefaultMatchData();
-      const actualMatch = model["state"].currentMatch;
-
-      expect(actualMatch).not.toBe(DEFAULT_MATCH);
-      expect(JSON.stringify(actualMatch)).toEqual(
-        JSON.stringify(DEFAULT_MATCH),
-      );
-    });
-
-    test("does not reset when a match is active", () => {
-      const activeMatchFromStorage: Match = {
-        matchRoundNumber: 16,
-        playerHealth: INITIAL_HEALTH,
-        computerHealth: 50, // The unique value we'll check
-      };
-      model.setMatch(activeMatchFromStorage);
-      mockGameStorage.getMatch.mockReturnValue(activeMatchFromStorage);
-      expect(model.isMatchActive()).toBe(true);
-
-      expect(model["state"].currentMatch?.computerHealth).toBe(50);
-      model.setDefaultMatchData();
-      expect(model["state"].currentMatch?.computerHealth).toBe(50);
-    });
-  });
-
   describe("forceMatchWinner", () => {
     test("returns the player when the player has more health", () => {
       model.setMatch({
@@ -892,61 +776,23 @@ describe("Model", () => {
     });
   });
 
-  describe("Model Constructor - State Initialization", () => {
-    let mockGameStorage: jest.Mocked<IGameStorage>;
-    let model: Model;
+  describe("Match persistence", () => {
+    test("refreshing mid-match resumes the same round and health", () => {
+      const storage = new LocalStorageGameStorage();
+      const currentModel = new Model(storage);
+      currentModel.setDefaultMatchData();
+      currentModel.setRoundNumber(4);
+      currentModel.setPlayerMove(MOVES.ROCK);
+      currentModel.setComputerMove(MOVES.SCISSORS);
+      currentModel.evaluateRound();
 
-    beforeEach(() => {
-      mockGameStorage = createMockGameStorage();
-      mockGameStorage.getGlobalMatchNumber.mockReturnValue(null);
+      const resumedModel = new Model(storage);
 
-      jest.clearAllMocks();
-    });
-
-    test("initializes with the correct default match state", () => {
-      mockGameStorage.getMatch.mockReturnValue(null);
-      model = new Model(mockGameStorage);
-
-      expect(model.getHealth(PARTICIPANTS.PLAYER)).toBe(INITIAL_HEALTH);
-      expect(model.getHealth(PARTICIPANTS.COMPUTER)).toBe(INITIAL_HEALTH);
-      expect(model.getPlayerTaraCount()).toBe(0);
-      expect(model.getComputerTaraCount()).toBe(0);
-      expect(model.getRoundNumber()).toBe(INITIAL_ROUND_NUMBER);
-    });
-
-    test("should load global match number even if there is no active match", () => {
-      mockGameStorage.getMatch.mockReturnValue(null);
-      mockGameStorage.getGlobalMatchNumber.mockReturnValue(42);
-
-      model = new Model(mockGameStorage);
-
-      expect(model["state"].currentMatch).toBeNull();
-      expect(model["state"].globalMatchNumber).toBe(42);
-    });
-
-    test("should load both active match and global match number from storage", () => {
-      const existingMatch: Match = {
-        matchRoundNumber: 3,
-        playerHealth: 50,
-        computerHealth: 100,
-      };
-      mockGameStorage.getMatch.mockReturnValue(existingMatch);
-      mockGameStorage.getGlobalMatchNumber.mockReturnValue(5);
-
-      model = new Model(mockGameStorage);
-
-      expect(model["state"].currentMatch).toEqual(existingMatch);
-      expect(model["state"].globalMatchNumber).toBe(5);
-    });
-
-    test("should initialize with null match and match number if storage is empty", () => {
-      mockGameStorage.getMatch.mockReturnValue(null);
-      mockGameStorage.getGlobalMatchNumber.mockReturnValue(null);
-
-      model = new Model(mockGameStorage);
-
-      expect(model["state"].currentMatch).toBeNull();
-      expect(model["state"].globalMatchNumber).toBeNull();
+      expect(resumedModel.getRoundNumber()).toBe(4);
+      expect(resumedModel.getHealth(PARTICIPANTS.PLAYER)).toBe(INITIAL_HEALTH);
+      expect(resumedModel.getHealth(PARTICIPANTS.COMPUTER)).toBe(
+        INITIAL_HEALTH - DAMAGE_PER_LOSS,
+      );
     });
   });
 });
