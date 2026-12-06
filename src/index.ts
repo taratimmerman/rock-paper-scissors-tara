@@ -1,6 +1,7 @@
 import { Model } from "./model/Model";
 import { Controller } from "./controller/Controller";
 import Modal from "./components/modal/Modal";
+import { createComputerBrain } from "./utils/computer/createComputerBrain";
 
 import ArenaView from "./views/arena/ArenaView";
 import ControlsView from "./views/controls/ControlsView";
@@ -10,7 +11,7 @@ import StatsView from "./views/stats/StatsView";
 import StatusView from "./views/status/StatusView";
 
 document.addEventListener("DOMContentLoaded", () => {
-  const model = new Model();
+  const model = new Model(undefined, createComputerBrain());
 
   const controller = new Controller(
     model,
