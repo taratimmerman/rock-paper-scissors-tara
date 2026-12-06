@@ -6,7 +6,6 @@ import {
   DAMAGE_PER_TIE,
   DEFAULT_MATCH,
   DEFAULT_MATCH_NUMBER,
-  GAME_OUTCOME,
   INITIAL_HEALTH,
   INITIAL_ROUND_NUMBER,
   MOVES,
@@ -124,22 +123,6 @@ describe("Model", () => {
       expect(model.getPlayerScore()).toBe(0);
       expect(model.getComputerScore()).toBe(0);
     });
-  });
-
-  describe("Game outcome", () => {
-    test.each([
-      [5, 3, GAME_OUTCOME.PLAYER_WIN],
-      [3, 5, GAME_OUTCOME.PLAYER_LOSE],
-      [4, 4, GAME_OUTCOME.DRAW],
-    ])(
-      "determines the outcome for scores %s-%s",
-      (playerScore, computerScore, expectedOutcome) => {
-        model.setPlayerScore(playerScore);
-        model.setComputerScore(computerScore);
-
-        expect(model.determineGameOutcome()).toBe(expectedOutcome);
-      },
-    );
   });
 
   describe("Moves", () => {
@@ -669,101 +652,6 @@ describe("Model", () => {
       });
     });
 
-    describe("Tie Handling", () => {
-      test("determineMostCommonMove returns null when there is a tie between two moves (player)", () => {
-        model["state"].moveCounts.player = {
-          rock: 2,
-          paper: 2,
-          scissors: 1,
-        };
-
-        model.setPlayerMostCommonMove();
-
-        expect(model.getPlayerMostCommonMove()).toBeNull();
-        expect(localStorage.getItem("playerMostCommonMove")).toBeNull();
-      });
-
-      test("determineMostCommonMove returns null when there is a tie between two moves (computer)", () => {
-        model["state"].moveCounts.computer = {
-          rock: 1,
-          paper: 3,
-          scissors: 3,
-        };
-
-        model.setComputerMostCommonMove();
-
-        expect(model.getComputerMostCommonMove()).toBeNull();
-        expect(localStorage.getItem("computerMostCommonMove")).toBeNull();
-      });
-
-      test("determineMostCommonMove returns null when there is a three-way tie", () => {
-        model["state"].moveCounts.player = {
-          rock: 1,
-          paper: 1,
-          scissors: 1,
-        };
-
-        model.setPlayerMostCommonMove();
-
-        expect(model.getPlayerMostCommonMove()).toBeNull();
-        expect(localStorage.getItem("playerMostCommonMove")).toBeNull();
-      });
-
-      test("determineMostCommonMove returns null when all counts are zero (explicit test)", () => {
-        model["state"].moveCounts.player = {
-          rock: 0,
-          paper: 0,
-          scissors: 0,
-        };
-
-        model.setPlayerMostCommonMove();
-
-        expect(model.getPlayerMostCommonMove()).toBeNull();
-        expect(localStorage.getItem("playerMostCommonMove")).toBeNull();
-      });
-
-      test("most common move becomes null if subsequent moves result in a tie after a non-tied state", () => {
-        model["state"].moveCounts.player = {
-          rock: 3,
-          paper: 1,
-          scissors: 1,
-        };
-        model.setPlayerMostCommonMove();
-        expect(model.getPlayerMostCommonMove()).toBe(MOVES.ROCK);
-        expect(localStorage.getItem("playerMostCommonMove")).toBe(MOVES.ROCK);
-
-        model["state"].moveCounts.player = {
-          rock: 3,
-          paper: 3,
-          scissors: 1,
-        };
-        model.setPlayerMostCommonMove();
-
-        expect(model.getPlayerMostCommonMove()).toBeNull();
-        expect(localStorage.getItem("playerMostCommonMove")).toBeNull();
-      });
-
-      test("most common move becomes null if all counts become zero after a non-zero state", () => {
-        model["state"].moveCounts.player = {
-          rock: 3,
-          paper: 1,
-          scissors: 1,
-        };
-        model.setPlayerMostCommonMove();
-        expect(model.getPlayerMostCommonMove()).toBe(MOVES.ROCK);
-        expect(localStorage.getItem("playerMostCommonMove")).toBe(MOVES.ROCK);
-
-        model["state"].moveCounts.player = {
-          rock: 0,
-          paper: 0,
-          scissors: 0,
-        };
-        model.setPlayerMostCommonMove();
-
-        expect(model.getPlayerMostCommonMove()).toBeNull();
-        expect(localStorage.getItem("playerMostCommonMove")).toBeNull();
-      });
-    });
   });
 
   describe("showMostCommonMove", () => {

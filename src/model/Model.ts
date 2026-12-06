@@ -9,16 +9,10 @@ import {
   StandardMove,
 } from "../utils/dataObjectUtils";
 import {
-  DAMAGE_PER_LOSS,
-  DAMAGE_PER_TARA_LOSS,
-  DAMAGE_PER_TARA_TIE,
-  DAMAGE_PER_TIE,
   DEFAULT_MATCH,
-  GAME_OUTCOME,
   HEALTH_KEYS,
   INITIAL_HEALTH,
   MOVES,
-  MOVE_DATA_MAP,
   PARTICIPANTS,
 } from "../utils/dataUtils";
 import { IComputerBrain } from "../utils/computer/IComputerBrain";
@@ -27,6 +21,15 @@ import { RoundResult } from "../utils/dataObjectUtils";
 import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import { createInitialGameState } from "./createInitialGameState";
+import {
+  determineGameOutcome,
+  determineMostCommonMove,
+  determineWinner,
+  doesMoveBeat,
+  getDamageAmount,
+  getWinnerByHealth,
+  isStandardMove,
+} from "../utils/gameRules";
 
 export { createInitialGameState } from "./createInitialGameState";
 
@@ -84,27 +87,16 @@ export class Model {
   }
 
   doesMoveBeat(a: Move, b: Move): boolean {
-    return MOVE_DATA_MAP.get(a)?.beats.includes(b) ?? false;
+    return doesMoveBeat(a, b);
   }
 
   private handleRoundWin(winner: Participant, winningMove: Move): void {
-    if (this.isStandardMove(winningMove)) {
+    if (isStandardMove(winningMove)) {
       const currentTara = this.getTaraCount(winner);
       if (currentTara < 3) {
         this.setTaraCount(winner, currentTara + 1);
       }
     }
-  }
-
-  private determineWinner(
-    playerMove: Move,
-    computerMove: Move,
-  ): Participant | "tie" {
-    if (playerMove === computerMove) return "tie";
-
-    return this.doesMoveBeat(playerMove, computerMove)
-      ? PARTICIPANTS.PLAYER
-      : PARTICIPANTS.COMPUTER;
   }
 
   private applyRoundResults(
@@ -142,9 +134,9 @@ export class Model {
     const cMove = this.getEffectiveMove(PARTICIPANTS.COMPUTER, rawComputerMove);
 
     // Step 2: Calculate the outcome
-    const winner = this.determineWinner(pMove, cMove);
+    const winner = determineWinner(pMove, cMove);
     const taraInPlay = pMove === MOVES.TARA || cMove === MOVES.TARA;
-    const damage = this.getDamageAmount(winner === "tie", taraInPlay);
+    const damage = getDamageAmount(winner === "tie", taraInPlay);
 
     // Step 3: Apply the outcome to the Model's state
     this.applyRoundResults(winner, pMove, cMove, damage);
@@ -228,33 +220,12 @@ export class Model {
 
   // ===== Move Methods =====
 
-  private isStandardMove(value: unknown): value is StandardMove {
-    return typeof value === "string" && value !== MOVES.TARA;
-  }
-
   private setMove(key: Participant, move: Move | null): void {
     this.state.moves[key] = move;
   }
 
   private getMove(key: Participant): Move | null {
     return this.state.moves[key];
-  }
-
-  private determineMostCommonMove(moveCounts: MoveCount): StandardMove | null {
-    let mostCommonMove: StandardMove | null = null;
-    let highestCount = 0;
-    let hasMoveFrequencyTie = false;
-
-    for (const [move, count] of Object.entries(moveCounts)) {
-      if (count > highestCount) {
-        highestCount = count;
-        mostCommonMove = move as StandardMove;
-        hasMoveFrequencyTie = false;
-      } else if (count === highestCount && count !== 0) {
-        hasMoveFrequencyTie = true;
-      }
-    }
-    return hasMoveFrequencyTie ? null : mostCommonMove;
   }
 
   private resetMostCommonMove(key: Participant): void {
@@ -268,7 +239,7 @@ export class Model {
   }
 
   private setMostCommonMove(key: Participant, moveCounts: MoveCount): void {
-    const mostCommonMove = this.determineMostCommonMove(moveCounts);
+    const mostCommonMove = determineMostCommonMove(moveCounts);
     this.state.mostCommonMove[key] = mostCommonMove;
     this.gameStorage.setMostCommonMove(key, mostCommonMove);
   }
@@ -304,7 +275,7 @@ export class Model {
 
   registerPlayerMove(move: Move) {
     this.setPlayerMove(move);
-    if (this.isStandardMove(move)) {
+    if (isStandardMove(move)) {
       this.setMoveCounts(PARTICIPANTS.PLAYER, move);
       this.setPlayerMostCommonMove();
     }
@@ -312,7 +283,7 @@ export class Model {
 
   registerComputerMove(move: Move) {
     this.setComputerMove(move);
-    if (this.isStandardMove(move)) {
+    if (isStandardMove(move)) {
       this.setMoveCounts(PARTICIPANTS.COMPUTER, move);
       this.setComputerMostCommonMove();
     }
@@ -465,13 +436,7 @@ export class Model {
       throw new Error("Cannot force match win without valid health values.");
     }
 
-    if (playerHealth > computerHealth) {
-      return PARTICIPANTS.PLAYER;
-    } else if (computerHealth > playerHealth) {
-      return PARTICIPANTS.COMPUTER;
-    } else {
-      return "draw";
-    }
+    return getWinnerByHealth(playerHealth, computerHealth);
   }
 
   incrementWinnerScore(winner: Participant): void {
@@ -531,13 +496,7 @@ export class Model {
     const playerScore = this.getPlayerScore();
     const computerScore = this.getComputerScore();
 
-    if (playerScore > computerScore) {
-      return GAME_OUTCOME.PLAYER_WIN;
-    } else if (computerScore > playerScore) {
-      return GAME_OUTCOME.PLAYER_LOSE;
-    } else {
-      return GAME_OUTCOME.DRAW;
-    }
+    return determineGameOutcome(playerScore, computerScore);
   }
 
   incrementMatchNumber(): void {
@@ -558,15 +517,6 @@ export class Model {
     return value !== undefined && value !== null ? value : INITIAL_HEALTH;
   }
 
-  private getDamageAmount(isTie: boolean, taraInPlay: boolean): number {
-    if (isTie) {
-      // If it's a tie AND Tara is in play, they both played Tara
-      return taraInPlay ? DAMAGE_PER_TARA_TIE : DAMAGE_PER_TIE;
-    } else {
-      // If it's a win/loss AND Tara is in play, someone took Tara damage
-      return taraInPlay ? DAMAGE_PER_TARA_LOSS : DAMAGE_PER_LOSS;
-    }
-  }
 
   private decrementHealth(participant: Participant, damage: number): boolean {
     const match = this.state.currentMatch;
