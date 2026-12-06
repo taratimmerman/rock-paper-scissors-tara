@@ -1295,24 +1295,42 @@ class LocalStorageGameStorage {
             console.warn(`LocalStorage Error: Failed to save "${key}".`, e);
         }
     }
+    safelyGetItem(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (e) {
+            console.warn(`LocalStorage Error: Failed to read "${key}".`, e);
+            return null;
+        }
+    }
+    parseFiniteNumber(value) {
+        if (value === null || value.trim() === "") return null;
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : null;
+    }
+    isMatch(value) {
+        if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+        const match = value;
+        return typeof match.matchRoundNumber === "number" && Number.isFinite(match.matchRoundNumber) && typeof match.playerHealth === "number" && Number.isFinite(match.playerHealth) && typeof match.computerHealth === "number" && Number.isFinite(match.computerHealth);
+    }
     // ===== Getters =====
     getScore(participant) {
         const key = this.formatKey(participant, KEY_SUFFIX_SCORE);
-        return parseInt(localStorage.getItem(key) || DEFAULT_NUMERIC_VALUE.toString(), 10);
+        return this.parseFiniteNumber(this.safelyGetItem(key)) ?? DEFAULT_NUMERIC_VALUE;
     }
     getTaraCount(participant) {
         const key = this.formatKey(participant, KEY_SUFFIX_TARA_COUNT);
-        return parseInt(localStorage.getItem(key) || DEFAULT_NUMERIC_VALUE.toString(), 10);
+        return this.parseFiniteNumber(this.safelyGetItem(key)) ?? DEFAULT_NUMERIC_VALUE;
     }
     getMostCommonMove(participant) {
         const key = this.formatKey(participant, KEY_SUFFIX_MOST_COMMON_MOVE);
-        const move = localStorage.getItem(key);
+        const move = this.safelyGetItem(key);
         return move && (0, _dataUtils.STANDARD_MOVE_NAMES).includes(move) ? move : null;
     }
     getMoveCounts(participant) {
         const key = this.formatKey(participant, KEY_SUFFIX_MOVE_COUNTS);
         try {
-            const raw = localStorage.getItem(key);
+            const raw = this.safelyGetItem(key);
             if (!raw) return {
                 ...DEFAULT_MOVE_COUNTS
             };
@@ -1330,20 +1348,23 @@ class LocalStorageGameStorage {
         }
     }
     getGlobalMatchNumber() {
-        const stored = localStorage.getItem(KEY_GLOBAL_MATCH_NUMBER);
-        return stored !== null ? parseInt(stored, 10) : null;
+        return this.parseFiniteNumber(this.safelyGetItem(KEY_GLOBAL_MATCH_NUMBER));
     }
     getMatch() {
+        const raw = this.safelyGetItem(KEY_CURRENT_MATCH);
+        if (!raw) return null;
         try {
-            const raw = localStorage.getItem(KEY_CURRENT_MATCH);
-            return raw ? JSON.parse(raw) : null;
+            const parsed = JSON.parse(raw);
+            if (this.isMatch(parsed)) return parsed;
+            console.warn(`LocalStorage Error: Invalid currentMatch data.`);
+            return null;
         } catch (e) {
             console.warn(`LocalStorage Error: Failed to parse currentMatch.`, e);
             return null;
         }
     }
     getThemePreference() {
-        const stored = localStorage.getItem(KEY_THEME_PREFERENCE);
+        const stored = this.safelyGetItem(KEY_THEME_PREFERENCE);
         return stored === "light" || stored === "dark" || stored === "system" ? stored : null;
     }
     // ===== Setters =====
@@ -1721,10 +1742,10 @@ class Controller {
         const data = {
             playerHealth: this.model.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER),
             computerHealth: this.model.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER),
-            playerScore: this.model.getPlayerScore() || 0,
-            computerScore: this.model.getComputerScore() || 0,
-            playerTara: this.model.getPlayerTaraCount() || 0,
-            computerTara: this.model.getComputerTaraCount() || 0,
+            playerScore: this.model.getPlayerScore(),
+            computerScore: this.model.getComputerScore(),
+            playerTara: this.model.getPlayerTaraCount(),
+            computerTara: this.model.getComputerTaraCount(),
             playerMostCommonMove: this.model.getPlayerMostCommonMove(),
             computerMostCommonMove: this.model.getComputerMostCommonMove(),
             matchNumber: this.model.getMatchNumber(),
