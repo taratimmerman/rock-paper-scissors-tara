@@ -8,7 +8,6 @@ describe("AdaptiveComputer", () => {
 
   beforeEach(() => {
     computer = new AdaptiveComputer();
-    sessionStorage.clear();
   });
 
   afterEach(() => {
