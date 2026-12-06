@@ -2,7 +2,7 @@ import View from "../View";
 import { IStatsView, StatsViewData } from "./IStatsView";
 import { renderIcon } from "../../utils/imageUtils";
 import {
-  MAX_TARA,
+  MAX_TARA_COUNT,
   MOVES_DATABASE,
   PLAYER_MOVES_DATA,
   STANDARD_MOVE_NAMES,
@@ -54,7 +54,7 @@ export default class StatsView
   private _generateTaraIcons(availableCount: number): string {
     let iconsMarkup = "";
 
-    for (let i = 0; i < MAX_TARA; i++) {
+    for (let i = 0; i < MAX_TARA_COUNT; i++) {
       // If the current index is less than the available count, it's active
       const statusClass = i < availableCount ? "tara-active" : "tara-inactive";
 

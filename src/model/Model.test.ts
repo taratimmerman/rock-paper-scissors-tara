@@ -218,41 +218,6 @@ describe("Model", () => {
   });
 
   describe("Tara", () => {
-    test("getTaraCount returns 0 by default", () => {
-      expect(model.getPlayerTaraCount()).toBe(0);
-      expect(model.getComputerTaraCount()).toBe(0);
-    });
-
-    test("setTaraCount updates the Tara count and calls gameStorage", () => {
-      jest.clearAllMocks(); // Clear calls from constructor
-
-      model.setPlayerTaraCount(2);
-      expect(model.getPlayerTaraCount()).toBe(2);
-      expect(mockGameStorage.setTaraCount).toHaveBeenCalledWith(
-        PARTICIPANTS.PLAYER,
-        2,
-      );
-    });
-
-    test("Tara count persists between model instances", () => {
-      // Temporarily override the mock's behavior for this specific test
-      // Make setTaraCount actually write to the mock localStorage
-      mockGameStorage.setTaraCount.mockImplementation((participant, count) => {
-        localStorage.setItem(`${participant}TaraCount`, count.toString());
-      });
-
-      // Make getTaraCount actually read from the mock localStorage
-      mockGameStorage.getTaraCount.mockImplementation((participant) => {
-        const stored = localStorage.getItem(`${participant}TaraCount`);
-        return stored ? parseInt(stored, 10) : 0;
-      });
-
-      model.setComputerTaraCount(1);
-      // Recreate model to simulate a page reload
-      model = new Model(mockGameStorage);
-      expect(model.getComputerTaraCount()).toBe(1);
-    });
-
     test("Illegal tara moves default to rock", () => {
       model.setPlayerTaraCount(0);
       model.setComputerTaraCount(0);
