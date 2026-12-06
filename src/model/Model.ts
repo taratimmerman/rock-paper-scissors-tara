@@ -23,6 +23,7 @@ import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import { ThemeSettings } from "./ThemeSettings";
 import { createInitialGameState } from "./createInitialGameState";
 import { ScoreKeeper } from "./ScoreKeeper";
+import { TaraTracker } from "./TaraTracker";
 import {
   determineGameOutcome,
   determineMostCommonMove,
@@ -42,6 +43,7 @@ export class Model {
   private computer: IComputerBrain;
   private themeSettings: ThemeSettings;
   private scoreKeeper: ScoreKeeper;
+  private taraTracker: TaraTracker;
 
   constructor(
     gameStorage: IGameStorage = new LocalStorageGameStorage(),
@@ -51,13 +53,7 @@ export class Model {
     this.computer = computer;
     this.themeSettings = new ThemeSettings(this.gameStorage);
     this.scoreKeeper = new ScoreKeeper(this.state, this.gameStorage);
-
-    this.state.taras.player = this.gameStorage.getTaraCount(
-      PARTICIPANTS.PLAYER,
-    );
-    this.state.taras.computer = this.gameStorage.getTaraCount(
-      PARTICIPANTS.COMPUTER,
-    );
+    this.taraTracker = new TaraTracker(this.gameStorage, this.state.taras);
     this.state.mostCommonMove.player = this.gameStorage.getMostCommonMove(
       PARTICIPANTS.PLAYER,
     );
@@ -90,10 +86,7 @@ export class Model {
 
   private handleRoundWin(winner: Participant, winningMove: Move): void {
     if (isStandardMove(winningMove)) {
-      const currentTara = this.getTaraCount(winner);
-      if (currentTara < 3) {
-        this.setTaraCount(winner, currentTara + 1);
-      }
+      this.taraTracker.grant(winner);
     }
   }
 
@@ -164,7 +157,7 @@ export class Model {
   hasDataToReset(): boolean {
     return (
       this.scoreKeeper.hasData() ||
-      this.hasNonZeroValue(this.state.taras) ||
+      this.taraTracker.hasData() ||
       Object.values(this.state.mostCommonMove).some((move) => move !== null) ||
       Object.values(this.state.moveCounts).some((moveCounts) =>
         this.hasNonZeroValue(moveCounts),
@@ -176,7 +169,7 @@ export class Model {
   resetGame(): void {
     // Keep these categories aligned with hasDataToReset and its reset contract test.
     this.scoreKeeper.reset();
-    this.resetTaras();
+    this.taraTracker.reset();
     this.resetMostCommonMoves();
     this.resetMoveCounts();
     this.resetMatchData();
@@ -343,15 +336,6 @@ export class Model {
 
   // ===== Tara Methods =====
 
-  private decrementTaraCount(key: Participant): void {
-    const current = this.getTaraCount(key);
-    if (current > 1) {
-      this.setTaraCount(key, current - 1);
-    } else if (current === 1) {
-      this.resetTaraCount(key);
-    }
-  }
-
   /**
    * Checks if a Tara move is valid. If valid, consumes a charge.
    * If invalid (no charges left), forces the move to ROCK as a fallback.
@@ -359,50 +343,29 @@ export class Model {
   private getEffectiveMove(participant: Participant, intendedMove: Move): Move {
     if (intendedMove !== MOVES.TARA) return intendedMove;
 
-    if (this.getTaraCount(participant) > 0) {
-      this.decrementTaraCount(participant);
-      return MOVES.TARA; // Valid Tara
-    }
+    if (this.taraTracker.consume(participant)) return MOVES.TARA;
 
     // Invalid Tara! Force fallback to Rock and update the state to match.
     this.setMove(participant, MOVES.ROCK);
     return MOVES.ROCK;
   }
 
-  private setTaraCount(key: Participant, value: number): void {
-    this.state.taras[key] = value;
-    this.gameStorage.setTaraCount(key, value);
-  }
-
-  private getTaraCount(key: Participant): number {
-    return this.state.taras[key];
-  }
-  private resetTaraCount(key: Participant): void {
-    this.state.taras[key] = 0;
-    this.gameStorage.removeTaraCount(key);
-  }
-
-  private resetTaras(): void {
-    this.resetTaraCount(PARTICIPANTS.PLAYER);
-    this.resetTaraCount(PARTICIPANTS.COMPUTER);
-  }
-
   setPlayerTaraCount(count: number): void {
-    this.setTaraCount(PARTICIPANTS.PLAYER, count);
+    this.taraTracker.set(PARTICIPANTS.PLAYER, count);
   }
 
   setComputerTaraCount(count: number): void {
-    this.setTaraCount(PARTICIPANTS.COMPUTER, count);
+    this.taraTracker.set(PARTICIPANTS.COMPUTER, count);
   }
 
   getPlayerTaraCount(): number {
-    return this.getTaraCount(PARTICIPANTS.PLAYER);
+    return this.taraTracker.get(PARTICIPANTS.PLAYER);
   }
   getComputerTaraCount(): number {
-    return this.getTaraCount(PARTICIPANTS.COMPUTER);
+    return this.taraTracker.get(PARTICIPANTS.COMPUTER);
   }
   taraIsEnabled(): boolean {
-    return this.getTaraCount(PARTICIPANTS.PLAYER) > 0;
+    return this.taraTracker.get(PARTICIPANTS.PLAYER) > 0;
   }
 
   // ===== Match Methods =====
