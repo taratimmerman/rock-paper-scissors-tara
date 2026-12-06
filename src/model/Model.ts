@@ -8,7 +8,6 @@ import {
   StandardMove,
 } from "../utils/dataObjectUtils";
 import {
-  DEFAULT_MATCH,
   HEALTH_KEYS,
   INITIAL_HEALTH,
   MOVES,
@@ -21,6 +20,7 @@ import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import { ThemeSettings } from "./ThemeSettings";
 import { createInitialGameState } from "./createInitialGameState";
+import { MatchState } from "./MatchState";
 import { ScoreKeeper } from "./ScoreKeeper";
 import { TaraTracker } from "./TaraTracker";
 import { MoveTracker } from "./MoveTracker";
@@ -41,6 +41,7 @@ export class Model {
   private gameStorage: IGameStorage;
   private computer: IComputerBrain;
   private themeSettings: ThemeSettings;
+  private matchState: MatchState;
   private scoreKeeper: ScoreKeeper;
   private taraTracker: TaraTracker;
   private moveTracker: MoveTracker;
@@ -51,12 +52,12 @@ export class Model {
   ) {
     this.gameStorage = gameStorage;
     this.computer = computer;
+    this.matchState = new MatchState(this.state, this.gameStorage);
     this.themeSettings = new ThemeSettings(this.gameStorage);
     this.scoreKeeper = new ScoreKeeper(this.state, this.gameStorage);
     this.taraTracker = new TaraTracker(this.gameStorage, this.state.taras);
     this.moveTracker = new MoveTracker(this.state, this.gameStorage);
 
-    this._loadMatchState();
   }
 
   // ===== General Methods =====
@@ -130,13 +131,7 @@ export class Model {
   }
 
   isMatchActive(): boolean {
-    return this.gameStorage.getMatch() !== null;
-  }
-
-  private hasResettableMatchData(): boolean {
-    return (
-      this.state.globalMatchNumber !== null || this.state.currentMatch !== null
-    );
+    return this.matchState.isMatchActive();
   }
 
   hasDataToReset(): boolean {
@@ -144,7 +139,7 @@ export class Model {
       this.scoreKeeper.hasData() ||
       this.taraTracker.hasData() ||
       this.moveTracker.hasData() ||
-      this.hasResettableMatchData()
+      this.matchState.hasData()
     );
   }
 
@@ -153,7 +148,7 @@ export class Model {
     this.scoreKeeper.reset();
     this.taraTracker.reset();
     this.moveTracker.reset();
-    this.resetMatchData();
+    this.matchState.reset();
   }
 
   // ===== Score Methods =====
@@ -243,17 +238,15 @@ export class Model {
   // ===== Round Methods =====
 
   getRoundNumber(): number {
-    return this.state.currentMatch?.matchRoundNumber ?? 1;
+    return this.matchState.getRoundNumber();
   }
 
   setRoundNumber(value: number): void {
-    if (!this.state.currentMatch) return;
-    this.state.currentMatch.matchRoundNumber = value;
-    this.gameStorage.setMatch(this.state.currentMatch);
+    this.matchState.setRoundNumber(value);
   }
 
   increaseRoundNumber(): void {
-    this.setRoundNumber(this.getRoundNumber() + 1);
+    this.matchState.increaseRoundNumber();
   }
 
   isTie(): boolean | "tara-tie" {
@@ -327,29 +320,19 @@ export class Model {
   }
 
   setMatch(match: Match | null): void {
-    this.state.currentMatch = match;
-    this.gameStorage.setMatch(match);
+    this.matchState.setMatch(match);
   }
 
   setMatchNumber(matchNumber: number | null): void {
-    this.state.globalMatchNumber = matchNumber;
-    this.gameStorage.setGlobalMatchNumber(matchNumber);
+    this.matchState.setMatchNumber(matchNumber);
   }
 
   setDefaultMatchData(): void {
-    if (!this.isMatchActive()) {
-      this.setMatch({ ...DEFAULT_MATCH });
-    }
-  }
-
-  private resetMatchData(): void {
-    this.state.currentMatch = null;
-    this.gameStorage.setMatch(null);
-    this.setMatchNumber(null);
+    this.matchState.setDefaultMatchData();
   }
 
   getMatchNumber(): number {
-    return this.state.globalMatchNumber ?? 1;
+    return this.matchState.getMatchNumber();
   }
 
   isMatchOver(): boolean {
@@ -376,18 +359,13 @@ export class Model {
   }
 
   incrementMatchNumber(): void {
-    this.setMatchNumber(this.getMatchNumber() + 1);
-  }
-
-  private _loadMatchState(): void {
-    this.state.globalMatchNumber = this.gameStorage.getGlobalMatchNumber();
-    this.state.currentMatch = this.gameStorage.getMatch();
+    this.matchState.incrementMatchNumber();
   }
 
   // ===== Health Methods =====
 
   getHealth(participant: Participant): Health {
-    const match = this.state.currentMatch;
+    const match = this.matchState.getMatch();
     if (!match) return INITIAL_HEALTH;
     const value = match[HEALTH_KEYS[participant]];
     return value !== undefined && value !== null ? value : INITIAL_HEALTH;
@@ -395,7 +373,7 @@ export class Model {
 
 
   private decrementHealth(participant: Participant, damage: number): boolean {
-    const match = this.state.currentMatch;
+    const match = this.matchState.getMatch();
     if (!match) return false;
     const key = HEALTH_KEYS[participant];
     this.setMatch({ ...match, [key]: Math.max(0, (match[key] ?? 0) - damage) });
