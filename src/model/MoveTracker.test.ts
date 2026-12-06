@@ -1,4 +1,4 @@
-import { createMockGameStorage } from "../test/mockGameStorage";
+import { IMoveStatsStorage } from "../storage/IGameStorage";
 import {
   MOVES,
   PARTICIPANTS,
@@ -6,12 +6,43 @@ import {
 import { MoveTracker } from "./MoveTracker";
 
 describe("MoveTracker", () => {
+  const createMockStorage = (): jest.Mocked<IMoveStatsStorage> => ({
+    getMostCommonMove: jest.fn((participant) => {
+      const move = localStorage.getItem(`${participant}MostCommonMove`);
+      return move === "rock" || move === "paper" || move === "scissors"
+        ? move
+        : null;
+    }),
+    getMoveCounts: jest.fn((participant) => {
+      const raw = localStorage.getItem(`${participant}MoveCounts`);
+      return raw
+        ? JSON.parse(raw)
+        : { rock: 0, paper: 0, scissors: 0 };
+    }),
+    setMostCommonMove: jest.fn((participant, move) => {
+      if (move) {
+        localStorage.setItem(`${participant}MostCommonMove`, move);
+      } else {
+        localStorage.removeItem(`${participant}MostCommonMove`);
+      }
+    }),
+    setMoveCounts: jest.fn((participant, moveCounts) => {
+      localStorage.setItem(`${participant}MoveCounts`, JSON.stringify(moveCounts));
+    }),
+    removeMostCommonMove: jest.fn((participant) => {
+      localStorage.removeItem(`${participant}MostCommonMove`);
+    }),
+    removeMoveCounts: jest.fn((participant) => {
+      localStorage.removeItem(`${participant}MoveCounts`);
+    }),
+  });
+
   beforeEach(() => {
     localStorage.clear();
   });
 
   test("sets and gets moves and resets current moves", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
     const tracker = new MoveTracker(storage);
 
     tracker.setMove(PARTICIPANTS.PLAYER, MOVES.ROCK);
@@ -26,7 +57,7 @@ describe("MoveTracker", () => {
   });
 
   test("register updates counts and most common moves for standard moves only", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
     const tracker = new MoveTracker(storage);
 
     tracker.register(PARTICIPANTS.PLAYER, MOVES.ROCK);
@@ -40,7 +71,7 @@ describe("MoveTracker", () => {
   });
 
   test("keeps per-participant count objects independent", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
     const tracker = new MoveTracker(storage);
 
     tracker.register(PARTICIPANTS.PLAYER, MOVES.ROCK);
@@ -52,7 +83,7 @@ describe("MoveTracker", () => {
   });
 
   test("showMostCommonMove is true when either participant has a most common move", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
     const tracker = new MoveTracker(storage);
 
     expect(tracker.showMostCommonMove()).toBe(false);
@@ -62,7 +93,7 @@ describe("MoveTracker", () => {
   });
 
   test("reset and hasData cover moves, counts, and most common moves", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
     const tracker = new MoveTracker(storage);
 
     expect(tracker.hasData()).toBe(false);
@@ -77,7 +108,7 @@ describe("MoveTracker", () => {
   });
 
   test("loads persisted counts and most common moves", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
     localStorage.setItem("playerMoveCounts", JSON.stringify({
       rock: 2,
       paper: 1,

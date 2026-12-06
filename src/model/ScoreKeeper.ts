@@ -1,12 +1,12 @@
 import { GameOutcome, Participant } from "../utils/dataObjectUtils";
 import { PARTICIPANTS } from "../utils/dataUtils";
-import { IGameStorage } from "../storage/IGameStorage";
+import { IScoreStorage } from "../storage/IGameStorage";
 import { determineGameOutcome } from "../utils/gameRules";
 
 export class ScoreKeeper {
   private readonly scores: Record<Participant, number>;
 
-  constructor(private readonly storage: IGameStorage) {
+  constructor(private readonly storage: IScoreStorage) {
     this.scores = {
       player: this.storage.getScore(PARTICIPANTS.PLAYER),
       computer: this.storage.getScore(PARTICIPANTS.COMPUTER),

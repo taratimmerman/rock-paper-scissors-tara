@@ -1,4 +1,4 @@
-import { IGameStorage } from "../storage/IGameStorage";
+import { ITaraStorage } from "../storage/IGameStorage";
 import { Participant } from "../utils/dataObjectUtils";
 import { MAX_TARA_COUNT, PARTICIPANTS } from "../utils/dataUtils";
 
@@ -6,7 +6,7 @@ export class TaraTracker {
   private readonly counts: Record<Participant, number>;
 
   constructor(
-    private readonly storage: IGameStorage,
+    private readonly storage: ITaraStorage,
   ) {
     this.counts = {
       player: this.storage.getTaraCount(PARTICIPANTS.PLAYER),
