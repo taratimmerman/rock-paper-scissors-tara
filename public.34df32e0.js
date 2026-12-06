@@ -754,6 +754,7 @@ var _adaptiveComputer = require("../utils/computer/AdaptiveComputer");
 var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
 var _themeSettings = require("./ThemeSettings");
 var _createInitialGameState = require("./createInitialGameState");
+var _matchState = require("./MatchState");
 var _scoreKeeper = require("./ScoreKeeper");
 var _taraTracker = require("./TaraTracker");
 var _moveTracker = require("./MoveTracker");
@@ -763,17 +764,18 @@ class Model {
     gameStorage;
     computer;
     themeSettings;
+    matchState;
     scoreKeeper;
     taraTracker;
     moveTracker;
     constructor(gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)(), computer = new (0, _adaptiveComputer.AdaptiveComputer)()){
         this.gameStorage = gameStorage;
         this.computer = computer;
+        this.matchState = new (0, _matchState.MatchState)(this.state, this.gameStorage);
         this.themeSettings = new (0, _themeSettings.ThemeSettings)(this.gameStorage);
         this.scoreKeeper = new (0, _scoreKeeper.ScoreKeeper)(this.state, this.gameStorage);
         this.taraTracker = new (0, _taraTracker.TaraTracker)(this.gameStorage, this.state.taras);
         this.moveTracker = new (0, _moveTracker.MoveTracker)(this.state, this.gameStorage);
-        this._loadMatchState();
     }
     // ===== General Methods =====
     getThemePreference() {
@@ -820,20 +822,17 @@ class Model {
         };
     }
     isMatchActive() {
-        return this.gameStorage.getMatch() !== null;
-    }
-    hasResettableMatchData() {
-        return this.state.globalMatchNumber !== null || this.state.currentMatch !== null;
+        return this.matchState.isMatchActive();
     }
     hasDataToReset() {
-        return this.scoreKeeper.hasData() || this.taraTracker.hasData() || this.moveTracker.hasData() || this.hasResettableMatchData();
+        return this.scoreKeeper.hasData() || this.taraTracker.hasData() || this.moveTracker.hasData() || this.matchState.hasData();
     }
     resetGame() {
         // Keep these categories aligned with hasDataToReset and its reset contract test.
         this.scoreKeeper.reset();
         this.taraTracker.reset();
         this.moveTracker.reset();
-        this.resetMatchData();
+        this.matchState.reset();
     }
     // ===== Score Methods =====
     setPlayerScore(score) {
@@ -899,15 +898,13 @@ class Model {
     }
     // ===== Round Methods =====
     getRoundNumber() {
-        return this.state.currentMatch?.matchRoundNumber ?? 1;
+        return this.matchState.getRoundNumber();
     }
     setRoundNumber(value) {
-        if (!this.state.currentMatch) return;
-        this.state.currentMatch.matchRoundNumber = value;
-        this.gameStorage.setMatch(this.state.currentMatch);
+        this.matchState.setRoundNumber(value);
     }
     increaseRoundNumber() {
-        this.setRoundNumber(this.getRoundNumber() + 1);
+        this.matchState.increaseRoundNumber();
     }
     isTie() {
         const playerMove = this.getPlayerMove();
@@ -956,25 +953,16 @@ class Model {
         return this.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER) === 0 && this.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER) === 0;
     }
     setMatch(match) {
-        this.state.currentMatch = match;
-        this.gameStorage.setMatch(match);
+        this.matchState.setMatch(match);
     }
     setMatchNumber(matchNumber) {
-        this.state.globalMatchNumber = matchNumber;
-        this.gameStorage.setGlobalMatchNumber(matchNumber);
+        this.matchState.setMatchNumber(matchNumber);
     }
     setDefaultMatchData() {
-        if (!this.isMatchActive()) this.setMatch({
-            ...(0, _dataUtils.DEFAULT_MATCH)
-        });
-    }
-    resetMatchData() {
-        this.state.currentMatch = null;
-        this.gameStorage.setMatch(null);
-        this.setMatchNumber(null);
+        this.matchState.setDefaultMatchData();
     }
     getMatchNumber() {
-        return this.state.globalMatchNumber ?? 1;
+        return this.matchState.getMatchNumber();
     }
     isMatchOver() {
         return this.isDefeated((0, _dataUtils.PARTICIPANTS).PLAYER) || this.isDefeated((0, _dataUtils.PARTICIPANTS).COMPUTER);
@@ -993,21 +981,17 @@ class Model {
         return (0, _gameRules.determineGameOutcome)(playerScore, computerScore);
     }
     incrementMatchNumber() {
-        this.setMatchNumber(this.getMatchNumber() + 1);
-    }
-    _loadMatchState() {
-        this.state.globalMatchNumber = this.gameStorage.getGlobalMatchNumber();
-        this.state.currentMatch = this.gameStorage.getMatch();
+        this.matchState.incrementMatchNumber();
     }
     // ===== Health Methods =====
     getHealth(participant) {
-        const match = this.state.currentMatch;
+        const match = this.matchState.getMatch();
         if (!match) return 0, _dataUtils.INITIAL_HEALTH;
         const value = match[(0, _dataUtils.HEALTH_KEYS)[participant]];
         return value !== undefined && value !== null ? value : (0, _dataUtils.INITIAL_HEALTH);
     }
     decrementHealth(participant, damage) {
-        const match = this.state.currentMatch;
+        const match = this.matchState.getMatch();
         if (!match) return false;
         const key = (0, _dataUtils.HEALTH_KEYS)[participant];
         this.setMatch({
@@ -1022,7 +1006,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","./MoveTracker":"3nFRb","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./MatchState":"ebLoX","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","./MoveTracker":"3nFRb","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1565,7 +1549,69 @@ function createInitialGameState() {
     };
 }
 
-},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"9XktG":[function(require,module,exports,__globalThis) {
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"ebLoX":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "MatchState", ()=>MatchState);
+var _dataUtils = require("../utils/dataUtils");
+class MatchState {
+    state;
+    gameStorage;
+    constructor(state, gameStorage){
+        this.state = state;
+        this.gameStorage = gameStorage;
+        this.state.globalMatchNumber = this.gameStorage.getGlobalMatchNumber();
+        this.state.currentMatch = this.gameStorage.getMatch();
+    }
+    getMatch() {
+        return this.state.currentMatch;
+    }
+    setMatch(match) {
+        this.state.currentMatch = match;
+        this.gameStorage.setMatch(match);
+    }
+    getMatchNumber() {
+        return this.state.globalMatchNumber ?? (0, _dataUtils.DEFAULT_MATCH_NUMBER);
+    }
+    setMatchNumber(matchNumber) {
+        this.state.globalMatchNumber = matchNumber;
+        this.gameStorage.setGlobalMatchNumber(matchNumber);
+    }
+    incrementMatchNumber() {
+        this.setMatchNumber(this.getMatchNumber() + 1);
+    }
+    getRoundNumber() {
+        return this.getMatch()?.matchRoundNumber ?? (0, _dataUtils.INITIAL_ROUND_NUMBER);
+    }
+    setRoundNumber(value) {
+        const match = this.getMatch();
+        if (!match) return;
+        this.setMatch({
+            ...match,
+            matchRoundNumber: value
+        });
+    }
+    increaseRoundNumber() {
+        this.setRoundNumber(this.getRoundNumber() + 1);
+    }
+    setDefaultMatchData() {
+        if (!this.isMatchActive()) this.setMatch({
+            ...(0, _dataUtils.DEFAULT_MATCH)
+        });
+    }
+    isMatchActive() {
+        return this.gameStorage.getMatch() !== null;
+    }
+    reset() {
+        this.setMatch(null);
+        this.setMatchNumber(null);
+    }
+    hasData() {
+        return this.state.globalMatchNumber !== null || this.state.currentMatch !== null;
+    }
+}
+
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"9XktG":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "ScoreKeeper", ()=>ScoreKeeper);
