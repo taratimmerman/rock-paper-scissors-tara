@@ -1,5 +1,4 @@
 import {
-  GameState,
   Health,
   Match,
   Participant,
@@ -15,29 +14,31 @@ import {
 import { IGameStorage } from "../storage/IGameStorage";
 
 export class MatchState {
+  private globalMatchNumber: number | null;
+  private currentMatch: Match | null;
+
   constructor(
-    private readonly state: GameState,
     private readonly gameStorage: IGameStorage,
   ) {
-    this.state.globalMatchNumber = this.gameStorage.getGlobalMatchNumber();
-    this.state.currentMatch = this.gameStorage.getMatch();
+    this.globalMatchNumber = this.gameStorage.getGlobalMatchNumber();
+    this.currentMatch = this.gameStorage.getMatch();
   }
 
   getMatch(): Match | null {
-    return this.state.currentMatch;
+    return this.currentMatch;
   }
 
   setMatch(match: Match | null): void {
-    this.state.currentMatch = match;
+    this.currentMatch = match;
     this.gameStorage.setMatch(match);
   }
 
   getMatchNumber(): number {
-    return this.state.globalMatchNumber ?? DEFAULT_MATCH_NUMBER;
+    return this.globalMatchNumber ?? DEFAULT_MATCH_NUMBER;
   }
 
   setMatchNumber(matchNumber: number | null): void {
-    this.state.globalMatchNumber = matchNumber;
+    this.globalMatchNumber = matchNumber;
     this.gameStorage.setGlobalMatchNumber(matchNumber);
   }
 
@@ -66,7 +67,7 @@ export class MatchState {
   }
 
   isMatchActive(): boolean {
-    return this.state.currentMatch !== null;
+    return this.currentMatch !== null;
   }
 
   reset(): void {
@@ -76,8 +77,8 @@ export class MatchState {
 
   hasData(): boolean {
     return (
-      this.state.globalMatchNumber !== null ||
-      this.state.currentMatch !== null
+      this.globalMatchNumber !== null ||
+      this.currentMatch !== null
     );
   }
 

@@ -1,6 +1,5 @@
 import { IGameStorage } from "../storage/IGameStorage";
 import {
-  GameState,
   Move,
   MoveCount,
   Participant,
@@ -10,38 +9,33 @@ import { MOVES, PARTICIPANTS } from "../utils/dataUtils";
 import { determineMostCommonMove, isStandardMove } from "../utils/gameRules";
 
 export class MoveTracker {
-  private readonly state: GameState;
-  private readonly storage: IGameStorage;
+  private readonly moves: Record<Participant, Move | null>;
+  private readonly moveCounts: Record<Participant, MoveCount>;
+  private readonly mostCommonMove: Record<Participant, StandardMove | null>;
 
-  constructor(state: GameState, storage: IGameStorage);
-  constructor(storage: IGameStorage, state: GameState);
-  constructor(
-    stateOrStorage: GameState | IGameStorage,
-    storageOrState: IGameStorage | GameState,
-  ) {
-    if ("scores" in stateOrStorage) {
-      this.state = stateOrStorage as GameState;
-      this.storage = storageOrState as IGameStorage;
-    } else {
-      this.storage = stateOrStorage as IGameStorage;
-      this.state = storageOrState as GameState;
-    }
+  constructor(private readonly storage: IGameStorage) {
+    this.moves = { player: null, computer: null };
+    this.moveCounts = {
+      player: { rock: 0, paper: 0, scissors: 0 },
+      computer: { rock: 0, paper: 0, scissors: 0 },
+    };
+    this.mostCommonMove = { player: null, computer: null };
 
     for (const participant of Object.values(PARTICIPANTS)) {
-      this.state.mostCommonMove[participant] =
+      this.mostCommonMove[participant] =
         this.storage.getMostCommonMove(participant);
-      this.state.moveCounts[participant] = {
+      this.moveCounts[participant] = {
         ...this.storage.getMoveCounts(participant),
       };
     }
   }
 
   setMove(participant: Participant, move: Move | null): void {
-    this.state.moves[participant] = move;
+    this.moves[participant] = move;
   }
 
   getMove(participant: Participant): Move | null {
-    return this.state.moves[participant];
+    return this.moves[participant];
   }
 
   resetMoves(): void {
@@ -54,25 +48,25 @@ export class MoveTracker {
     this.setMove(participant, move);
     if (!isStandardMove(move)) return;
 
-    this.state.moveCounts[participant][move] =
-      (this.state.moveCounts[participant][move] || 0) + 1;
+    this.moveCounts[participant][move] =
+      (this.moveCounts[participant][move] || 0) + 1;
     this.storage.setMoveCounts(
       participant,
-      this.state.moveCounts[participant],
+      this.moveCounts[participant],
     );
 
-    const moveCounts = this.state.moveCounts[participant];
+    const moveCounts = this.moveCounts[participant];
     this.updateMostCommonMove(participant, moveCounts);
   }
 
   getMostCommonMove(participant: Participant): StandardMove | null {
-    return this.state.mostCommonMove[participant];
+    return this.mostCommonMove[participant];
   }
 
   setMostCommonMove(participant: Participant): void {
     this.updateMostCommonMove(
       participant,
-      this.state.moveCounts[participant],
+      this.moveCounts[participant],
     );
   }
 
@@ -95,23 +89,23 @@ export class MoveTracker {
   reset(): void {
     this.resetMoves();
     for (const participant of Object.values(PARTICIPANTS)) {
-      this.state.moveCounts[participant] = {
+      this.moveCounts[participant] = {
         rock: 0,
         paper: 0,
         scissors: 0,
       };
-      this.state.mostCommonMove[participant] = null;
+      this.mostCommonMove[participant] = null;
       this.storage.removeMoveCounts(participant);
       this.storage.removeMostCommonMove(participant);
     }
   }
 
   hasData(): boolean {
-    const hasMove = Object.values(this.state.moves).some((move) => move !== null);
-    const hasMoveCount = Object.values(this.state.moveCounts).some((moveCounts) =>
+    const hasMove = Object.values(this.moves).some((move) => move !== null);
+    const hasMoveCount = Object.values(this.moveCounts).some((moveCounts) =>
       Object.values(moveCounts).some((count) => count !== 0),
     );
-    const hasMostCommonMove = Object.values(this.state.mostCommonMove).some(
+    const hasMostCommonMove = Object.values(this.mostCommonMove).some(
       (move) => move !== null,
     );
     return hasMove || hasMoveCount || hasMostCommonMove;
@@ -122,7 +116,7 @@ export class MoveTracker {
     moveCounts: MoveCount,
   ): void {
     const mostCommonMove = determineMostCommonMove(moveCounts);
-    this.state.mostCommonMove[participant] = mostCommonMove;
+    this.mostCommonMove[participant] = mostCommonMove;
     this.storage.setMostCommonMove(participant, mostCommonMove);
   }
 }

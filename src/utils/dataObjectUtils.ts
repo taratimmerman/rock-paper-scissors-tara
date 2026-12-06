@@ -44,16 +44,6 @@ export interface Match {
   computerHealth: number;
 }
 
-export interface GameState {
-  scores: Record<Participant, number>;
-  moves: Record<Participant, Move | null>;
-  taras: Record<Participant, number>;
-  mostCommonMove: Record<Participant, StandardMove | null>;
-  moveCounts: Record<Participant, MoveCount>;
-  globalMatchNumber: number | null;
-  currentMatch: Match | null;
-}
-
 export interface MoveCard {
   id: Move;
   text: string;

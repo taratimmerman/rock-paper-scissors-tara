@@ -3,13 +3,15 @@ import { Participant } from "../utils/dataObjectUtils";
 import { MAX_TARA_COUNT, PARTICIPANTS } from "../utils/dataUtils";
 
 export class TaraTracker {
+  private readonly counts: Record<Participant, number>;
+
   constructor(
     private readonly storage: IGameStorage,
-    private readonly counts: Record<Participant, number>,
   ) {
-    for (const participant of Object.values(PARTICIPANTS)) {
-      this.counts[participant] = this.storage.getTaraCount(participant);
-    }
+    this.counts = {
+      player: this.storage.getTaraCount(PARTICIPANTS.PLAYER),
+      computer: this.storage.getTaraCount(PARTICIPANTS.COMPUTER),
+    };
   }
 
   get(participant: Participant): number {

@@ -1,17 +1,14 @@
 import { createMockGameStorage } from "../test/mockGameStorage";
 import { PARTICIPANTS } from "../utils/dataUtils";
-import { createInitialGameState } from "./createInitialGameState";
 import { ScoreKeeper } from "./ScoreKeeper";
 
 describe("ScoreKeeper", () => {
-  let state: ReturnType<typeof createInitialGameState>;
   let storage: ReturnType<typeof createMockGameStorage>;
   let scoreKeeper: ScoreKeeper;
 
   beforeEach(() => {
-    state = createInitialGameState();
     storage = createMockGameStorage();
-    scoreKeeper = new ScoreKeeper(state, storage);
+    scoreKeeper = new ScoreKeeper(storage);
   });
 
   describe("Scores", () => {
@@ -20,7 +17,7 @@ describe("ScoreKeeper", () => {
         participant === PARTICIPANTS.PLAYER ? 5 : 3,
       );
 
-      scoreKeeper = new ScoreKeeper(state, storage);
+      scoreKeeper = new ScoreKeeper(storage);
 
       expect(scoreKeeper.get(PARTICIPANTS.PLAYER)).toBe(5);
       expect(scoreKeeper.get(PARTICIPANTS.COMPUTER)).toBe(3);

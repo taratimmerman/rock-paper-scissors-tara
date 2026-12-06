@@ -3,7 +3,6 @@ import {
   MOVES,
   PARTICIPANTS,
 } from "../utils/dataUtils";
-import { createInitialGameState } from "./createInitialGameState";
 import { MoveTracker } from "./MoveTracker";
 
 describe("MoveTracker", () => {
@@ -13,8 +12,7 @@ describe("MoveTracker", () => {
 
   test("sets and gets moves and resets current moves", () => {
     const storage = createMockGameStorage();
-    const state = createInitialGameState();
-    const tracker = new MoveTracker(state, storage);
+    const tracker = new MoveTracker(storage);
 
     tracker.setMove(PARTICIPANTS.PLAYER, MOVES.ROCK);
     tracker.setMove(PARTICIPANTS.COMPUTER, MOVES.PAPER);
@@ -29,8 +27,7 @@ describe("MoveTracker", () => {
 
   test("register updates counts and most common moves for standard moves only", () => {
     const storage = createMockGameStorage();
-    const state = createInitialGameState();
-    const tracker = new MoveTracker(state, storage);
+    const tracker = new MoveTracker(storage);
 
     tracker.register(PARTICIPANTS.PLAYER, MOVES.ROCK);
     tracker.register(PARTICIPANTS.PLAYER, MOVES.ROCK);
@@ -44,20 +41,19 @@ describe("MoveTracker", () => {
 
   test("keeps per-participant count objects independent", () => {
     const storage = createMockGameStorage();
-    const state = createInitialGameState();
-    const tracker = new MoveTracker(state, storage);
+    const tracker = new MoveTracker(storage);
 
     tracker.register(PARTICIPANTS.PLAYER, MOVES.ROCK);
 
-    expect(state.moveCounts.player).not.toBe(state.moveCounts.computer);
-    expect(state.moveCounts.player.rock).toBe(1);
-    expect(state.moveCounts.computer.rock).toBe(0);
+    expect(storage.setMoveCounts).toHaveBeenCalledWith(
+      PARTICIPANTS.PLAYER,
+      { rock: 1, paper: 0, scissors: 0 },
+    );
   });
 
   test("reset and hasData cover moves, counts, and most common moves", () => {
     const storage = createMockGameStorage();
-    const state = createInitialGameState();
-    const tracker = new MoveTracker(state, storage);
+    const tracker = new MoveTracker(storage);
 
     expect(tracker.hasData()).toBe(false);
     tracker.register(PARTICIPANTS.COMPUTER, MOVES.SCISSORS);
@@ -79,7 +75,7 @@ describe("MoveTracker", () => {
     }));
     localStorage.setItem("playerMostCommonMove", MOVES.ROCK);
 
-    const tracker = new MoveTracker(createInitialGameState(), storage);
+    const tracker = new MoveTracker(storage);
 
     expect(tracker.getMostCommonMove(PARTICIPANTS.PLAYER)).toBe(MOVES.ROCK);
   });
