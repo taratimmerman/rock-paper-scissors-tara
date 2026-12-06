@@ -747,20 +747,17 @@ document.addEventListener("DOMContentLoaded", ()=>{
 },{"./model/Model":"8yl1u","./controller/Controller":"k59bR","./components/modal/Modal":"fs8YJ","./views/arena/ArenaView":"3JtbA","./views/controls/ControlsView":"h40xR","./views/game/GameView":"6jvBq","./views/menu/MenuView":"bsCwB","./views/stats/StatsView":"gGdhp","./views/status/StatusView":"1xK0k","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8yl1u":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "createInitialGameState", ()=>(0, _createInitialGameState.createInitialGameState));
 parcelHelpers.export(exports, "Model", ()=>Model);
 var _dataUtils = require("../utils/dataUtils");
 var _adaptiveComputer = require("../utils/computer/AdaptiveComputer");
 var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
 var _gameRules = require("../utils/gameRules");
 var _themeSettings = require("./ThemeSettings");
-var _createInitialGameState = require("./createInitialGameState");
 var _matchState = require("./MatchState");
 var _moveTracker = require("./MoveTracker");
 var _scoreKeeper = require("./ScoreKeeper");
 var _taraTracker = require("./TaraTracker");
 class Model {
-    state = (0, _createInitialGameState.createInitialGameState)();
     computer;
     themeSettings;
     matchState;
@@ -770,11 +767,11 @@ class Model {
     resettableModules;
     constructor(gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)(), computer = new (0, _adaptiveComputer.AdaptiveComputer)()){
         this.computer = computer;
-        this.matchState = new (0, _matchState.MatchState)(this.state, gameStorage);
+        this.matchState = new (0, _matchState.MatchState)(gameStorage);
         this.themeSettings = new (0, _themeSettings.ThemeSettings)(gameStorage);
-        this.scoreKeeper = new (0, _scoreKeeper.ScoreKeeper)(this.state, gameStorage);
-        this.taraTracker = new (0, _taraTracker.TaraTracker)(gameStorage, this.state.taras);
-        this.moveTracker = new (0, _moveTracker.MoveTracker)(this.state, gameStorage);
+        this.scoreKeeper = new (0, _scoreKeeper.ScoreKeeper)(gameStorage);
+        this.taraTracker = new (0, _taraTracker.TaraTracker)(gameStorage);
+        this.moveTracker = new (0, _moveTracker.MoveTracker)(gameStorage);
         this.resettableModules = [
             this.scoreKeeper,
             this.taraTracker,
@@ -862,7 +859,21 @@ class Model {
         return this.moveTracker.getMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     getCalculatedComputerMove() {
-        return this.computer.calculateNextMove(this.state);
+        const context = {
+            scores: {
+                player: this.getPlayerScore(),
+                computer: this.getComputerScore()
+            },
+            taras: {
+                player: this.getPlayerTaraCount(),
+                computer: this.getComputerTaraCount()
+            },
+            mostCommonMove: {
+                player: this.getPlayerMostCommonMove(),
+                computer: this.getComputerMostCommonMove()
+            }
+        };
+        return this.computer.calculateNextMove(context);
     }
     resetMoves() {
         this.moveTracker.resetMoves();
@@ -956,7 +967,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","../utils/gameRules":"20DWz","./ThemeSettings":"5dlYT","./createInitialGameState":"dAxjy","./MatchState":"ebLoX","./MoveTracker":"3nFRb","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","../utils/gameRules":"20DWz","./ThemeSettings":"5dlYT","./MatchState":"ebLoX","./MoveTracker":"3nFRb","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1170,14 +1181,14 @@ parcelHelpers.export(exports, "AdaptiveComputer", ()=>AdaptiveComputer);
 var _dataUtils = require("../dataUtils");
 var _gameRules = require("../gameRules");
 class AdaptiveComputer {
-    calculateNextMove(state) {
+    calculateNextMove(context) {
         {
             const forcedMove = this.checkForTestSetMove();
             if (forcedMove) return forcedMove;
         }
-        const hasTara = state.taras.computer > 0;
+        const hasTara = context.taras.computer > 0;
         const availableMoves = (0, _gameRules.getAvailableMoves)(hasTara);
-        const weights = this.getComputerMoveWeights(state, availableMoves);
+        const weights = this.getComputerMoveWeights(context, availableMoves);
         return this.chooseWeightedRandomMove(availableMoves, weights);
     }
     /**
@@ -1200,22 +1211,22 @@ class AdaptiveComputer {
             [(0, _dataUtils.MOVES).TARA]: 0
         };
     }
-    getTaraWeight(state, moves) {
+    getTaraWeight(context, moves) {
         if (!moves.includes((0, _dataUtils.MOVES).TARA)) return null;
-        const { player, computer } = state.scores;
+        const { player, computer } = context.scores;
         const scoreDiff = player - computer;
         if (scoreDiff > 0) return Math.min(3 + scoreDiff, 10);
         if (scoreDiff < 0) return 1;
         return 2;
     }
-    getStandardMoveWeights(state) {
+    getStandardMoveWeights(context) {
         const weights = {
             [(0, _dataUtils.MOVES).ROCK]: 1,
             [(0, _dataUtils.MOVES).PAPER]: 1,
             [(0, _dataUtils.MOVES).SCISSORS]: 1
         };
-        const playerMostCommon = state.mostCommonMove.player;
-        const computerMostCommon = state.mostCommonMove.computer;
+        const playerMostCommon = context.mostCommonMove.player;
+        const computerMostCommon = context.mostCommonMove.computer;
         // SCENARIO A: Counter the player
         if (playerMostCommon) {
             const counterMap = {
@@ -1234,10 +1245,10 @@ class AdaptiveComputer {
         if (computerMostCommon) weights[computerMostCommon] += 2;
         return weights;
     }
-    getComputerMoveWeights(state, moves) {
+    getComputerMoveWeights(context, moves) {
         const baseWeights = this.getBaseWeights();
-        const taraWeight = this.getTaraWeight(state, moves);
-        const standardWeights = this.getStandardMoveWeights(state);
+        const taraWeight = this.getTaraWeight(context, moves);
+        const standardWeights = this.getStandardMoveWeights(context);
         return {
             ...baseWeights,
             ...standardWeights,
@@ -1460,71 +1471,32 @@ class ThemeSettings {
     }
 }
 
-},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"dAxjy":[function(require,module,exports,__globalThis) {
-var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
-parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "createInitialGameState", ()=>createInitialGameState);
-function createInitialGameState() {
-    return {
-        scores: {
-            player: 0,
-            computer: 0
-        },
-        moves: {
-            player: null,
-            computer: null
-        },
-        taras: {
-            player: 0,
-            computer: 0
-        },
-        mostCommonMove: {
-            player: null,
-            computer: null
-        },
-        moveCounts: {
-            player: {
-                rock: 0,
-                paper: 0,
-                scissors: 0
-            },
-            computer: {
-                rock: 0,
-                paper: 0,
-                scissors: 0
-            }
-        },
-        globalMatchNumber: null,
-        currentMatch: null
-    };
-}
-
 },{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"ebLoX":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "MatchState", ()=>MatchState);
 var _dataUtils = require("../utils/dataUtils");
 class MatchState {
-    state;
     gameStorage;
-    constructor(state, gameStorage){
-        this.state = state;
+    globalMatchNumber;
+    currentMatch;
+    constructor(gameStorage){
         this.gameStorage = gameStorage;
-        this.state.globalMatchNumber = this.gameStorage.getGlobalMatchNumber();
-        this.state.currentMatch = this.gameStorage.getMatch();
+        this.globalMatchNumber = this.gameStorage.getGlobalMatchNumber();
+        this.currentMatch = this.gameStorage.getMatch();
     }
     getMatch() {
-        return this.state.currentMatch;
+        return this.currentMatch;
     }
     setMatch(match) {
-        this.state.currentMatch = match;
+        this.currentMatch = match;
         this.gameStorage.setMatch(match);
     }
     getMatchNumber() {
-        return this.state.globalMatchNumber ?? (0, _dataUtils.DEFAULT_MATCH_NUMBER);
+        return this.globalMatchNumber ?? (0, _dataUtils.DEFAULT_MATCH_NUMBER);
     }
     setMatchNumber(matchNumber) {
-        this.state.globalMatchNumber = matchNumber;
+        this.globalMatchNumber = matchNumber;
         this.gameStorage.setGlobalMatchNumber(matchNumber);
     }
     incrementMatchNumber() {
@@ -1550,14 +1522,14 @@ class MatchState {
         });
     }
     isMatchActive() {
-        return this.state.currentMatch !== null;
+        return this.currentMatch !== null;
     }
     reset() {
         this.setMatch(null);
         this.setMatchNumber(null);
     }
     hasData() {
-        return this.state.globalMatchNumber !== null || this.state.currentMatch !== null;
+        return this.globalMatchNumber !== null || this.currentMatch !== null;
     }
     getHealth(participant) {
         const match = this.getMatch();
@@ -1602,28 +1574,44 @@ parcelHelpers.export(exports, "MoveTracker", ()=>MoveTracker);
 var _dataUtils = require("../utils/dataUtils");
 var _gameRules = require("../utils/gameRules");
 class MoveTracker {
-    state;
     storage;
-    constructor(stateOrStorage, storageOrState){
-        if ("scores" in stateOrStorage) {
-            this.state = stateOrStorage;
-            this.storage = storageOrState;
-        } else {
-            this.storage = stateOrStorage;
-            this.state = storageOrState;
-        }
+    moves;
+    moveCounts;
+    mostCommonMove;
+    constructor(storage){
+        this.storage = storage;
+        this.moves = {
+            player: null,
+            computer: null
+        };
+        this.moveCounts = {
+            player: {
+                rock: 0,
+                paper: 0,
+                scissors: 0
+            },
+            computer: {
+                rock: 0,
+                paper: 0,
+                scissors: 0
+            }
+        };
+        this.mostCommonMove = {
+            player: null,
+            computer: null
+        };
         for (const participant of Object.values((0, _dataUtils.PARTICIPANTS))){
-            this.state.mostCommonMove[participant] = this.storage.getMostCommonMove(participant);
-            this.state.moveCounts[participant] = {
+            this.mostCommonMove[participant] = this.storage.getMostCommonMove(participant);
+            this.moveCounts[participant] = {
                 ...this.storage.getMoveCounts(participant)
             };
         }
     }
     setMove(participant, move) {
-        this.state.moves[participant] = move;
+        this.moves[participant] = move;
     }
     getMove(participant) {
-        return this.state.moves[participant];
+        return this.moves[participant];
     }
     resetMoves() {
         for (const participant of Object.values((0, _dataUtils.PARTICIPANTS)))this.setMove(participant, null);
@@ -1631,16 +1619,16 @@ class MoveTracker {
     register(participant, move) {
         this.setMove(participant, move);
         if (!(0, _gameRules.isStandardMove)(move)) return;
-        this.state.moveCounts[participant][move] = (this.state.moveCounts[participant][move] || 0) + 1;
-        this.storage.setMoveCounts(participant, this.state.moveCounts[participant]);
-        const moveCounts = this.state.moveCounts[participant];
+        this.moveCounts[participant][move] = (this.moveCounts[participant][move] || 0) + 1;
+        this.storage.setMoveCounts(participant, this.moveCounts[participant]);
+        const moveCounts = this.moveCounts[participant];
         this.updateMostCommonMove(participant, moveCounts);
     }
     getMostCommonMove(participant) {
-        return this.state.mostCommonMove[participant];
+        return this.mostCommonMove[participant];
     }
     setMostCommonMove(participant) {
-        this.updateMostCommonMove(participant, this.state.moveCounts[participant]);
+        this.updateMostCommonMove(participant, this.moveCounts[participant]);
     }
     showMostCommonMove() {
         return this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER) !== null || this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER) !== null;
@@ -1654,25 +1642,25 @@ class MoveTracker {
     reset() {
         this.resetMoves();
         for (const participant of Object.values((0, _dataUtils.PARTICIPANTS))){
-            this.state.moveCounts[participant] = {
+            this.moveCounts[participant] = {
                 rock: 0,
                 paper: 0,
                 scissors: 0
             };
-            this.state.mostCommonMove[participant] = null;
+            this.mostCommonMove[participant] = null;
             this.storage.removeMoveCounts(participant);
             this.storage.removeMostCommonMove(participant);
         }
     }
     hasData() {
-        const hasMove = Object.values(this.state.moves).some((move)=>move !== null);
-        const hasMoveCount = Object.values(this.state.moveCounts).some((moveCounts)=>Object.values(moveCounts).some((count)=>count !== 0));
-        const hasMostCommonMove = Object.values(this.state.mostCommonMove).some((move)=>move !== null);
+        const hasMove = Object.values(this.moves).some((move)=>move !== null);
+        const hasMoveCount = Object.values(this.moveCounts).some((moveCounts)=>Object.values(moveCounts).some((count)=>count !== 0));
+        const hasMostCommonMove = Object.values(this.mostCommonMove).some((move)=>move !== null);
         return hasMove || hasMoveCount || hasMostCommonMove;
     }
     updateMostCommonMove(participant, moveCounts) {
         const mostCommonMove = (0, _gameRules.determineMostCommonMove)(moveCounts);
-        this.state.mostCommonMove[participant] = mostCommonMove;
+        this.mostCommonMove[participant] = mostCommonMove;
         this.storage.setMostCommonMove(participant, mostCommonMove);
     }
 }
@@ -1684,19 +1672,20 @@ parcelHelpers.export(exports, "ScoreKeeper", ()=>ScoreKeeper);
 var _dataUtils = require("../utils/dataUtils");
 var _gameRules = require("../utils/gameRules");
 class ScoreKeeper {
-    state;
     storage;
-    constructor(state, storage){
-        this.state = state;
+    scores;
+    constructor(storage){
         this.storage = storage;
-        this.state.scores.player = this.storage.getScore((0, _dataUtils.PARTICIPANTS).PLAYER);
-        this.state.scores.computer = this.storage.getScore((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        this.scores = {
+            player: this.storage.getScore((0, _dataUtils.PARTICIPANTS).PLAYER),
+            computer: this.storage.getScore((0, _dataUtils.PARTICIPANTS).COMPUTER)
+        };
     }
     get(participant) {
-        return this.state.scores[participant];
+        return this.scores[participant];
     }
     set(participant, score) {
-        this.state.scores[participant] = score;
+        this.scores[participant] = score;
         this.storage.setScore(participant, score);
     }
     increment(participant) {
@@ -1707,12 +1696,12 @@ class ScoreKeeper {
     }
     reset() {
         for (const participant of Object.values((0, _dataUtils.PARTICIPANTS))){
-            this.state.scores[participant] = 0;
+            this.scores[participant] = 0;
             this.storage.removeScore(participant);
         }
     }
     hasData() {
-        return Object.values(this.state.scores).some((score)=>score !== 0);
+        return Object.values(this.scores).some((score)=>score !== 0);
     }
 }
 
@@ -1724,10 +1713,12 @@ var _dataUtils = require("../utils/dataUtils");
 class TaraTracker {
     storage;
     counts;
-    constructor(storage, counts){
+    constructor(storage){
         this.storage = storage;
-        this.counts = counts;
-        for (const participant of Object.values((0, _dataUtils.PARTICIPANTS)))this.counts[participant] = this.storage.getTaraCount(participant);
+        this.counts = {
+            player: this.storage.getTaraCount((0, _dataUtils.PARTICIPANTS).PLAYER),
+            computer: this.storage.getTaraCount((0, _dataUtils.PARTICIPANTS).COMPUTER)
+        };
     }
     get(participant) {
         return this.counts[participant];
