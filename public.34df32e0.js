@@ -1578,7 +1578,7 @@ class MatchState {
         });
     }
     isMatchActive() {
-        return this.gameStorage.getMatch() !== null;
+        return this.state.currentMatch !== null;
     }
     reset() {
         this.setMatch(null);
