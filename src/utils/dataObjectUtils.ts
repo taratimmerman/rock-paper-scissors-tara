@@ -5,7 +5,7 @@ export type StandardMove = Exclude<Move, "tara">;
 
 export type Participant = (typeof PARTICIPANTS)[keyof typeof PARTICIPANTS];
 
-export type Health = number | null;
+export type Health = number;
 
 export type MoveData = {
   name: Move;
