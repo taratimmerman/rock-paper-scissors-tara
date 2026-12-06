@@ -30,11 +30,7 @@ describe("Model facade", () => {
     });
     storage.getGlobalMatchNumber.mockReturnValue(8);
     storage.getThemePreference.mockReturnValue("dark");
-    const computer: IComputerBrain = {
-      calculateNextMove: jest.fn().mockReturnValue(MOVES.PAPER),
-    };
-
-    const model = new Model(storage, computer);
+    const model = new Model(storage);
 
     expect(model.getPlayerScore()).toBe(4);
     expect(model.getComputerScore()).toBe(2);
@@ -45,6 +41,21 @@ describe("Model facade", () => {
     expect(model.getMatchNumber()).toBe(8);
     expect(model.getHealth(PARTICIPANTS.PLAYER)).toBe(70);
     expect(model.getThemePreference()).toBe("dark");
+  });
+
+  test("getCalculatedComputerMove delegates to the injected computer brain", () => {
+    const storage = createMockGameStorage();
+    storage.getScore.mockImplementation((participant) =>
+      participant === PARTICIPANTS.PLAYER ? 4 : 2,
+    );
+    storage.getTaraCount.mockImplementation((participant) =>
+      participant === PARTICIPANTS.PLAYER ? 3 : 1,
+    );
+    const computer: IComputerBrain = {
+      calculateNextMove: jest.fn().mockReturnValue(MOVES.PAPER),
+    };
+    const model = new Model(storage, computer);
+
     expect(model.getCalculatedComputerMove()).toBe(MOVES.PAPER);
     expect(computer.calculateNextMove).toHaveBeenCalledTimes(1);
     expect(computer.calculateNextMove).toHaveBeenCalledWith({

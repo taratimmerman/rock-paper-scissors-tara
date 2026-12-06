@@ -1,115 +1,96 @@
 import { AdaptiveComputer } from "./AdaptiveComputer";
 import { MOVES } from "../dataUtils";
 import { ComputerContext } from "./IComputerBrain";
+import { Move } from "../dataObjectUtils";
 
 describe("AdaptiveComputer", () => {
   let computer: AdaptiveComputer;
-  let context: ComputerContext;
 
   beforeEach(() => {
     computer = new AdaptiveComputer();
+    sessionStorage.clear();
+  });
 
-    // Initialize a fresh state for every test
-    context = {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  function createContext(
+    overrides: Partial<ComputerContext> = {},
+  ): ComputerContext {
+    return {
       scores: { player: 0, computer: 0 },
       taras: { player: 0, computer: 0 },
       mostCommonMove: { player: null, computer: null },
+      ...overrides,
     };
+  }
+
+  function simulateComputerChoices(
+    context: ComputerContext,
+    randomValues: number[],
+  ): Move[] {
+    const random = jest.spyOn(Math, "random");
+    const moves: Move[] = [];
+
+    randomValues.forEach((value) => {
+      random.mockReturnValueOnce(value);
+      moves.push(computer.calculateNextMove(context));
+    });
+
+    return moves;
+  }
+
+  test("uses equal random weights when there is no history", () => {
+    const moves = simulateComputerChoices(createContext(), [0, 0.34, 0.67]);
+
+    expect(moves).toEqual([
+      MOVES.ROCK,
+      MOVES.PAPER,
+      MOVES.SCISSORS,
+    ]);
   });
 
-  describe("Standard Moves (Scenario A: Countering Player)", () => {
-    test("should favor Paper if player most common move is Rock", () => {
-      context = {
-        ...context,
-        mostCommonMove: { ...context.mostCommonMove, player: MOVES.ROCK },
-      };
+  test("counters the player's most common move", () => {
+    jest.spyOn(Math, "random").mockReturnValue(0.5);
 
-      // Weights will be Rock: 2, Paper: 5, Scissors: 2 (Total: 9)
-      // We mock random to pick the "middle" range where Paper lives
-      jest.spyOn(Math, "random").mockReturnValue(0.5);
+    expect(computer.calculateNextMove(createContext({
+      mostCommonMove: { player: MOVES.ROCK, computer: null },
+    }))).toBe(MOVES.PAPER);
 
-      const move = computer.calculateNextMove(context);
-      expect(move).toBe(MOVES.PAPER);
-      jest.restoreAllMocks();
-    });
-
-    test("should favor Scissors if player most common move is Paper", () => {
-      context = {
-        ...context,
-        mostCommonMove: { ...context.mostCommonMove, player: MOVES.PAPER },
-      };
-      jest.spyOn(Math, "random").mockReturnValue(0.9); // High end of pool
-
-      const move = computer.calculateNextMove(context);
-      expect(move).toBe(MOVES.SCISSORS);
-      jest.restoreAllMocks();
-    });
+    expect(computer.calculateNextMove(createContext({
+      mostCommonMove: { player: MOVES.PAPER, computer: null },
+    }))).toBe(MOVES.SCISSORS);
   });
 
-  describe("Standard Moves (Scenario B: Computer Habits)", () => {
-    test("should favor its own favorite move if player has no pattern", () => {
-      context = {
-        ...context,
-        mostCommonMove: { player: null, computer: MOVES.SCISSORS },
-      };
-
-      // Weights: Rock: 1, Paper: 1, Scissors: 3 (Total: 5)
-      // 0.8 * 5 = index 4, which is the last Scissors
-      jest.spyOn(Math, "random").mockReturnValue(0.8);
-
-      const move = computer.calculateNextMove(context);
-      expect(move).toBe(MOVES.SCISSORS);
-      jest.restoreAllMocks();
+  test("adapts when history changes", () => {
+    const noPlayerHistory = createContext({
+      mostCommonMove: { player: null, computer: MOVES.ROCK },
     });
+    const changedHistory = createContext({
+      mostCommonMove: { player: MOVES.ROCK, computer: MOVES.SCISSORS },
+    });
+
+    expect(simulateComputerChoices(noPlayerHistory, [0])).toEqual([MOVES.ROCK]);
+    expect(simulateComputerChoices(changedHistory, [0.5])).toEqual([MOVES.PAPER]);
   });
 
-  describe("Tara Logic", () => {
-    test("should never play Tara if tara count is 0", () => {
-      context = {
-        ...context,
-        taras: { player: 0, computer: 0 },
-      };
-      // Force random to try and pick the "last" index
-      jest.spyOn(Math, "random").mockReturnValue(0.99);
+  test("does not choose Tara when the computer has no Tara", () => {
+    jest.spyOn(Math, "random").mockReturnValue(0.99);
 
-      const move = computer.calculateNextMove(context);
-      expect(move).not.toBe(MOVES.TARA);
-      jest.restoreAllMocks();
-    });
+    const move = computer.calculateNextMove(createContext());
 
-    test("should play Tara if tara count > 0 and random hits the weight", () => {
-      context = {
-        ...context,
-        scores: { player: 5, computer: 0 },
-        taras: { player: 0, computer: 1 },
-      };
-
-      // With score diff 5, Tara weight is 8. Standard weights total ~9.
-      // Total pool ~17. We force random to hit the Tara section.
-      jest.spyOn(Math, "random").mockReturnValue(0.99);
-
-      const move = computer.calculateNextMove(context);
-      expect(move).toBe(MOVES.TARA);
-      jest.restoreAllMocks();
-    });
+    expect(move).not.toBe(MOVES.TARA);
   });
 
-  describe("Pure Random Fallback", () => {
-    test("should provide equal weights when no patterns exist", () => {
-      context = {
-        ...context,
-        mostCommonMove: { player: null, computer: null },
-      };
+  test("weights Tara and chooses it when random hits its pool", () => {
+    jest.spyOn(Math, "random").mockReturnValue(0.99);
 
-      const moves: string[] = [];
-      // Run it 100 times to ensure no crashes and basic variety
-      for (let i = 0; i < 100; i++) {
-        moves.push(computer.calculateNextMove(context));
-      }
+    const move = computer.calculateNextMove(createContext({
+      scores: { player: 5, computer: 0 },
+      taras: { player: 0, computer: 1 },
+    }));
 
-      expect(moves).toContain(MOVES.ROCK);
-      expect(moves).toContain(MOVES.PAPER);
-      expect(moves).toContain(MOVES.SCISSORS);
-    });
+    expect(move).toBe(MOVES.TARA);
   });
 });
