@@ -4,7 +4,6 @@ import {
   Health,
   Match,
   Move,
-  MoveCount,
   Participant,
   StandardMove,
 } from "../utils/dataObjectUtils";
@@ -24,9 +23,9 @@ import { ThemeSettings } from "./ThemeSettings";
 import { createInitialGameState } from "./createInitialGameState";
 import { ScoreKeeper } from "./ScoreKeeper";
 import { TaraTracker } from "./TaraTracker";
+import { MoveTracker } from "./MoveTracker";
 import {
   determineGameOutcome,
-  determineMostCommonMove,
   determineWinner,
   doesMoveBeat,
   getDamageAmount,
@@ -44,6 +43,7 @@ export class Model {
   private themeSettings: ThemeSettings;
   private scoreKeeper: ScoreKeeper;
   private taraTracker: TaraTracker;
+  private moveTracker: MoveTracker;
 
   constructor(
     gameStorage: IGameStorage = new LocalStorageGameStorage(),
@@ -54,18 +54,7 @@ export class Model {
     this.themeSettings = new ThemeSettings(this.gameStorage);
     this.scoreKeeper = new ScoreKeeper(this.state, this.gameStorage);
     this.taraTracker = new TaraTracker(this.gameStorage, this.state.taras);
-    this.state.mostCommonMove.player = this.gameStorage.getMostCommonMove(
-      PARTICIPANTS.PLAYER,
-    );
-    this.state.mostCommonMove.computer = this.gameStorage.getMostCommonMove(
-      PARTICIPANTS.COMPUTER,
-    );
-    this.state.moveCounts.player = this.gameStorage.getMoveCounts(
-      PARTICIPANTS.PLAYER,
-    );
-    this.state.moveCounts.computer = this.gameStorage.getMoveCounts(
-      PARTICIPANTS.COMPUTER,
-    );
+    this.moveTracker = new MoveTracker(this.state, this.gameStorage);
 
     this._loadMatchState();
   }
@@ -144,10 +133,6 @@ export class Model {
     return this.gameStorage.getMatch() !== null;
   }
 
-  private hasNonZeroValue(values: Record<string, number>): boolean {
-    return Object.values(values).some((value) => value !== 0);
-  }
-
   private hasResettableMatchData(): boolean {
     return (
       this.state.globalMatchNumber !== null || this.state.currentMatch !== null
@@ -158,10 +143,7 @@ export class Model {
     return (
       this.scoreKeeper.hasData() ||
       this.taraTracker.hasData() ||
-      Object.values(this.state.mostCommonMove).some((move) => move !== null) ||
-      Object.values(this.state.moveCounts).some((moveCounts) =>
-        this.hasNonZeroValue(moveCounts),
-      ) ||
+      this.moveTracker.hasData() ||
       this.hasResettableMatchData()
     );
   }
@@ -170,8 +152,7 @@ export class Model {
     // Keep these categories aligned with hasDataToReset and its reset contract test.
     this.scoreKeeper.reset();
     this.taraTracker.reset();
-    this.resetMostCommonMoves();
-    this.resetMoveCounts();
+    this.moveTracker.reset();
     this.resetMatchData();
   }
 
@@ -193,31 +174,15 @@ export class Model {
   // ===== Move Methods =====
 
   private setMove(key: Participant, move: Move | null): void {
-    this.state.moves[key] = move;
+    this.moveTracker.setMove(key, move);
   }
 
   private getMove(key: Participant): Move | null {
-    return this.state.moves[key];
-  }
-
-  private resetMostCommonMove(key: Participant): void {
-    this.state.mostCommonMove[key] = null;
-    this.gameStorage.removeMostCommonMove(key);
-  }
-
-  private resetMostCommonMoves(): void {
-    this.resetMostCommonMove(PARTICIPANTS.PLAYER);
-    this.resetMostCommonMove(PARTICIPANTS.COMPUTER);
-  }
-
-  private setMostCommonMove(key: Participant, moveCounts: MoveCount): void {
-    const mostCommonMove = determineMostCommonMove(moveCounts);
-    this.state.mostCommonMove[key] = mostCommonMove;
-    this.gameStorage.setMostCommonMove(key, mostCommonMove);
+    return this.moveTracker.getMove(key);
   }
 
   private getMostCommonMove(key: Participant): StandardMove | null {
-    return this.state.mostCommonMove[key];
+    return this.moveTracker.getMostCommonMove(key);
   }
 
   setPlayerMove(move: Move | null) {
@@ -237,8 +202,7 @@ export class Model {
   }
 
   resetMoves(): void {
-    this.setPlayerMove(null);
-    this.setComputerMove(null);
+    this.moveTracker.resetMoves();
   }
 
   getCalculatedComputerMove(): Move {
@@ -246,29 +210,19 @@ export class Model {
   }
 
   registerPlayerMove(move: Move) {
-    this.setPlayerMove(move);
-    if (isStandardMove(move)) {
-      this.setMoveCounts(PARTICIPANTS.PLAYER, move);
-      this.setPlayerMostCommonMove();
-    }
+    this.moveTracker.register(PARTICIPANTS.PLAYER, move);
   }
 
   registerComputerMove(move: Move) {
-    this.setComputerMove(move);
-    if (isStandardMove(move)) {
-      this.setMoveCounts(PARTICIPANTS.COMPUTER, move);
-      this.setComputerMostCommonMove();
-    }
+    this.moveTracker.register(PARTICIPANTS.COMPUTER, move);
   }
 
   setPlayerMostCommonMove(): void {
-    const moveCounts = this.getMoveCounts(PARTICIPANTS.PLAYER);
-    this.setMostCommonMove(PARTICIPANTS.PLAYER, moveCounts);
+    this.moveTracker.setMostCommonMove(PARTICIPANTS.PLAYER);
   }
 
   setComputerMostCommonMove(): void {
-    const moveCounts = this.getMoveCounts(PARTICIPANTS.COMPUTER);
-    this.setMostCommonMove(PARTICIPANTS.COMPUTER, moveCounts);
+    this.moveTracker.setMostCommonMove(PARTICIPANTS.COMPUTER);
   }
 
   getPlayerMostCommonMove(): StandardMove | null {
@@ -277,26 +231,6 @@ export class Model {
 
   getComputerMostCommonMove(): StandardMove | null {
     return this.getMostCommonMove(PARTICIPANTS.COMPUTER);
-  }
-
-  private setMoveCounts(key: Participant, move: StandardMove): void {
-    this.state.moveCounts[key][move] =
-      (this.state.moveCounts[key][move] || 0) + 1;
-    this.gameStorage.setMoveCounts(key, this.state.moveCounts[key]);
-  }
-
-  private resetMoveCount(key: Participant): void {
-    this.state.moveCounts[key] = { rock: 0, paper: 0, scissors: 0 };
-    this.gameStorage.removeMoveCounts(key);
-  }
-
-  private resetMoveCounts(): void {
-    this.resetMoveCount(PARTICIPANTS.PLAYER);
-    this.resetMoveCount(PARTICIPANTS.COMPUTER);
-  }
-
-  private getMoveCounts(key: Participant): MoveCount {
-    return this.state.moveCounts[key];
   }
 
   showMostCommonMove(): boolean {
