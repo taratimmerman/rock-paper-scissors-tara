@@ -885,12 +885,6 @@ class Model {
     registerComputerMove(move) {
         this.moveTracker.register((0, _dataUtils.PARTICIPANTS).COMPUTER, move);
     }
-    setPlayerMostCommonMove() {
-        this.moveTracker.setMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
-    }
-    setComputerMostCommonMove() {
-        this.moveTracker.setMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
-    }
     getPlayerMostCommonMove() {
         return this.moveTracker.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER);
     }
@@ -903,20 +897,8 @@ class Model {
     getRoundNumber() {
         return this.matchState.getRoundNumber();
     }
-    setRoundNumber(value) {
-        this.matchState.setRoundNumber(value);
-    }
     increaseRoundNumber() {
         this.matchState.increaseRoundNumber();
-    }
-    isTie() {
-        return this.moveTracker.isTie();
-    }
-    setPlayerTaraCount(count) {
-        this.taraTracker.set((0, _dataUtils.PARTICIPANTS).PLAYER, count);
-    }
-    setComputerTaraCount(count) {
-        this.taraTracker.set((0, _dataUtils.PARTICIPANTS).COMPUTER, count);
     }
     getPlayerTaraCount() {
         return this.taraTracker.get((0, _dataUtils.PARTICIPANTS).PLAYER);
@@ -1411,9 +1393,6 @@ class LocalStorageGameStorage {
         const key = this.formatKey(participant, KEY_SUFFIX_MOVE_COUNTS);
         localStorage.removeItem(key);
     }
-    removeGlobalMatchNumber() {
-        localStorage.removeItem(KEY_GLOBAL_MATCH_NUMBER);
-    }
 }
 
 },{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"5dlYT":[function(require,module,exports,__globalThis) {
@@ -1504,13 +1483,12 @@ class MatchState {
     }
     decrementHealth(participant, damage) {
         const match = this.getMatch();
-        if (!match) return false;
+        if (!match) return;
         const key = (0, _dataUtils.HEALTH_KEYS)[participant];
         this.setMatch({
             ...match,
             [key]: Math.max(0, (match[key] ?? 0) - damage)
         });
-        return true;
     }
     isDefeated(participant) {
         const health = this.getHealth(participant);
@@ -1597,12 +1575,6 @@ class MoveTracker {
     }
     showMostCommonMove() {
         return this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).PLAYER) !== null || this.getMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER) !== null;
-    }
-    isTie() {
-        const playerMove = this.getMove((0, _dataUtils.PARTICIPANTS).PLAYER);
-        const computerMove = this.getMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
-        if (playerMove === (0, _dataUtils.MOVES).TARA && computerMove === (0, _dataUtils.MOVES).TARA) return "tara-tie";
-        return playerMove !== null && playerMove === computerMove;
     }
     reset() {
         this.resetMoves();
