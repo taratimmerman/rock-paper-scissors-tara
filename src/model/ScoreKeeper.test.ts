@@ -1,13 +1,18 @@
-import { createMockGameStorage } from "../test/mockGameStorage";
+import { IScoreStorage } from "../storage/IGameStorage";
+import { Participant } from "../utils/dataObjectUtils";
 import { PARTICIPANTS } from "../utils/dataUtils";
 import { ScoreKeeper } from "./ScoreKeeper";
 
 describe("ScoreKeeper", () => {
-  let storage: ReturnType<typeof createMockGameStorage>;
+  let storage: jest.Mocked<IScoreStorage>;
   let scoreKeeper: ScoreKeeper;
 
   beforeEach(() => {
-    storage = createMockGameStorage();
+    storage = {
+      getScore: jest.fn((_participant: Participant) => 0),
+      setScore: jest.fn(),
+      removeScore: jest.fn(),
+    };
     scoreKeeper = new ScoreKeeper(storage);
   });
 

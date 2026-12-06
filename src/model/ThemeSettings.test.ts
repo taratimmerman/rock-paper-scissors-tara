@@ -1,13 +1,22 @@
-import { IGameStorage } from "../storage/IGameStorage";
-import { createMockGameStorage } from "../test/mockGameStorage";
+import { IThemeStorage } from "../storage/IGameStorage";
 import { ThemeSettings } from "./ThemeSettings";
 
 describe("ThemeSettings", () => {
-  let mockGameStorage: jest.Mocked<IGameStorage>;
+  let mockGameStorage: jest.Mocked<IThemeStorage>;
 
   beforeEach(() => {
     localStorage.clear();
-    mockGameStorage = createMockGameStorage();
+    mockGameStorage = {
+      getThemePreference: jest.fn(() => {
+        const preference = localStorage.getItem("themePreference");
+        return preference === "light" || preference === "dark" || preference === "system"
+          ? preference
+          : null;
+      }),
+      setThemePreference: jest.fn((preference) => {
+        localStorage.setItem("themePreference", preference);
+      }),
+    };
   });
 
   test("defaults to the system preference when none is saved", () => {

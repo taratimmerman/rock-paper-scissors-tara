@@ -11,14 +11,14 @@ import {
   INITIAL_ROUND_NUMBER,
   PARTICIPANTS,
 } from "../utils/dataUtils";
-import { IGameStorage } from "../storage/IGameStorage";
+import { IMatchStorage } from "../storage/IGameStorage";
 
 export class MatchState {
   private globalMatchNumber: number | null;
   private currentMatch: Match | null;
 
   constructor(
-    private readonly gameStorage: IGameStorage,
+    private readonly gameStorage: IMatchStorage,
   ) {
     this.globalMatchNumber = this.gameStorage.getGlobalMatchNumber();
     this.currentMatch = this.gameStorage.getMatch();

@@ -1,15 +1,25 @@
-import { createMockGameStorage } from "../test/mockGameStorage";
+import { ITaraStorage } from "../storage/IGameStorage";
+import { Participant } from "../utils/dataObjectUtils";
 import { MAX_TARA_COUNT, PARTICIPANTS } from "../utils/dataUtils";
 import { TaraTracker } from "./TaraTracker";
 
 describe("TaraTracker", () => {
+  const createMockStorage = (): jest.Mocked<ITaraStorage> => ({
+    getTaraCount: jest.fn((_participant: Participant) => 0),
+    setTaraCount: jest.fn(),
+    removeTaraCount: jest.fn(),
+  });
+
   beforeEach(() => {
     localStorage.clear();
   });
 
   test("loads counts from storage and returns zero by default", () => {
     localStorage.setItem("playerTaraCount", "2");
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
+    storage.getTaraCount.mockImplementation((participant) =>
+      participant === PARTICIPANTS.PLAYER ? 2 : 0,
+    );
     const tracker = new TaraTracker(storage);
 
     expect(tracker.get(PARTICIPANTS.PLAYER)).toBe(2);
@@ -17,7 +27,7 @@ describe("TaraTracker", () => {
   });
 
   test("sets and persists a participant's count", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
     const tracker = new TaraTracker(storage);
 
     tracker.set(PARTICIPANTS.PLAYER, 2);
@@ -27,9 +37,13 @@ describe("TaraTracker", () => {
   });
 
   test("counts persist between tracker instances", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
+    const counts = { player: 0, computer: 0 };
+    storage.getTaraCount.mockImplementation((participant) =>
+      counts[participant],
+    );
     storage.setTaraCount.mockImplementation((participant, count) => {
-      localStorage.setItem(`${participant}TaraCount`, count.toString());
+      counts[participant] = count;
     });
 
     new TaraTracker(storage).set(
@@ -42,7 +56,7 @@ describe("TaraTracker", () => {
   });
 
   test("grants counts up to the cap", () => {
-    const tracker = new TaraTracker(createMockGameStorage());
+    const tracker = new TaraTracker(createMockStorage());
     tracker.set(PARTICIPANTS.PLAYER, MAX_TARA_COUNT - 1);
 
     tracker.grant(PARTICIPANTS.PLAYER);
@@ -52,7 +66,7 @@ describe("TaraTracker", () => {
   });
 
   test("consumes available counts and reports when none remain", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
     const tracker = new TaraTracker(storage);
     tracker.set(PARTICIPANTS.PLAYER, 1);
 
@@ -63,7 +77,7 @@ describe("TaraTracker", () => {
   });
 
   test("reset clears and removes both participant counts; hasData tracks counts", () => {
-    const storage = createMockGameStorage();
+    const storage = createMockStorage();
     const tracker = new TaraTracker(storage);
     tracker.set(PARTICIPANTS.PLAYER, 1);
     tracker.set(PARTICIPANTS.COMPUTER, 2);

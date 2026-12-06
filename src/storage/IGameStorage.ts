@@ -8,35 +8,47 @@ import {
 export type ThemePreference = "system" | "light" | "dark";
 
 /**
- * Interface for game state storage.
+ * Interfaces for the module-specific slices of game state storage.
  * Abstracts the localStorage browser API
  */
-export interface IGameStorage {
-  // ===== Getters =====
-
+export interface IScoreStorage {
   getScore(participant: Participant): number;
+  setScore(participant: Participant, score: number): void;
+  removeScore(participant: Participant): void;
+}
+
+export interface ITaraStorage {
   getTaraCount(participant: Participant): number;
+  setTaraCount(participant: Participant, count: number): void;
+  removeTaraCount(participant: Participant): void;
+}
+
+export interface IMoveStatsStorage {
   getMostCommonMove(participant: Participant): StandardMove | null;
   getMoveCounts(participant: Participant): MoveCount;
-  getGlobalMatchNumber(): number | null;
-  getMatch(): Match | null;
-  getThemePreference(): ThemePreference | null;
-
-  // ===== Setters =====
-
-  setScore(participant: Participant, score: number): void;
-  setTaraCount(participant: Participant, count: number): void;
   setMostCommonMove(participant: Participant, move: StandardMove | null): void;
   setMoveCounts(participant: Participant, moveCounts: MoveCount): void;
-  setGlobalMatchNumber(match: number | null): void;
-  setMatch(match: Match | null): void;
-  setThemePreference(theme: ThemePreference): void;
-
-  // ===== Removers =====
-
-  removeScore(participant: Participant): void;
-  removeTaraCount(participant: Participant): void;
   removeMostCommonMove(participant: Participant): void;
   removeMoveCounts(participant: Participant): void;
+}
+
+export interface IMatchStorage {
+  getGlobalMatchNumber(): number | null;
+  getMatch(): Match | null;
+  setGlobalMatchNumber(match: number | null): void;
+  setMatch(match: Match | null): void;
   removeGlobalMatchNumber(): void;
 }
+
+export interface IThemeStorage {
+  getThemePreference(): ThemePreference | null;
+  setThemePreference(theme: ThemePreference): void;
+}
+
+export interface IGameStorage
+  extends
+    IScoreStorage,
+    ITaraStorage,
+    IMoveStatsStorage,
+    IMatchStorage,
+    IThemeStorage {}

@@ -6,15 +6,21 @@ import {
   PARTICIPANTS,
 } from "../utils/dataUtils";
 import { Match } from "../utils/dataObjectUtils";
+import { IMatchStorage } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
-import { createMockGameStorage } from "../test/mockGameStorage";
 describe("MatchState", () => {
-  let gameStorage: ReturnType<typeof createMockGameStorage>;
+  let gameStorage: jest.Mocked<IMatchStorage>;
   let matchState: MatchState;
 
   beforeEach(() => {
     localStorage.clear();
-    gameStorage = createMockGameStorage();
+    gameStorage = {
+      getGlobalMatchNumber: jest.fn(() => null),
+      getMatch: jest.fn(() => null),
+      setGlobalMatchNumber: jest.fn(),
+      setMatch: jest.fn(),
+      removeGlobalMatchNumber: jest.fn(),
+    };
     matchState = new MatchState(gameStorage);
   });
 

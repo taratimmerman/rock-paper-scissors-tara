@@ -1,9 +1,9 @@
-import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
+import { IThemeStorage, ThemePreference } from "../storage/IGameStorage";
 
 export class ThemeSettings {
   private preference: ThemePreference;
 
-  constructor(private readonly gameStorage: IGameStorage) {
+  constructor(private readonly gameStorage: IThemeStorage) {
     this.preference = this.gameStorage.getThemePreference() ?? "system";
   }
 

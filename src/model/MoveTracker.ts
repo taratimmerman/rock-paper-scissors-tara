@@ -1,4 +1,4 @@
-import { IGameStorage } from "../storage/IGameStorage";
+import { IMoveStatsStorage } from "../storage/IGameStorage";
 import {
   Move,
   MoveCount,
@@ -13,7 +13,7 @@ export class MoveTracker {
   private readonly moveCounts: Record<Participant, MoveCount>;
   private readonly mostCommonMove: Record<Participant, StandardMove | null>;
 
-  constructor(private readonly storage: IGameStorage) {
+  constructor(private readonly storage: IMoveStatsStorage) {
     this.moves = { player: null, computer: null };
     this.moveCounts = {
       player: { rock: 0, paper: 0, scissors: 0 },
