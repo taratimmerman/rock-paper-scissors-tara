@@ -1,6 +1,5 @@
 import {
   GameOutcome,
-  Health,
   Match,
   Move,
   Participant,
@@ -56,7 +55,7 @@ export interface IModel {
   setDefaultMatchData(): void;
 
   // Health
-  getHealth(participant: Participant): Health;
+  getHealth(participant: Participant): number;
 
   // Reset all persisted game data
   hasDataToReset(): boolean;

@@ -55,8 +55,8 @@ export class Controller {
 
   private updateStatsView(): void {
     const data: StatsViewData = {
-      playerHealth: this.model.getHealth(PARTICIPANTS.PLAYER) ?? 100,
-      computerHealth: this.model.getHealth(PARTICIPANTS.COMPUTER) ?? 100,
+      playerHealth: this.model.getHealth(PARTICIPANTS.PLAYER),
+      computerHealth: this.model.getHealth(PARTICIPANTS.COMPUTER),
       playerScore: this.model.getPlayerScore() || 0,
       computerScore: this.model.getComputerScore() || 0,
       playerTara: this.model.getPlayerTaraCount() || 0,
@@ -250,8 +250,8 @@ export class Controller {
 
         // Smoothly drop health bars
         this.statsView.updateHealth(
-          this.model.getHealth(PARTICIPANTS.PLAYER) ?? 100,
-          this.model.getHealth(PARTICIPANTS.COMPUTER) ?? 100,
+          this.model.getHealth(PARTICIPANTS.PLAYER),
+          this.model.getHealth(PARTICIPANTS.COMPUTER),
         );
 
         // Flash the round outcome text (e.g., "PLAYER LANDS A BLOW!")

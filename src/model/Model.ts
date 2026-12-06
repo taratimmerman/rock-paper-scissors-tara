@@ -165,9 +165,6 @@ export class Model implements IModel {
   forceMatchWinner(): Participant | "draw" {
     const playerHealth = this.matchState.getHealth(PARTICIPANTS.PLAYER);
     const computerHealth = this.matchState.getHealth(PARTICIPANTS.COMPUTER);
-    if (playerHealth === null || computerHealth === null) {
-      throw new Error("Cannot force match win without valid health values.");
-    }
     return getWinnerByHealth(playerHealth, computerHealth);
   }
   incrementWinnerScore(winner: Participant): void { this.scoreKeeper.increment(winner); }

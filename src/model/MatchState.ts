@@ -93,12 +93,12 @@ export class MatchState {
     const match = this.getMatch();
     if (!match) return;
     const key = HEALTH_KEYS[participant];
-    this.setMatch({ ...match, [key]: Math.max(0, (match[key] ?? 0) - damage) });
+    this.setMatch({ ...match, [key]: Math.max(0, match[key] - damage) });
   }
 
   isDefeated(participant: Participant): boolean {
     const health = this.getHealth(participant);
-    return health !== null && health <= 0;
+    return health <= 0;
   }
 
   isDoubleKO(): boolean {
