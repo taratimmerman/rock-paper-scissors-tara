@@ -72,10 +72,9 @@ describe("Model facade", () => {
     model.setPlayerScore(2);
     model.setComputerScore(1);
     model.incrementWinnerScore(PARTICIPANTS.PLAYER);
-    model.setComputerMove(MOVES.SCISSORS);
+    model.registerComputerMove(MOVES.SCISSORS);
     model.registerPlayerMove(MOVES.ROCK);
-    model.setMatch({ ...DEFAULT_MATCH });
-    model.setRoundNumber(3);
+    model.setMatch({ ...DEFAULT_MATCH, matchRoundNumber: 3 });
     model.setThemePreference("dark");
 
     expect(model.getPlayerScore()).toBe(3);
@@ -96,7 +95,7 @@ describe("Model facade", () => {
   describe("evaluateRound", () => {
     test("rejects a round when either move is missing", () => {
       const model = new Model(createMockGameStorage());
-      model.setPlayerMove(MOVES.ROCK);
+      model.registerPlayerMove(MOVES.ROCK);
       expect(() => model.evaluateRound()).toThrow(
         "Cannot evaluate round with missing moves.",
       );
@@ -105,8 +104,8 @@ describe("Model facade", () => {
     test("calculates and applies a winner's damage without changing scores", () => {
       const model = new Model(createMockGameStorage());
       model.setMatch({ ...DEFAULT_MATCH });
-      model.setPlayerMove(MOVES.ROCK);
-      model.setComputerMove(MOVES.SCISSORS);
+      model.registerPlayerMove(MOVES.ROCK);
+      model.registerComputerMove(MOVES.SCISSORS);
 
       expect(model.evaluateRound()).toEqual({
         winner: PARTICIPANTS.PLAYER,
@@ -127,8 +126,8 @@ describe("Model facade", () => {
         playerHealth: DAMAGE_PER_TIE,
         computerHealth: DAMAGE_PER_TIE,
       });
-      model.setPlayerMove(MOVES.PAPER);
-      model.setComputerMove(MOVES.PAPER);
+      model.registerPlayerMove(MOVES.PAPER);
+      model.registerComputerMove(MOVES.PAPER);
 
       expect(model.evaluateRound()).toEqual({
         winner: "tie",
@@ -141,10 +140,8 @@ describe("Model facade", () => {
 
     test("falls back to rock when Tara is unavailable", () => {
       const model = new Model(createMockGameStorage());
-      model.setPlayerTaraCount(0);
-      model.setComputerTaraCount(0);
-      model.setPlayerMove(MOVES.TARA);
-      model.setComputerMove(MOVES.TARA);
+      model.registerPlayerMove(MOVES.TARA);
+      model.registerComputerMove(MOVES.TARA);
 
       expect(model.evaluateRound().winner).toBe("tie");
       expect(model.getPlayerMove()).toBe(MOVES.ROCK);
@@ -152,17 +149,20 @@ describe("Model facade", () => {
     });
 
     test("consumes Tara on use and grants it for a standard-move win", () => {
-      const model = new Model(createMockGameStorage());
-      model.setPlayerTaraCount(1);
-      model.setPlayerMove(MOVES.TARA);
-      model.setComputerMove(MOVES.ROCK);
+      const storage = createMockGameStorage();
+      storage.getTaraCount.mockImplementation((participant) =>
+        participant === PARTICIPANTS.PLAYER ? 1 : 0,
+      );
+      const model = new Model(storage);
+      model.registerPlayerMove(MOVES.TARA);
+      model.registerComputerMove(MOVES.ROCK);
 
       model.evaluateRound();
 
       expect(model.getPlayerTaraCount()).toBe(0);
 
-      model.setPlayerMove(MOVES.ROCK);
-      model.setComputerMove(MOVES.SCISSORS);
+      model.registerPlayerMove(MOVES.ROCK);
+      model.registerComputerMove(MOVES.SCISSORS);
       model.evaluateRound();
 
       expect(model.getPlayerTaraCount()).toBe(1);
@@ -172,11 +172,13 @@ describe("Model facade", () => {
   test("reset contract clears resettable data but preserves theme preference", () => {
     const storage = createMockGameStorage();
     storage.getGlobalMatchNumber.mockReturnValue(null);
+    storage.getTaraCount.mockImplementation((participant) =>
+      participant === PARTICIPANTS.COMPUTER ? 2 : 0,
+    );
     const model = new Model(storage);
-    expect(model.hasDataToReset()).toBe(false);
+    expect(model.hasDataToReset()).toBe(true);
 
     model.setPlayerScore(2);
-    model.setComputerTaraCount(2);
     model.registerPlayerMove(MOVES.ROCK);
     model.setMatch({ ...DEFAULT_MATCH, matchRoundNumber: 4 });
     model.setMatchNumber(6);

@@ -176,7 +176,4 @@ export class LocalStorageGameStorage implements IGameStorage {
     localStorage.removeItem(key);
   }
 
-  removeGlobalMatchNumber(): void {
-    localStorage.removeItem(KEY_GLOBAL_MATCH_NUMBER);
-  }
 }

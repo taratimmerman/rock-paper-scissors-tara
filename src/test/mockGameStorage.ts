@@ -72,6 +72,5 @@ export function createMockGameStorage(): jest.Mocked<IGameStorage> {
     }),
     getGlobalMatchNumber: jest.fn(() => 1),
     setGlobalMatchNumber: jest.fn(),
-    removeGlobalMatchNumber: jest.fn(),
   };
 }

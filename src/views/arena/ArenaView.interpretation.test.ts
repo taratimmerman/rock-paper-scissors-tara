@@ -8,9 +8,8 @@
  * "View owns UI interpretation" pattern and makes the decision logic testable.
  */
 import ArenaView from "./ArenaView";
-import { RoundResult } from "../../utils/dataObjectUtils";
+import { Participant, RoundResult } from "../../utils/dataObjectUtils";
 import { ArenaAnnouncementEvent } from "./IArenaView";
-import { Participant } from "../../utils/dataObjectUtils";
 
 type ArenaInterpretationView = {
   _waitForAnimation: jest.Mock;

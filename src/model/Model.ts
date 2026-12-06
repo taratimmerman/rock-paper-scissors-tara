@@ -127,9 +127,9 @@ export class Model implements IModel {
   getPlayerScore(): number { return this.scoreKeeper.get(PARTICIPANTS.PLAYER); }
   getComputerScore(): number { return this.scoreKeeper.get(PARTICIPANTS.COMPUTER); }
 
-  setPlayerMove(move: Move | null): void { this.moveTracker.setMove(PARTICIPANTS.PLAYER, move); }
+  private setPlayerMove(move: Move | null): void { this.moveTracker.setMove(PARTICIPANTS.PLAYER, move); }
   getPlayerMove(): Move | null { return this.moveTracker.getMove(PARTICIPANTS.PLAYER); }
-  setComputerMove(move: Move | null): void { this.moveTracker.setMove(PARTICIPANTS.COMPUTER, move); }
+  private setComputerMove(move: Move | null): void { this.moveTracker.setMove(PARTICIPANTS.COMPUTER, move); }
   getComputerMove(): Move | null { return this.moveTracker.getMove(PARTICIPANTS.COMPUTER); }
   getCalculatedComputerMove(): Move {
     const context: ComputerContext = {
@@ -151,19 +151,13 @@ export class Model implements IModel {
   resetMoves(): void { this.moveTracker.resetMoves(); }
   registerPlayerMove(move: Move): void { this.moveTracker.register(PARTICIPANTS.PLAYER, move); }
   registerComputerMove(move: Move): void { this.moveTracker.register(PARTICIPANTS.COMPUTER, move); }
-  setPlayerMostCommonMove(): void { this.moveTracker.setMostCommonMove(PARTICIPANTS.PLAYER); }
-  setComputerMostCommonMove(): void { this.moveTracker.setMostCommonMove(PARTICIPANTS.COMPUTER); }
   getPlayerMostCommonMove(): StandardMove | null { return this.moveTracker.getMostCommonMove(PARTICIPANTS.PLAYER); }
   getComputerMostCommonMove(): StandardMove | null { return this.moveTracker.getMostCommonMove(PARTICIPANTS.COMPUTER); }
   showMostCommonMove(): boolean { return this.moveTracker.showMostCommonMove(); }
 
   getRoundNumber(): number { return this.matchState.getRoundNumber(); }
-  setRoundNumber(value: number): void { this.matchState.setRoundNumber(value); }
   increaseRoundNumber(): void { this.matchState.increaseRoundNumber(); }
-  isTie(): boolean | "tara-tie" { return this.moveTracker.isTie(); }
 
-  setPlayerTaraCount(count: number): void { this.taraTracker.set(PARTICIPANTS.PLAYER, count); }
-  setComputerTaraCount(count: number): void { this.taraTracker.set(PARTICIPANTS.COMPUTER, count); }
   getPlayerTaraCount(): number { return this.taraTracker.get(PARTICIPANTS.PLAYER); }
   getComputerTaraCount(): number { return this.taraTracker.get(PARTICIPANTS.COMPUTER); }
   taraIsEnabled(): boolean { return this.getPlayerTaraCount() > 0; }
