@@ -753,6 +753,7 @@ var _dataUtils = require("../utils/dataUtils");
 var _adaptiveComputer = require("../utils/computer/AdaptiveComputer");
 var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
 var _createInitialGameState = require("./createInitialGameState");
+var _gameRules = require("../utils/gameRules");
 class Model {
     themePreference = "system";
     state = (0, _createInitialGameState.createInitialGameState)();
@@ -781,17 +782,13 @@ class Model {
         this.gameStorage.setThemePreference(theme);
     }
     doesMoveBeat(a, b) {
-        return (0, _dataUtils.MOVE_DATA_MAP).get(a)?.beats.includes(b) ?? false;
+        return (0, _gameRules.doesMoveBeat)(a, b);
     }
     handleRoundWin(winner, winningMove) {
-        if (this.isStandardMove(winningMove)) {
+        if ((0, _gameRules.isStandardMove)(winningMove)) {
             const currentTara = this.getTaraCount(winner);
             if (currentTara < 3) this.setTaraCount(winner, currentTara + 1);
         }
-    }
-    determineWinner(playerMove, computerMove) {
-        if (playerMove === computerMove) return "tie";
-        return this.doesMoveBeat(playerMove, computerMove) ? (0, _dataUtils.PARTICIPANTS).PLAYER : (0, _dataUtils.PARTICIPANTS).COMPUTER;
     }
     applyRoundResults(winner, pMove, cMove, damage) {
         if (winner === "tie") {
@@ -812,9 +809,9 @@ class Model {
         const pMove = this.getEffectiveMove((0, _dataUtils.PARTICIPANTS).PLAYER, rawPlayerMove);
         const cMove = this.getEffectiveMove((0, _dataUtils.PARTICIPANTS).COMPUTER, rawComputerMove);
         // Step 2: Calculate the outcome
-        const winner = this.determineWinner(pMove, cMove);
+        const winner = (0, _gameRules.determineWinner)(pMove, cMove);
         const taraInPlay = pMove === (0, _dataUtils.MOVES).TARA || cMove === (0, _dataUtils.MOVES).TARA;
-        const damage = this.getDamageAmount(winner === "tie", taraInPlay);
+        const damage = (0, _gameRules.getDamageAmount)(winner === "tie", taraInPlay);
         // Step 3: Apply the outcome to the Model's state
         this.applyRoundResults(winner, pMove, cMove, damage);
         // Step 4: Return pure data for the Controller/View to use
@@ -873,27 +870,11 @@ class Model {
         return this.getScore((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     // ===== Move Methods =====
-    isStandardMove(value) {
-        return typeof value === "string" && value !== (0, _dataUtils.MOVES).TARA;
-    }
     setMove(key, move) {
         this.state.moves[key] = move;
     }
     getMove(key) {
         return this.state.moves[key];
-    }
-    determineMostCommonMove(moveCounts) {
-        let mostCommonMove = null;
-        let highestCount = 0;
-        let hasMoveFrequencyTie = false;
-        for (const [move, count] of Object.entries(moveCounts)){
-            if (count > highestCount) {
-                highestCount = count;
-                mostCommonMove = move;
-                hasMoveFrequencyTie = false;
-            } else if (count === highestCount && count !== 0) hasMoveFrequencyTie = true;
-        }
-        return hasMoveFrequencyTie ? null : mostCommonMove;
     }
     resetMostCommonMove(key) {
         this.state.mostCommonMove[key] = null;
@@ -904,7 +885,7 @@ class Model {
         this.resetMostCommonMove((0, _dataUtils.PARTICIPANTS).COMPUTER);
     }
     setMostCommonMove(key, moveCounts) {
-        const mostCommonMove = this.determineMostCommonMove(moveCounts);
+        const mostCommonMove = (0, _gameRules.determineMostCommonMove)(moveCounts);
         this.state.mostCommonMove[key] = mostCommonMove;
         this.gameStorage.setMostCommonMove(key, mostCommonMove);
     }
@@ -932,14 +913,14 @@ class Model {
     }
     registerPlayerMove(move) {
         this.setPlayerMove(move);
-        if (this.isStandardMove(move)) {
+        if ((0, _gameRules.isStandardMove)(move)) {
             this.setMoveCounts((0, _dataUtils.PARTICIPANTS).PLAYER, move);
             this.setPlayerMostCommonMove();
         }
     }
     registerComputerMove(move) {
         this.setComputerMove(move);
-        if (this.isStandardMove(move)) {
+        if ((0, _gameRules.isStandardMove)(move)) {
             this.setMoveCounts((0, _dataUtils.PARTICIPANTS).COMPUTER, move);
             this.setComputerMostCommonMove();
         }
@@ -1053,9 +1034,7 @@ class Model {
         const playerHealth = this.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER);
         const computerHealth = this.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER);
         if (playerHealth === null || computerHealth === null) throw new Error("Cannot force match win without valid health values.");
-        if (playerHealth > computerHealth) return (0, _dataUtils.PARTICIPANTS).PLAYER;
-        else if (computerHealth > playerHealth) return (0, _dataUtils.PARTICIPANTS).COMPUTER;
-        else return "draw";
+        return (0, _gameRules.getWinnerByHealth)(playerHealth, computerHealth);
     }
     incrementWinnerScore(winner) {
         this.setScore(winner, this.getScore(winner) + 1);
@@ -1098,9 +1077,7 @@ class Model {
     determineGameOutcome() {
         const playerScore = this.getPlayerScore();
         const computerScore = this.getComputerScore();
-        if (playerScore > computerScore) return (0, _dataUtils.GAME_OUTCOME).PLAYER_WIN;
-        else if (computerScore > playerScore) return (0, _dataUtils.GAME_OUTCOME).PLAYER_LOSE;
-        else return (0, _dataUtils.GAME_OUTCOME).DRAW;
+        return (0, _gameRules.determineGameOutcome)(playerScore, computerScore);
     }
     incrementMatchNumber() {
         this.setMatchNumber(this.getMatchNumber() + 1);
@@ -1115,12 +1092,6 @@ class Model {
         if (!match) return 0, _dataUtils.INITIAL_HEALTH;
         const value = match[(0, _dataUtils.HEALTH_KEYS)[participant]];
         return value !== undefined && value !== null ? value : (0, _dataUtils.INITIAL_HEALTH);
-    }
-    getDamageAmount(isTie, taraInPlay) {
-        if (isTie) // If it's a tie AND Tara is in play, they both played Tara
-        return taraInPlay ? (0, _dataUtils.DAMAGE_PER_TARA_TIE) : (0, _dataUtils.DAMAGE_PER_TIE);
-        else // If it's a win/loss AND Tara is in play, someone took Tara damage
-        return taraInPlay ? (0, _dataUtils.DAMAGE_PER_TARA_LOSS) : (0, _dataUtils.DAMAGE_PER_LOSS);
     }
     decrementHealth(participant, damage) {
         const match = this.state.currentMatch;
@@ -1138,7 +1109,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./createInitialGameState":"dAxjy","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","./createInitialGameState":"dAxjy","../utils/gameRules":"20DWz","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1439,13 +1410,57 @@ class AdaptiveComputer {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "getAvailableMoves", ()=>getAvailableMoves);
-var _dataUtils = require("../utils/dataUtils");
+parcelHelpers.export(exports, "doesMoveBeat", ()=>doesMoveBeat);
+parcelHelpers.export(exports, "determineWinner", ()=>determineWinner);
+parcelHelpers.export(exports, "getDamageAmount", ()=>getDamageAmount);
+parcelHelpers.export(exports, "isStandardMove", ()=>isStandardMove);
+parcelHelpers.export(exports, "determineMostCommonMove", ()=>determineMostCommonMove);
+parcelHelpers.export(exports, "determineGameOutcome", ()=>determineGameOutcome);
+parcelHelpers.export(exports, "getWinnerByHealth", ()=>getWinnerByHealth);
+var _dataUtils = require("./dataUtils");
 function getAvailableMoves(hasTara) {
     if (hasTara) return 0, _dataUtils.ALL_MOVE_NAMES;
     else return 0, _dataUtils.STANDARD_MOVE_NAMES;
 }
+function doesMoveBeat(a, b) {
+    return (0, _dataUtils.MOVE_DATA_MAP).get(a)?.beats.includes(b) ?? false;
+}
+function determineWinner(playerMove, computerMove) {
+    if (playerMove === computerMove) return "tie";
+    return doesMoveBeat(playerMove, computerMove) ? (0, _dataUtils.PARTICIPANTS).PLAYER : (0, _dataUtils.PARTICIPANTS).COMPUTER;
+}
+function getDamageAmount(isTie, taraInPlay) {
+    if (isTie) return taraInPlay ? (0, _dataUtils.DAMAGE_PER_TARA_TIE) : (0, _dataUtils.DAMAGE_PER_TIE);
+    return taraInPlay ? (0, _dataUtils.DAMAGE_PER_TARA_LOSS) : (0, _dataUtils.DAMAGE_PER_LOSS);
+}
+function isStandardMove(value) {
+    return typeof value === "string" && (0, _dataUtils.STANDARD_MOVE_NAMES).includes(value);
+}
+function determineMostCommonMove(moveCounts) {
+    let mostCommonMove = null;
+    let highestCount = 0;
+    let hasMoveFrequencyTie = false;
+    for (const [move, count] of Object.entries(moveCounts)){
+        if (count > highestCount) {
+            highestCount = count;
+            mostCommonMove = move;
+            hasMoveFrequencyTie = false;
+        } else if (count === highestCount && count !== 0) hasMoveFrequencyTie = true;
+    }
+    return hasMoveFrequencyTie ? null : mostCommonMove;
+}
+function determineGameOutcome(playerScore, computerScore) {
+    if (playerScore > computerScore) return (0, _dataUtils.GAME_OUTCOME).PLAYER_WIN;
+    if (computerScore > playerScore) return (0, _dataUtils.GAME_OUTCOME).PLAYER_LOSE;
+    return (0, _dataUtils.GAME_OUTCOME).DRAW;
+}
+function getWinnerByHealth(playerHealth, computerHealth) {
+    if (playerHealth > computerHealth) return (0, _dataUtils.PARTICIPANTS).PLAYER;
+    if (computerHealth > playerHealth) return (0, _dataUtils.PARTICIPANTS).COMPUTER;
+    return "draw";
+}
 
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8pX44":[function(require,module,exports,__globalThis) {
+},{"./dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8pX44":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 /**
