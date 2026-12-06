@@ -51,6 +51,16 @@ describe("MoveTracker", () => {
     );
   });
 
+  test("showMostCommonMove is true when either participant has a most common move", () => {
+    const storage = createMockGameStorage();
+    const tracker = new MoveTracker(storage);
+
+    expect(tracker.showMostCommonMove()).toBe(false);
+
+    tracker.register(PARTICIPANTS.COMPUTER, MOVES.SCISSORS);
+    expect(tracker.showMostCommonMove()).toBe(true);
+  });
+
   test("reset and hasData cover moves, counts, and most common moves", () => {
     const storage = createMockGameStorage();
     const tracker = new MoveTracker(storage);
