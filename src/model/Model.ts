@@ -20,6 +20,7 @@ import { AdaptiveComputer } from "../utils/computer/AdaptiveComputer";
 import { RoundResult } from "../utils/dataObjectUtils";
 import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
+import { ThemeSettings } from "./ThemeSettings";
 import { createInitialGameState } from "./createInitialGameState";
 import {
   determineGameOutcome,
@@ -34,12 +35,11 @@ import {
 export { createInitialGameState } from "./createInitialGameState";
 
 export class Model {
-  private themePreference: ThemePreference = "system";
-
   private state: GameState = createInitialGameState();
 
   private gameStorage: IGameStorage;
   private computer: IComputerBrain;
+  private themeSettings: ThemeSettings;
 
   constructor(
     gameStorage: IGameStorage = new LocalStorageGameStorage(),
@@ -47,7 +47,7 @@ export class Model {
   ) {
     this.gameStorage = gameStorage;
     this.computer = computer;
-    this.themePreference = this.gameStorage.getThemePreference() ?? "system";
+    this.themeSettings = new ThemeSettings(this.gameStorage);
 
     this.state.scores.player = this.gameStorage.getScore(PARTICIPANTS.PLAYER);
     this.state.scores.computer = this.gameStorage.getScore(
@@ -78,12 +78,11 @@ export class Model {
   // ===== General Methods =====
 
   getThemePreference(): ThemePreference {
-    return this.themePreference;
+    return this.themeSettings.get();
   }
 
   setThemePreference(theme: ThemePreference): void {
-    this.themePreference = theme;
-    this.gameStorage.setThemePreference(theme);
+    this.themeSettings.set(theme);
   }
 
   doesMoveBeat(a: Move, b: Move): boolean {
