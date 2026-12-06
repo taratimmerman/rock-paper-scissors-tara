@@ -10,6 +10,8 @@ import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
 import { MOVES } from "../utils/dataUtils";
+import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
+import { Model } from "../model/Model";
 
 describe("Controller", () => {
   let controller: Controller;
@@ -140,6 +142,18 @@ describe("Controller", () => {
       expect(mockViews.arenaView.clear).toHaveBeenCalled();
       expect(mockViews.gameView.toggleVisibility).toHaveBeenCalledWith(true);
     });
+  });
+
+  test("displays zero when the stored player score is corrupted", () => {
+    localStorage.setItem("playerScore", "not-a-number");
+    controller = new Controller(new Model(new LocalStorageGameStorage()), mockViews);
+
+    // @ts-expect-error - accessing private for testing
+    controller.updateStatsView();
+
+    expect(mockViews.statsView.update).toHaveBeenCalledWith(
+      expect.objectContaining({ playerScore: 0 }),
+    );
   });
 
   describe("endRound", () => {
