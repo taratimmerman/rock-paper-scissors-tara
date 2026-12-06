@@ -40,27 +40,56 @@ export class LocalStorageGameStorage implements IGameStorage {
     }
   }
 
+  private safelyGetItem(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      console.warn(`LocalStorage Error: Failed to read "${key}".`, e);
+      return null;
+    }
+  }
+
+  private parseFiniteNumber(value: string | null): number | null {
+    if (value === null || value.trim() === "") return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  private isMatch(value: unknown): value is Match {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      return false;
+    }
+
+    const match = value as Record<string, unknown>;
+    return (
+      typeof match.matchRoundNumber === "number" &&
+      Number.isFinite(match.matchRoundNumber) &&
+      typeof match.playerHealth === "number" &&
+      Number.isFinite(match.playerHealth) &&
+      typeof match.computerHealth === "number" &&
+      Number.isFinite(match.computerHealth)
+    );
+  }
+
   // ===== Getters =====
 
   getScore(participant: Participant): number {
     const key = this.formatKey(participant, KEY_SUFFIX_SCORE);
-    return parseInt(
-      localStorage.getItem(key) || DEFAULT_NUMERIC_VALUE.toString(),
-      10,
+    return (
+      this.parseFiniteNumber(this.safelyGetItem(key)) ?? DEFAULT_NUMERIC_VALUE
     );
   }
 
   getTaraCount(participant: Participant): number {
     const key = this.formatKey(participant, KEY_SUFFIX_TARA_COUNT);
-    return parseInt(
-      localStorage.getItem(key) || DEFAULT_NUMERIC_VALUE.toString(),
-      10,
+    return (
+      this.parseFiniteNumber(this.safelyGetItem(key)) ?? DEFAULT_NUMERIC_VALUE
     );
   }
 
   getMostCommonMove(participant: Participant): StandardMove | null {
     const key = this.formatKey(participant, KEY_SUFFIX_MOST_COMMON_MOVE);
-    const move = localStorage.getItem(key);
+    const move = this.safelyGetItem(key);
     return move && STANDARD_MOVE_NAMES.includes(move as StandardMove)
       ? (move as StandardMove)
       : null;
@@ -69,7 +98,7 @@ export class LocalStorageGameStorage implements IGameStorage {
   getMoveCounts(participant: Participant): MoveCount {
     const key = this.formatKey(participant, KEY_SUFFIX_MOVE_COUNTS);
     try {
-      const raw = localStorage.getItem(key);
+      const raw = this.safelyGetItem(key);
       if (!raw) {
         return { ...DEFAULT_MOVE_COUNTS };
       }
@@ -87,14 +116,18 @@ export class LocalStorageGameStorage implements IGameStorage {
   }
 
   getGlobalMatchNumber(): number | null {
-    const stored = localStorage.getItem(KEY_GLOBAL_MATCH_NUMBER);
-    return stored !== null ? parseInt(stored, 10) : null;
+    return this.parseFiniteNumber(this.safelyGetItem(KEY_GLOBAL_MATCH_NUMBER));
   }
 
   getMatch(): Match | null {
+    const raw = this.safelyGetItem(KEY_CURRENT_MATCH);
+    if (!raw) return null;
+
     try {
-      const raw = localStorage.getItem(KEY_CURRENT_MATCH);
-      return raw ? JSON.parse(raw) : null;
+      const parsed: unknown = JSON.parse(raw);
+      if (this.isMatch(parsed)) return parsed;
+      console.warn(`LocalStorage Error: Invalid currentMatch data.`);
+      return null;
     } catch (e) {
       console.warn(`LocalStorage Error: Failed to parse currentMatch.`, e);
       return null;
@@ -102,7 +135,7 @@ export class LocalStorageGameStorage implements IGameStorage {
   }
 
   getThemePreference(): ThemePreference | null {
-    const stored = localStorage.getItem(KEY_THEME_PREFERENCE);
+    const stored = this.safelyGetItem(KEY_THEME_PREFERENCE);
     return stored === "light" || stored === "dark" || stored === "system"
       ? stored
       : null;
