@@ -792,14 +792,14 @@ class Model {
     }
     applyRoundResults(winner, pMove, cMove, damage) {
         if (winner === "tie") {
-            this.decrementHealth((0, _dataUtils.PARTICIPANTS).PLAYER, damage);
-            this.decrementHealth((0, _dataUtils.PARTICIPANTS).COMPUTER, damage);
+            this.matchState.decrementHealth((0, _dataUtils.PARTICIPANTS).PLAYER, damage);
+            this.matchState.decrementHealth((0, _dataUtils.PARTICIPANTS).COMPUTER, damage);
             return;
         }
         const winningMove = winner === (0, _dataUtils.PARTICIPANTS).PLAYER ? pMove : cMove;
         const loser = winner === (0, _dataUtils.PARTICIPANTS).PLAYER ? (0, _dataUtils.PARTICIPANTS).COMPUTER : (0, _dataUtils.PARTICIPANTS).PLAYER;
         this.handleRoundWin(winner, winningMove);
-        this.decrementHealth(loser, damage);
+        this.matchState.decrementHealth(loser, damage);
     }
     evaluateRound() {
         const rawPlayerMove = this.getPlayerMove();
@@ -941,8 +941,8 @@ class Model {
     }
     // ===== Match Methods =====
     forceMatchWinner() {
-        const playerHealth = this.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER);
-        const computerHealth = this.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        const playerHealth = this.matchState.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER);
+        const computerHealth = this.matchState.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER);
         if (playerHealth === null || computerHealth === null) throw new Error("Cannot force match win without valid health values.");
         return (0, _gameRules.getWinnerByHealth)(playerHealth, computerHealth);
     }
@@ -950,7 +950,7 @@ class Model {
         this.scoreKeeper.increment(winner);
     }
     isDoubleKO() {
-        return this.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER) === 0 && this.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER) === 0;
+        return this.matchState.isDoubleKO();
     }
     setMatch(match) {
         this.matchState.setMatch(match);
@@ -965,15 +965,10 @@ class Model {
         return this.matchState.getMatchNumber();
     }
     isMatchOver() {
-        return this.isDefeated((0, _dataUtils.PARTICIPANTS).PLAYER) || this.isDefeated((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        return this.matchState.isMatchOver();
     }
     getMatchWinner() {
-        const playerDefeated = this.isDefeated((0, _dataUtils.PARTICIPANTS).PLAYER);
-        const computerDefeated = this.isDefeated((0, _dataUtils.PARTICIPANTS).COMPUTER);
-        if (playerDefeated && computerDefeated) return "draw";
-        if (playerDefeated) return (0, _dataUtils.PARTICIPANTS).COMPUTER;
-        if (computerDefeated) return (0, _dataUtils.PARTICIPANTS).PLAYER;
-        return "draw";
+        return this.matchState.getMatchWinner();
     }
     determineGameOutcome() {
         const playerScore = this.getPlayerScore();
@@ -985,24 +980,7 @@ class Model {
     }
     // ===== Health Methods =====
     getHealth(participant) {
-        const match = this.matchState.getMatch();
-        if (!match) return 0, _dataUtils.INITIAL_HEALTH;
-        const value = match[(0, _dataUtils.HEALTH_KEYS)[participant]];
-        return value !== undefined && value !== null ? value : (0, _dataUtils.INITIAL_HEALTH);
-    }
-    decrementHealth(participant, damage) {
-        const match = this.matchState.getMatch();
-        if (!match) return false;
-        const key = (0, _dataUtils.HEALTH_KEYS)[participant];
-        this.setMatch({
-            ...match,
-            [key]: Math.max(0, (match[key] ?? 0) - damage)
-        });
-        return true;
-    }
-    isDefeated(participant) {
-        const health = this.getHealth(participant);
-        return health !== null && health <= 0;
+        return this.matchState.getHealth(participant);
     }
 }
 
@@ -1608,6 +1586,40 @@ class MatchState {
     }
     hasData() {
         return this.state.globalMatchNumber !== null || this.state.currentMatch !== null;
+    }
+    getHealth(participant) {
+        const match = this.getMatch();
+        if (!match) return 0, _dataUtils.INITIAL_HEALTH;
+        const value = match[(0, _dataUtils.HEALTH_KEYS)[participant]];
+        return value !== undefined && value !== null ? value : (0, _dataUtils.INITIAL_HEALTH);
+    }
+    decrementHealth(participant, damage) {
+        const match = this.getMatch();
+        if (!match) return false;
+        const key = (0, _dataUtils.HEALTH_KEYS)[participant];
+        this.setMatch({
+            ...match,
+            [key]: Math.max(0, (match[key] ?? 0) - damage)
+        });
+        return true;
+    }
+    isDefeated(participant) {
+        const health = this.getHealth(participant);
+        return health !== null && health <= 0;
+    }
+    isDoubleKO() {
+        return this.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER) === 0 && this.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER) === 0;
+    }
+    isMatchOver() {
+        return this.isDefeated((0, _dataUtils.PARTICIPANTS).PLAYER) || this.isDefeated((0, _dataUtils.PARTICIPANTS).COMPUTER);
+    }
+    getMatchWinner() {
+        const playerDefeated = this.isDefeated((0, _dataUtils.PARTICIPANTS).PLAYER);
+        const computerDefeated = this.isDefeated((0, _dataUtils.PARTICIPANTS).COMPUTER);
+        if (playerDefeated && computerDefeated) return "draw";
+        if (playerDefeated) return (0, _dataUtils.PARTICIPANTS).COMPUTER;
+        if (computerDefeated) return (0, _dataUtils.PARTICIPANTS).PLAYER;
+        return "draw";
     }
 }
 
