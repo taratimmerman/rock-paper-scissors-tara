@@ -5,83 +5,94 @@ import {
   Match,
   Move,
   Participant,
+  RoundResult,
   StandardMove,
 } from "../utils/dataObjectUtils";
-import {
-  MOVES,
-  PARTICIPANTS,
-} from "../utils/dataUtils";
+import { MOVES, PARTICIPANTS } from "../utils/dataUtils";
 import { IComputerBrain } from "../utils/computer/IComputerBrain";
 import { AdaptiveComputer } from "../utils/computer/AdaptiveComputer";
-import { RoundResult } from "../utils/dataObjectUtils";
 import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
-import { ThemeSettings } from "./ThemeSettings";
-import { createInitialGameState } from "./createInitialGameState";
-import { MatchState } from "./MatchState";
-import { ScoreKeeper } from "./ScoreKeeper";
-import { TaraTracker } from "./TaraTracker";
-import { MoveTracker } from "./MoveTracker";
 import {
-  determineGameOutcome,
   determineWinner,
   doesMoveBeat,
   getDamageAmount,
   getWinnerByHealth,
   isStandardMove,
 } from "../utils/gameRules";
+import { ThemeSettings } from "./ThemeSettings";
+import { IModel } from "./IModel";
+import { createInitialGameState } from "./createInitialGameState";
+import { MatchState } from "./MatchState";
+import { MoveTracker } from "./MoveTracker";
+import { ScoreKeeper } from "./ScoreKeeper";
+import { TaraTracker } from "./TaraTracker";
 
 export { createInitialGameState } from "./createInitialGameState";
 
-export class Model {
-  private state: GameState = createInitialGameState();
+type ResettableModule = {
+  reset(): void;
+  hasData(): boolean;
+};
 
-  private gameStorage: IGameStorage;
-  private computer: IComputerBrain;
-  private themeSettings: ThemeSettings;
-  private matchState: MatchState;
-  private scoreKeeper: ScoreKeeper;
-  private taraTracker: TaraTracker;
-  private moveTracker: MoveTracker;
+export class Model implements IModel {
+  private readonly state: GameState = createInitialGameState();
+  private readonly computer: IComputerBrain;
+  private readonly themeSettings: ThemeSettings;
+  private readonly matchState: MatchState;
+  private readonly scoreKeeper: ScoreKeeper;
+  private readonly taraTracker: TaraTracker;
+  private readonly moveTracker: MoveTracker;
+  private readonly resettableModules: readonly ResettableModule[];
 
   constructor(
     gameStorage: IGameStorage = new LocalStorageGameStorage(),
     computer: IComputerBrain = new AdaptiveComputer(),
   ) {
-    this.gameStorage = gameStorage;
     this.computer = computer;
-    this.matchState = new MatchState(this.state, this.gameStorage);
-    this.themeSettings = new ThemeSettings(this.gameStorage);
-    this.scoreKeeper = new ScoreKeeper(this.state, this.gameStorage);
-    this.taraTracker = new TaraTracker(this.gameStorage, this.state.taras);
-    this.moveTracker = new MoveTracker(this.state, this.gameStorage);
-
+    this.matchState = new MatchState(this.state, gameStorage);
+    this.themeSettings = new ThemeSettings(gameStorage);
+    this.scoreKeeper = new ScoreKeeper(this.state, gameStorage);
+    this.taraTracker = new TaraTracker(gameStorage, this.state.taras);
+    this.moveTracker = new MoveTracker(this.state, gameStorage);
+    this.resettableModules = [
+      this.scoreKeeper,
+      this.taraTracker,
+      this.moveTracker,
+      this.matchState,
+    ];
   }
 
-  // ===== General Methods =====
+  getThemePreference(): ThemePreference { return this.themeSettings.get(); }
+  setThemePreference(theme: ThemePreference): void { this.themeSettings.set(theme); }
+  doesMoveBeat(a: Move, b: Move): boolean { return doesMoveBeat(a, b); }
 
-  getThemePreference(): ThemePreference {
-    return this.themeSettings.get();
-  }
-
-  setThemePreference(theme: ThemePreference): void {
-    this.themeSettings.set(theme);
-  }
-
-  doesMoveBeat(a: Move, b: Move): boolean {
-    return doesMoveBeat(a, b);
-  }
-
-  private handleRoundWin(winner: Participant, winningMove: Move): void {
-    if (isStandardMove(winningMove)) {
-      this.taraTracker.grant(winner);
+  evaluateRound(): RoundResult {
+    // Validate intended moves, including Tara consumption and fallback.
+    const rawPlayerMove = this.getPlayerMove();
+    const rawComputerMove = this.getComputerMove();
+    if (!rawPlayerMove || !rawComputerMove) {
+      throw new Error("Cannot evaluate round with missing moves.");
     }
+    const playerMove = this.getEffectiveMove(PARTICIPANTS.PLAYER, rawPlayerMove);
+    const computerMove = this.getEffectiveMove(PARTICIPANTS.COMPUTER, rawComputerMove);
+
+    // Calculate the outcome.
+    const winner = determineWinner(playerMove, computerMove);
+    const taraInPlay = playerMove === MOVES.TARA || computerMove === MOVES.TARA;
+    const damage = getDamageAmount(winner === "tie", taraInPlay);
+
+    // Apply the outcome.
+    this.applyRoundResults(winner, playerMove, computerMove, damage);
+
+    // Return data for the Controller and View.
+    return { winner, damageCalculated: damage, isDoubleKO: this.isDoubleKO() };
   }
 
   private applyRoundResults(
     winner: Participant | "tie",
-    pMove: Move,
-    cMove: Move,
+    playerMove: Move,
+    computerMove: Move,
     damage: number,
   ): void {
     if (winner === "tie") {
@@ -90,268 +101,78 @@ export class Model {
       return;
     }
 
-    const winningMove = winner === PARTICIPANTS.PLAYER ? pMove : cMove;
-    const loser =
-      winner === PARTICIPANTS.PLAYER
-        ? PARTICIPANTS.COMPUTER
-        : PARTICIPANTS.PLAYER;
-
-    this.handleRoundWin(winner, winningMove);
+    const winningMove = winner === PARTICIPANTS.PLAYER ? playerMove : computerMove;
+    if (isStandardMove(winningMove)) this.taraTracker.grant(winner);
+    const loser = winner === PARTICIPANTS.PLAYER
+      ? PARTICIPANTS.COMPUTER
+      : PARTICIPANTS.PLAYER;
     this.matchState.decrementHealth(loser, damage);
   }
 
-  evaluateRound(): RoundResult {
-    const rawPlayerMove = this.getPlayerMove();
-    const rawComputerMove = this.getComputerMove();
-
-    if (!rawPlayerMove || !rawComputerMove) {
-      throw new Error("Cannot evaluate round with missing moves.");
-    }
-
-    // Step 1: Validate intended moves (Handles Tara consumption/penalties)
-    const pMove = this.getEffectiveMove(PARTICIPANTS.PLAYER, rawPlayerMove);
-    const cMove = this.getEffectiveMove(PARTICIPANTS.COMPUTER, rawComputerMove);
-
-    // Step 2: Calculate the outcome
-    const winner = determineWinner(pMove, cMove);
-    const taraInPlay = pMove === MOVES.TARA || cMove === MOVES.TARA;
-    const damage = getDamageAmount(winner === "tie", taraInPlay);
-
-    // Step 3: Apply the outcome to the Model's state
-    this.applyRoundResults(winner, pMove, cMove, damage);
-
-    // Step 4: Return pure data for the Controller/View to use
-    return {
-      winner,
-      damageCalculated: damage,
-      isDoubleKO: this.isDoubleKO(),
-    };
-  }
-
-  isMatchActive(): boolean {
-    return this.matchState.isMatchActive();
-  }
-
-  hasDataToReset(): boolean {
-    return (
-      this.scoreKeeper.hasData() ||
-      this.taraTracker.hasData() ||
-      this.moveTracker.hasData() ||
-      this.matchState.hasData()
-    );
-  }
-
-  resetGame(): void {
-    // Keep these categories aligned with hasDataToReset and its reset contract test.
-    this.scoreKeeper.reset();
-    this.taraTracker.reset();
-    this.moveTracker.reset();
-    this.matchState.reset();
-  }
-
-  // ===== Score Methods =====
-
-  setPlayerScore(score: number) {
-    this.scoreKeeper.set(PARTICIPANTS.PLAYER, score);
-  }
-  setComputerScore(score: number) {
-    this.scoreKeeper.set(PARTICIPANTS.COMPUTER, score);
-  }
-  getPlayerScore(): number {
-    return this.scoreKeeper.get(PARTICIPANTS.PLAYER);
-  }
-  getComputerScore() {
-    return this.scoreKeeper.get(PARTICIPANTS.COMPUTER);
-  }
-
-  // ===== Move Methods =====
-
-  private setMove(key: Participant, move: Move | null): void {
-    this.moveTracker.setMove(key, move);
-  }
-
-  private getMove(key: Participant): Move | null {
-    return this.moveTracker.getMove(key);
-  }
-
-  private getMostCommonMove(key: Participant): StandardMove | null {
-    return this.moveTracker.getMostCommonMove(key);
-  }
-
-  setPlayerMove(move: Move | null) {
-    this.setMove(PARTICIPANTS.PLAYER, move);
-  }
-
-  getPlayerMove(): Move | null {
-    return this.getMove(PARTICIPANTS.PLAYER);
-  }
-
-  setComputerMove(move: Move | null) {
-    this.setMove(PARTICIPANTS.COMPUTER, move);
-  }
-
-  getComputerMove(): Move | null {
-    return this.getMove(PARTICIPANTS.COMPUTER);
-  }
-
-  resetMoves(): void {
-    this.moveTracker.resetMoves();
-  }
-
-  getCalculatedComputerMove(): Move {
-    return this.computer.calculateNextMove(this.state);
-  }
-
-  registerPlayerMove(move: Move) {
-    this.moveTracker.register(PARTICIPANTS.PLAYER, move);
-  }
-
-  registerComputerMove(move: Move) {
-    this.moveTracker.register(PARTICIPANTS.COMPUTER, move);
-  }
-
-  setPlayerMostCommonMove(): void {
-    this.moveTracker.setMostCommonMove(PARTICIPANTS.PLAYER);
-  }
-
-  setComputerMostCommonMove(): void {
-    this.moveTracker.setMostCommonMove(PARTICIPANTS.COMPUTER);
-  }
-
-  getPlayerMostCommonMove(): StandardMove | null {
-    return this.getMostCommonMove(PARTICIPANTS.PLAYER);
-  }
-
-  getComputerMostCommonMove(): StandardMove | null {
-    return this.getMostCommonMove(PARTICIPANTS.COMPUTER);
-  }
-
-  showMostCommonMove(): boolean {
-    return (
-      this.getPlayerMostCommonMove() !== null ||
-      this.getComputerMostCommonMove() !== null
-    );
-  }
-
-  // ===== Round Methods =====
-
-  getRoundNumber(): number {
-    return this.matchState.getRoundNumber();
-  }
-
-  setRoundNumber(value: number): void {
-    this.matchState.setRoundNumber(value);
-  }
-
-  increaseRoundNumber(): void {
-    this.matchState.increaseRoundNumber();
-  }
-
-  isTie(): boolean | "tara-tie" {
-    const playerMove = this.getPlayerMove();
-    const computerMove = this.getComputerMove();
-    const isTaraTie = playerMove === MOVES.TARA && computerMove === MOVES.TARA;
-    if (isTaraTie) return "tara-tie";
-    return playerMove !== null &&
-      computerMove !== null &&
-      playerMove === computerMove
-      ? true
-      : false;
-  }
-
-  // ===== Tara Methods =====
-
-  /**
-   * Checks if a Tara move is valid. If valid, consumes a charge.
-   * If invalid (no charges left), forces the move to ROCK as a fallback.
-   */
   private getEffectiveMove(participant: Participant, intendedMove: Move): Move {
     if (intendedMove !== MOVES.TARA) return intendedMove;
-
     if (this.taraTracker.consume(participant)) return MOVES.TARA;
-
-    // Invalid Tara! Force fallback to Rock and update the state to match.
-    this.setMove(participant, MOVES.ROCK);
+    this.moveTracker.setMove(participant, MOVES.ROCK);
     return MOVES.ROCK;
   }
 
-  setPlayerTaraCount(count: number): void {
-    this.taraTracker.set(PARTICIPANTS.PLAYER, count);
+  isMatchActive(): boolean { return this.matchState.isMatchActive(); }
+  hasDataToReset(): boolean {
+    return this.resettableModules.some((module) => module.hasData());
+  }
+  resetGame(): void {
+    for (const module of this.resettableModules) module.reset();
   }
 
-  setComputerTaraCount(count: number): void {
-    this.taraTracker.set(PARTICIPANTS.COMPUTER, count);
-  }
+  setPlayerScore(score: number): void { this.scoreKeeper.set(PARTICIPANTS.PLAYER, score); }
+  setComputerScore(score: number): void { this.scoreKeeper.set(PARTICIPANTS.COMPUTER, score); }
+  getPlayerScore(): number { return this.scoreKeeper.get(PARTICIPANTS.PLAYER); }
+  getComputerScore(): number { return this.scoreKeeper.get(PARTICIPANTS.COMPUTER); }
 
-  getPlayerTaraCount(): number {
-    return this.taraTracker.get(PARTICIPANTS.PLAYER);
-  }
-  getComputerTaraCount(): number {
-    return this.taraTracker.get(PARTICIPANTS.COMPUTER);
-  }
-  taraIsEnabled(): boolean {
-    return this.taraTracker.get(PARTICIPANTS.PLAYER) > 0;
-  }
+  setPlayerMove(move: Move | null): void { this.moveTracker.setMove(PARTICIPANTS.PLAYER, move); }
+  getPlayerMove(): Move | null { return this.moveTracker.getMove(PARTICIPANTS.PLAYER); }
+  setComputerMove(move: Move | null): void { this.moveTracker.setMove(PARTICIPANTS.COMPUTER, move); }
+  getComputerMove(): Move | null { return this.moveTracker.getMove(PARTICIPANTS.COMPUTER); }
+  getCalculatedComputerMove(): Move { return this.computer.calculateNextMove(this.state); }
+  resetMoves(): void { this.moveTracker.resetMoves(); }
+  registerPlayerMove(move: Move): void { this.moveTracker.register(PARTICIPANTS.PLAYER, move); }
+  registerComputerMove(move: Move): void { this.moveTracker.register(PARTICIPANTS.COMPUTER, move); }
+  setPlayerMostCommonMove(): void { this.moveTracker.setMostCommonMove(PARTICIPANTS.PLAYER); }
+  setComputerMostCommonMove(): void { this.moveTracker.setMostCommonMove(PARTICIPANTS.COMPUTER); }
+  getPlayerMostCommonMove(): StandardMove | null { return this.moveTracker.getMostCommonMove(PARTICIPANTS.PLAYER); }
+  getComputerMostCommonMove(): StandardMove | null { return this.moveTracker.getMostCommonMove(PARTICIPANTS.COMPUTER); }
+  showMostCommonMove(): boolean { return this.moveTracker.showMostCommonMove(); }
 
-  // ===== Match Methods =====
+  getRoundNumber(): number { return this.matchState.getRoundNumber(); }
+  setRoundNumber(value: number): void { this.matchState.setRoundNumber(value); }
+  increaseRoundNumber(): void { this.matchState.increaseRoundNumber(); }
+  isTie(): boolean | "tara-tie" { return this.moveTracker.isTie(); }
+
+  setPlayerTaraCount(count: number): void { this.taraTracker.set(PARTICIPANTS.PLAYER, count); }
+  setComputerTaraCount(count: number): void { this.taraTracker.set(PARTICIPANTS.COMPUTER, count); }
+  getPlayerTaraCount(): number { return this.taraTracker.get(PARTICIPANTS.PLAYER); }
+  getComputerTaraCount(): number { return this.taraTracker.get(PARTICIPANTS.COMPUTER); }
+  taraIsEnabled(): boolean { return this.getPlayerTaraCount() > 0; }
 
   forceMatchWinner(): Participant | "draw" {
     const playerHealth = this.matchState.getHealth(PARTICIPANTS.PLAYER);
     const computerHealth = this.matchState.getHealth(PARTICIPANTS.COMPUTER);
-
     if (playerHealth === null || computerHealth === null) {
       throw new Error("Cannot force match win without valid health values.");
     }
-
     return getWinnerByHealth(playerHealth, computerHealth);
   }
-
-  incrementWinnerScore(winner: Participant): void {
-    this.scoreKeeper.increment(winner);
-  }
-
-  isDoubleKO(): boolean {
-    return this.matchState.isDoubleKO();
-  }
-
-  setMatch(match: Match | null): void {
-    this.matchState.setMatch(match);
-  }
-
-  setMatchNumber(matchNumber: number | null): void {
-    this.matchState.setMatchNumber(matchNumber);
-  }
-
-  setDefaultMatchData(): void {
-    this.matchState.setDefaultMatchData();
-  }
-
-  getMatchNumber(): number {
-    return this.matchState.getMatchNumber();
-  }
-
-  isMatchOver(): boolean {
-    return this.matchState.isMatchOver();
-  }
-
-  getMatchWinner(): Participant | "draw" {
-    return this.matchState.getMatchWinner();
-  }
-
+  incrementWinnerScore(winner: Participant): void { this.scoreKeeper.increment(winner); }
+  isDoubleKO(): boolean { return this.matchState.isDoubleKO(); }
+  setMatch(match: Match | null): void { this.matchState.setMatch(match); }
+  setMatchNumber(matchNumber: number | null): void { this.matchState.setMatchNumber(matchNumber); }
+  setDefaultMatchData(): void { this.matchState.setDefaultMatchData(); }
+  getMatchNumber(): number { return this.matchState.getMatchNumber(); }
+  isMatchOver(): boolean { return this.matchState.isMatchOver(); }
+  getMatchWinner(): Participant | "draw" { return this.matchState.getMatchWinner(); }
   determineGameOutcome(): GameOutcome {
-    const playerScore = this.getPlayerScore();
-    const computerScore = this.getComputerScore();
-
-    return determineGameOutcome(playerScore, computerScore);
+    return this.scoreKeeper.determineGameOutcome();
   }
-
-  incrementMatchNumber(): void {
-    this.matchState.incrementMatchNumber();
-  }
-
-  // ===== Health Methods =====
-
-  getHealth(participant: Participant): Health {
-    return this.matchState.getHealth(participant);
-  }
+  incrementMatchNumber(): void { this.matchState.incrementMatchNumber(); }
+  getHealth(participant: Participant): Health { return this.matchState.getHealth(participant); }
 }

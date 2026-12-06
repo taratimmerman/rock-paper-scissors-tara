@@ -1,6 +1,7 @@
-import { GameState, Participant } from "../utils/dataObjectUtils";
+import { GameOutcome, GameState, Participant } from "../utils/dataObjectUtils";
 import { PARTICIPANTS } from "../utils/dataUtils";
 import { IGameStorage } from "../storage/IGameStorage";
+import { determineGameOutcome } from "../utils/gameRules";
 
 export class ScoreKeeper {
   constructor(
@@ -22,6 +23,13 @@ export class ScoreKeeper {
 
   increment(participant: Participant): void {
     this.set(participant, this.get(participant) + 1);
+  }
+
+  determineGameOutcome(): GameOutcome {
+    return determineGameOutcome(
+      this.get(PARTICIPANTS.PLAYER),
+      this.get(PARTICIPANTS.COMPUTER),
+    );
   }
 
   reset(): void {
