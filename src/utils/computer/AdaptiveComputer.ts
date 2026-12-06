@@ -1,86 +1,69 @@
-import { MOVES } from "../dataUtils";
+import { MOVES, STANDARD_MOVE_NAMES } from "../dataUtils";
 import { Move, StandardMove } from "../dataObjectUtils";
 import { ComputerContext, IComputerBrain } from "./IComputerBrain";
-import { getAvailableMoves } from "../gameRules";
+import { doesMoveBeat, getAvailableMoves } from "../gameRules";
 
-export class AdaptiveComputer implements IComputerBrain {
-  calculateNextMove(context: ComputerContext): Move {
-    const hasTara = context.taras.computer > 0;
-    const availableMoves = getAvailableMoves(hasTara);
-    const weights = this.getComputerMoveWeights(context, availableMoves);
+function getTaraWeight(context: ComputerContext, moves: Move[]): number {
+  if (!moves.includes(MOVES.TARA)) return 0;
 
-    return this.chooseWeightedRandomMove(availableMoves, weights);
-  }
+  const { player, computer } = context.scores;
+  const scoreDiff = player - computer;
 
-  private getBaseWeights(): Record<Move, number> {
-    return {
-      [MOVES.ROCK]: 1,
-      [MOVES.PAPER]: 1,
-      [MOVES.SCISSORS]: 1,
-      [MOVES.TARA]: 0,
-    };
-  }
+  if (scoreDiff > 0) return Math.min(3 + scoreDiff, 10);
+  if (scoreDiff < 0) return 1;
+  return 2;
+}
 
-  private getTaraWeight(context: ComputerContext, moves: Move[]): number | null {
-    if (!moves.includes(MOVES.TARA)) return null;
+function getStandardMoveWeights(
+  context: ComputerContext,
+): Record<StandardMove, number> {
+  const weights: Record<StandardMove, number> = {
+    [MOVES.ROCK]: 1,
+    [MOVES.PAPER]: 1,
+    [MOVES.SCISSORS]: 1,
+  };
 
-    const { player, computer } = context.scores;
-    const scoreDiff = player - computer;
+  const playerMostCommon = context.mostCommonMove.player;
+  const computerMostCommon = context.mostCommonMove.computer;
 
-    if (scoreDiff > 0) return Math.min(3 + scoreDiff, 10);
-    if (scoreDiff < 0) return 1;
-    return 2;
-  }
+  if (playerMostCommon) {
+    const counter = STANDARD_MOVE_NAMES.find((move) =>
+      doesMoveBeat(move, playerMostCommon),
+    );
 
-  private getStandardMoveWeights(
-    context: ComputerContext,
-  ): Record<StandardMove, number> {
-    const weights: Record<StandardMove, number> = {
-      [MOVES.ROCK]: 1,
-      [MOVES.PAPER]: 1,
-      [MOVES.SCISSORS]: 1,
-    };
-
-    const playerMostCommon = context.mostCommonMove.player;
-    const computerMostCommon = context.mostCommonMove.computer;
-
-    // SCENARIO A: Counter the player
-    if (playerMostCommon) {
-      const counterMap: Record<StandardMove, StandardMove> = {
-        [MOVES.ROCK]: MOVES.PAPER,
-        [MOVES.PAPER]: MOVES.SCISSORS,
-        [MOVES.SCISSORS]: MOVES.ROCK,
-      };
-
-      const counter = counterMap[playerMostCommon];
+    if (counter) {
       return {
         [MOVES.ROCK]: counter === MOVES.ROCK ? 5 : 2,
         [MOVES.PAPER]: counter === MOVES.PAPER ? 5 : 2,
         [MOVES.SCISSORS]: counter === MOVES.SCISSORS ? 5 : 2,
       };
     }
-
-    // SCENARIO B: Fall back to computer habit
-    if (computerMostCommon) {
-      weights[computerMostCommon] += 2;
-    }
-
-    return weights;
   }
 
-  private getComputerMoveWeights(
-    context: ComputerContext,
-    moves: Move[],
-  ): Record<Move, number> {
-    const baseWeights = this.getBaseWeights();
-    const taraWeight = this.getTaraWeight(context, moves);
-    const standardWeights = this.getStandardMoveWeights(context);
+  if (computerMostCommon) {
+    weights[computerMostCommon] += 2;
+  }
 
-    return {
-      ...baseWeights,
-      ...standardWeights,
-      ...(taraWeight !== null ? { [MOVES.TARA]: taraWeight } : {}),
-    };
+  return weights;
+}
+
+export function getComputerMoveWeights(
+  context: ComputerContext,
+  moves: Move[],
+): Record<Move, number> {
+  return {
+    ...getStandardMoveWeights(context),
+    [MOVES.TARA]: getTaraWeight(context, moves),
+  };
+}
+
+export class AdaptiveComputer implements IComputerBrain {
+  calculateNextMove(context: ComputerContext): Move {
+    const hasTara = context.taras.computer > 0;
+    const availableMoves = getAvailableMoves(hasTara);
+    const weights = getComputerMoveWeights(context, availableMoves);
+
+    return this.chooseWeightedRandomMove(availableMoves, weights);
   }
 
   private chooseWeightedRandomMove(
