@@ -912,7 +912,6 @@ class Model {
     forceMatchWinner() {
         const playerHealth = this.matchState.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER);
         const computerHealth = this.matchState.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER);
-        if (playerHealth === null || computerHealth === null) throw new Error("Cannot force match win without valid health values.");
         return (0, _gameRules.getWinnerByHealth)(playerHealth, computerHealth);
     }
     incrementWinnerScore(winner) {
@@ -1487,12 +1486,12 @@ class MatchState {
         const key = (0, _dataUtils.HEALTH_KEYS)[participant];
         this.setMatch({
             ...match,
-            [key]: Math.max(0, (match[key] ?? 0) - damage)
+            [key]: Math.max(0, match[key] - damage)
         });
     }
     isDefeated(participant) {
         const health = this.getHealth(participant);
-        return health !== null && health <= 0;
+        return health <= 0;
     }
     isDoubleKO() {
         return this.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER) === 0 && this.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER) === 0;
@@ -1720,8 +1719,8 @@ class Controller {
     }
     updateStatsView() {
         const data = {
-            playerHealth: this.model.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER) ?? 100,
-            computerHealth: this.model.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER) ?? 100,
+            playerHealth: this.model.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER),
+            computerHealth: this.model.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER),
             playerScore: this.model.getPlayerScore() || 0,
             computerScore: this.model.getComputerScore() || 0,
             playerTara: this.model.getPlayerTaraCount() || 0,
@@ -1868,7 +1867,7 @@ class Controller {
         }, ()=>{
             // 💥 IMPACT FRAME 💥
             // Smoothly drop health bars
-            this.statsView.updateHealth(this.model.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER) ?? 100, this.model.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER) ?? 100);
+            this.statsView.updateHealth(this.model.getHealth((0, _dataUtils.PARTICIPANTS).PLAYER), this.model.getHealth((0, _dataUtils.PARTICIPANTS).COMPUTER));
             // Flash the round outcome text (e.g., "PLAYER LANDS A BLOW!")
             this.arenaView.playRoundResult(roundResult);
         });
