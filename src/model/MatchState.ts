@@ -1,8 +1,16 @@
-import { GameState, Match } from "../utils/dataObjectUtils";
+import {
+  GameState,
+  Health,
+  Match,
+  Participant,
+} from "../utils/dataObjectUtils";
 import {
   DEFAULT_MATCH,
   DEFAULT_MATCH_NUMBER,
+  HEALTH_KEYS,
+  INITIAL_HEALTH,
   INITIAL_ROUND_NUMBER,
+  PARTICIPANTS,
 } from "../utils/dataUtils";
 import { IGameStorage } from "../storage/IGameStorage";
 
@@ -71,5 +79,48 @@ export class MatchState {
       this.state.globalMatchNumber !== null ||
       this.state.currentMatch !== null
     );
+  }
+
+  getHealth(participant: Participant): Health {
+    const match = this.getMatch();
+    if (!match) return INITIAL_HEALTH;
+    const value = match[HEALTH_KEYS[participant]];
+    return value !== undefined && value !== null ? value : INITIAL_HEALTH;
+  }
+
+  decrementHealth(participant: Participant, damage: number): boolean {
+    const match = this.getMatch();
+    if (!match) return false;
+    const key = HEALTH_KEYS[participant];
+    this.setMatch({ ...match, [key]: Math.max(0, (match[key] ?? 0) - damage) });
+    return true;
+  }
+
+  isDefeated(participant: Participant): boolean {
+    const health = this.getHealth(participant);
+    return health !== null && health <= 0;
+  }
+
+  isDoubleKO(): boolean {
+    return (
+      this.getHealth(PARTICIPANTS.PLAYER) === 0 &&
+      this.getHealth(PARTICIPANTS.COMPUTER) === 0
+    );
+  }
+
+  isMatchOver(): boolean {
+    return (
+      this.isDefeated(PARTICIPANTS.PLAYER) ||
+      this.isDefeated(PARTICIPANTS.COMPUTER)
+    );
+  }
+
+  getMatchWinner(): Participant | "draw" {
+    const playerDefeated = this.isDefeated(PARTICIPANTS.PLAYER);
+    const computerDefeated = this.isDefeated(PARTICIPANTS.COMPUTER);
+    if (playerDefeated && computerDefeated) return "draw";
+    if (playerDefeated) return PARTICIPANTS.COMPUTER;
+    if (computerDefeated) return PARTICIPANTS.PLAYER;
+    return "draw";
   }
 }

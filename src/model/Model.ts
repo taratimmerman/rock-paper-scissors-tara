@@ -8,8 +8,6 @@ import {
   StandardMove,
 } from "../utils/dataObjectUtils";
 import {
-  HEALTH_KEYS,
-  INITIAL_HEALTH,
   MOVES,
   PARTICIPANTS,
 } from "../utils/dataUtils";
@@ -87,8 +85,8 @@ export class Model {
     damage: number,
   ): void {
     if (winner === "tie") {
-      this.decrementHealth(PARTICIPANTS.PLAYER, damage);
-      this.decrementHealth(PARTICIPANTS.COMPUTER, damage);
+      this.matchState.decrementHealth(PARTICIPANTS.PLAYER, damage);
+      this.matchState.decrementHealth(PARTICIPANTS.COMPUTER, damage);
       return;
     }
 
@@ -99,7 +97,7 @@ export class Model {
         : PARTICIPANTS.PLAYER;
 
     this.handleRoundWin(winner, winningMove);
-    this.decrementHealth(loser, damage);
+    this.matchState.decrementHealth(loser, damage);
   }
 
   evaluateRound(): RoundResult {
@@ -298,8 +296,8 @@ export class Model {
   // ===== Match Methods =====
 
   forceMatchWinner(): Participant | "draw" {
-    const playerHealth = this.getHealth(PARTICIPANTS.PLAYER);
-    const computerHealth = this.getHealth(PARTICIPANTS.COMPUTER);
+    const playerHealth = this.matchState.getHealth(PARTICIPANTS.PLAYER);
+    const computerHealth = this.matchState.getHealth(PARTICIPANTS.COMPUTER);
 
     if (playerHealth === null || computerHealth === null) {
       throw new Error("Cannot force match win without valid health values.");
@@ -313,10 +311,7 @@ export class Model {
   }
 
   isDoubleKO(): boolean {
-    return (
-      this.getHealth(PARTICIPANTS.PLAYER) === 0 &&
-      this.getHealth(PARTICIPANTS.COMPUTER) === 0
-    );
+    return this.matchState.isDoubleKO();
   }
 
   setMatch(match: Match | null): void {
@@ -336,19 +331,11 @@ export class Model {
   }
 
   isMatchOver(): boolean {
-    return (
-      this.isDefeated(PARTICIPANTS.PLAYER) ||
-      this.isDefeated(PARTICIPANTS.COMPUTER)
-    );
+    return this.matchState.isMatchOver();
   }
 
   getMatchWinner(): Participant | "draw" {
-    const playerDefeated = this.isDefeated(PARTICIPANTS.PLAYER);
-    const computerDefeated = this.isDefeated(PARTICIPANTS.COMPUTER);
-    if (playerDefeated && computerDefeated) return "draw";
-    if (playerDefeated) return PARTICIPANTS.COMPUTER;
-    if (computerDefeated) return PARTICIPANTS.PLAYER;
-    return "draw";
+    return this.matchState.getMatchWinner();
   }
 
   determineGameOutcome(): GameOutcome {
@@ -365,23 +352,6 @@ export class Model {
   // ===== Health Methods =====
 
   getHealth(participant: Participant): Health {
-    const match = this.matchState.getMatch();
-    if (!match) return INITIAL_HEALTH;
-    const value = match[HEALTH_KEYS[participant]];
-    return value !== undefined && value !== null ? value : INITIAL_HEALTH;
-  }
-
-
-  private decrementHealth(participant: Participant, damage: number): boolean {
-    const match = this.matchState.getMatch();
-    if (!match) return false;
-    const key = HEALTH_KEYS[participant];
-    this.setMatch({ ...match, [key]: Math.max(0, (match[key] ?? 0) - damage) });
-    return true;
-  }
-
-  private isDefeated(participant: Participant): boolean {
-    const health = this.getHealth(participant);
-    return health !== null && health <= 0;
+    return this.matchState.getHealth(participant);
   }
 }

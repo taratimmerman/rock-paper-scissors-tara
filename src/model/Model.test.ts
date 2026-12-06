@@ -156,6 +156,24 @@ describe("Model", () => {
       expect(model.getComputerScore()).toBe(0);
     });
 
+    test("tie damage applies to both participants and can cause a double KO", () => {
+      model.setMatch({
+        ...DEFAULT_MATCH,
+        playerHealth: DAMAGE_PER_TIE,
+        computerHealth: DAMAGE_PER_TIE,
+      });
+      model.setPlayerMove(MOVES.SCISSORS);
+      model.setComputerMove(MOVES.SCISSORS);
+
+      expect(model.evaluateRound()).toEqual({
+        winner: "tie",
+        damageCalculated: DAMAGE_PER_TIE,
+        isDoubleKO: true,
+      });
+      expect(model.getHealth(PARTICIPANTS.PLAYER)).toBe(0);
+      expect(model.getHealth(PARTICIPANTS.COMPUTER)).toBe(0);
+    });
+
     test("returns correct winner and damage if player beats computer", () => {
       model.setPlayerMove(MOVES.ROCK);
       model.setComputerMove(MOVES.SCISSORS);
@@ -671,76 +689,6 @@ describe("Model", () => {
       expect(model["state"].currentMatch?.playerHealth).toBe(
         INITIAL_HEALTH - DAMAGE_PER_LOSS,
       );
-    });
-
-    test("returns false if both participants have health > 0", () => {
-      model.setMatch({ ...DEFAULT_MATCH });
-
-      expect(model.isMatchOver()).toBe(false);
-    });
-  });
-
-  describe("isMatchOver", () => {
-    test("returns true if player's health is 0", () => {
-      model.setMatch({ ...DEFAULT_MATCH });
-      model.setComputerTaraCount(1);
-
-      model.setPlayerMove(MOVES.ROCK);
-      model.setComputerMove(MOVES.TARA);
-      model.evaluateRound();
-
-      model.setPlayerMove(MOVES.PAPER);
-      model.setComputerMove(MOVES.SCISSORS);
-      model.evaluateRound();
-
-      expect(model.isMatchOver()).toBe(true);
-    });
-
-    test("returns true if computer's health is 0", () => {
-      model.setMatch({ ...DEFAULT_MATCH });
-      model.setPlayerMove(MOVES.ROCK);
-      model.setComputerMove(MOVES.SCISSORS);
-      model.evaluateRound();
-      model.setPlayerMove(MOVES.TARA);
-      model.setComputerMove(MOVES.PAPER);
-      model.evaluateRound();
-
-      expect(model.isMatchOver()).toBe(true);
-    });
-
-    test("returns false if no match active", () => {
-      expect(model.isMatchActive()).toBe(false);
-      expect(model.isMatchOver()).toBe(false);
-    });
-  });
-
-  describe("getMatchWinner", () => {
-    test("returns PARTICIPANTS.COMPUTER if Player is defeated", () => {
-      model.setMatch({ ...DEFAULT_MATCH });
-      model.setComputerTaraCount(1);
-
-      model.setPlayerMove(MOVES.ROCK);
-      model.setComputerMove(MOVES.TARA);
-      model.evaluateRound();
-      model.setPlayerMove(MOVES.PAPER);
-      model.setComputerMove(MOVES.SCISSORS);
-      model.evaluateRound();
-      expect(model.isMatchOver()).toBe(true);
-
-      expect(model.getMatchWinner()).toBe(PARTICIPANTS.COMPUTER);
-    });
-
-    test("returns PARTICIPANTS.PLAYER if Computer is defeated", () => {
-      model.setMatch({ ...DEFAULT_MATCH });
-      model.setPlayerMove(MOVES.ROCK);
-      model.setComputerMove(MOVES.SCISSORS);
-      model.evaluateRound();
-      model.setPlayerMove(MOVES.TARA);
-      model.setComputerMove(MOVES.PAPER);
-      model.evaluateRound();
-      expect(model.isMatchOver()).toBe(true);
-
-      expect(model.getMatchWinner()).toBe(PARTICIPANTS.PLAYER);
     });
   });
 

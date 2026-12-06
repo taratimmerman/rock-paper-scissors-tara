@@ -3,6 +3,7 @@ import {
   DEFAULT_MATCH,
   DEFAULT_MATCH_NUMBER,
   INITIAL_HEALTH,
+  PARTICIPANTS,
 } from "../utils/dataUtils";
 import { Match } from "../utils/dataObjectUtils";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
@@ -91,6 +92,111 @@ describe("MatchState", () => {
       const storedMatch = { ...DEFAULT_MATCH };
       gameStorage.getMatch.mockReturnValue(storedMatch);
       expect(matchState.isMatchActive()).toBe(true);
+    });
+  });
+
+  describe("Health", () => {
+    test("returns initial health without a match and stored health when active", () => {
+      expect(matchState.getHealth(PARTICIPANTS.PLAYER)).toBe(INITIAL_HEALTH);
+
+      matchState.setMatch({
+        ...DEFAULT_MATCH,
+        playerHealth: 45,
+        computerHealth: 60,
+      });
+
+      expect(matchState.getHealth(PARTICIPANTS.PLAYER)).toBe(45);
+      expect(matchState.getHealth(PARTICIPANTS.COMPUTER)).toBe(60);
+    });
+
+    test("decrements health through setMatch and clamps it at zero", () => {
+      matchState.setMatch({
+        ...DEFAULT_MATCH,
+        playerHealth: 20,
+      });
+
+      expect(matchState.decrementHealth(PARTICIPANTS.PLAYER, 15)).toBe(true);
+      expect(matchState.getHealth(PARTICIPANTS.PLAYER)).toBe(5);
+      expect(gameStorage.setMatch).toHaveBeenLastCalledWith({
+        ...DEFAULT_MATCH,
+        playerHealth: 5,
+      });
+
+      expect(matchState.decrementHealth(PARTICIPANTS.PLAYER, 10)).toBe(true);
+      expect(matchState.getHealth(PARTICIPANTS.PLAYER)).toBe(0);
+    });
+
+    test("does not decrement health or persist without an active match", () => {
+      expect(matchState.decrementHealth(PARTICIPANTS.PLAYER, 10)).toBe(false);
+      expect(gameStorage.setMatch).not.toHaveBeenCalled();
+    });
+
+    test("identifies defeat and simultaneous defeat", () => {
+      matchState.setMatch({
+        ...DEFAULT_MATCH,
+        playerHealth: 0,
+      });
+
+      expect(matchState.isDefeated(PARTICIPANTS.PLAYER)).toBe(true);
+      expect(matchState.isDefeated(PARTICIPANTS.COMPUTER)).toBe(false);
+      expect(matchState.isDoubleKO()).toBe(false);
+
+      matchState.setMatch({
+        ...DEFAULT_MATCH,
+        playerHealth: 0,
+        computerHealth: 0,
+      });
+
+      expect(matchState.isDoubleKO()).toBe(true);
+    });
+  });
+
+  describe("isMatchOver", () => {
+    test("returns true when either participant is defeated", () => {
+      matchState.setMatch({
+        ...DEFAULT_MATCH,
+        playerHealth: 0,
+      });
+
+      expect(matchState.isMatchOver()).toBe(true);
+    });
+
+    test("returns false when health is positive or no match is active", () => {
+      matchState.setMatch({ ...DEFAULT_MATCH });
+      expect(matchState.isMatchOver()).toBe(false);
+
+      matchState.setMatch(null);
+      expect(matchState.isMatchOver()).toBe(false);
+    });
+  });
+
+  describe("getMatchWinner", () => {
+    test("returns the other participant when one participant is defeated", () => {
+      matchState.setMatch({
+        ...DEFAULT_MATCH,
+        playerHealth: 0,
+      });
+
+      expect(matchState.getMatchWinner()).toBe(PARTICIPANTS.COMPUTER);
+
+      matchState.setMatch({
+        ...DEFAULT_MATCH,
+        computerHealth: 0,
+      });
+
+      expect(matchState.getMatchWinner()).toBe(PARTICIPANTS.PLAYER);
+    });
+
+    test("returns a draw for a double KO or an ongoing match", () => {
+      matchState.setMatch({
+        ...DEFAULT_MATCH,
+        playerHealth: 0,
+        computerHealth: 0,
+      });
+      expect(matchState.getMatchWinner()).toBe("draw");
+
+      matchState.setMatch({ ...DEFAULT_MATCH });
+      expect(matchState.getMatchWinner()).toBe("draw");
     });
   });
 
