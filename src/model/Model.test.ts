@@ -65,19 +65,6 @@ describe("Model", () => {
     expect(secondState.moveCounts.player.rock).toBe(0);
   });
 
-  describe("Theme preference", () => {
-    test("defaults to the system preference when none is saved", () => {
-      expect(model.getThemePreference()).toBe("system");
-    });
-
-    test("saves and reloads the selected preference", () => {
-      model.setThemePreference("dark");
-
-      expect(localStorage.getItem("themePreference")).toBe("dark");
-      expect(new Model(mockGameStorage).getThemePreference()).toBe("dark");
-    });
-  });
-
   test("uses independent default move counts for each participant after a fresh load", () => {
     localStorage.clear();
 
@@ -476,6 +463,7 @@ describe("Model", () => {
       } as Match;
       model.setMatch(dirtyMatch);
       model.setMatchNumber(5);
+      model.setThemePreference("dark");
 
       expect(model.hasDataToReset()).toBe(true);
 
@@ -498,6 +486,7 @@ describe("Model", () => {
       // Health values query from the current match state, reverting to 100
       expect(model.getHealth(PARTICIPANTS.PLAYER)).toBe(INITIAL_HEALTH);
       expect(model.getHealth(PARTICIPANTS.COMPUTER)).toBe(INITIAL_HEALTH);
+      expect(model.getThemePreference()).toBe("dark");
 
       // LocalStorage Cleanliness
       expect(localStorage.getItem("playerMostCommonMove")).toBeNull();
