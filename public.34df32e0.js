@@ -1178,69 +1178,49 @@ exports.export = function(dest, destName, get) {
 },{}],"giSqN":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "getComputerMoveWeights", ()=>getComputerMoveWeights);
 parcelHelpers.export(exports, "AdaptiveComputer", ()=>AdaptiveComputer);
 var _dataUtils = require("../dataUtils");
 var _gameRules = require("../gameRules");
+function getTaraWeight(context, moves) {
+    if (!moves.includes((0, _dataUtils.MOVES).TARA)) return 0;
+    const { player, computer } = context.scores;
+    const scoreDiff = player - computer;
+    if (scoreDiff > 0) return Math.min(3 + scoreDiff, 10);
+    if (scoreDiff < 0) return 1;
+    return 2;
+}
+function getStandardMoveWeights(context) {
+    const weights = {
+        [(0, _dataUtils.MOVES).ROCK]: 1,
+        [(0, _dataUtils.MOVES).PAPER]: 1,
+        [(0, _dataUtils.MOVES).SCISSORS]: 1
+    };
+    const playerMostCommon = context.mostCommonMove.player;
+    const computerMostCommon = context.mostCommonMove.computer;
+    if (playerMostCommon) {
+        const counter = (0, _dataUtils.STANDARD_MOVE_NAMES).find((move)=>(0, _gameRules.doesMoveBeat)(move, playerMostCommon));
+        if (counter) return {
+            [(0, _dataUtils.MOVES).ROCK]: counter === (0, _dataUtils.MOVES).ROCK ? 5 : 2,
+            [(0, _dataUtils.MOVES).PAPER]: counter === (0, _dataUtils.MOVES).PAPER ? 5 : 2,
+            [(0, _dataUtils.MOVES).SCISSORS]: counter === (0, _dataUtils.MOVES).SCISSORS ? 5 : 2
+        };
+    }
+    if (computerMostCommon) weights[computerMostCommon] += 2;
+    return weights;
+}
+function getComputerMoveWeights(context, moves) {
+    return {
+        ...getStandardMoveWeights(context),
+        [(0, _dataUtils.MOVES).TARA]: getTaraWeight(context, moves)
+    };
+}
 class AdaptiveComputer {
     calculateNextMove(context) {
         const hasTara = context.taras.computer > 0;
         const availableMoves = (0, _gameRules.getAvailableMoves)(hasTara);
-        const weights = this.getComputerMoveWeights(context, availableMoves);
+        const weights = getComputerMoveWeights(context, availableMoves);
         return this.chooseWeightedRandomMove(availableMoves, weights);
-    }
-    getBaseWeights() {
-        return {
-            [(0, _dataUtils.MOVES).ROCK]: 1,
-            [(0, _dataUtils.MOVES).PAPER]: 1,
-            [(0, _dataUtils.MOVES).SCISSORS]: 1,
-            [(0, _dataUtils.MOVES).TARA]: 0
-        };
-    }
-    getTaraWeight(context, moves) {
-        if (!moves.includes((0, _dataUtils.MOVES).TARA)) return null;
-        const { player, computer } = context.scores;
-        const scoreDiff = player - computer;
-        if (scoreDiff > 0) return Math.min(3 + scoreDiff, 10);
-        if (scoreDiff < 0) return 1;
-        return 2;
-    }
-    getStandardMoveWeights(context) {
-        const weights = {
-            [(0, _dataUtils.MOVES).ROCK]: 1,
-            [(0, _dataUtils.MOVES).PAPER]: 1,
-            [(0, _dataUtils.MOVES).SCISSORS]: 1
-        };
-        const playerMostCommon = context.mostCommonMove.player;
-        const computerMostCommon = context.mostCommonMove.computer;
-        // SCENARIO A: Counter the player
-        if (playerMostCommon) {
-            const counterMap = {
-                [(0, _dataUtils.MOVES).ROCK]: (0, _dataUtils.MOVES).PAPER,
-                [(0, _dataUtils.MOVES).PAPER]: (0, _dataUtils.MOVES).SCISSORS,
-                [(0, _dataUtils.MOVES).SCISSORS]: (0, _dataUtils.MOVES).ROCK
-            };
-            const counter = counterMap[playerMostCommon];
-            return {
-                [(0, _dataUtils.MOVES).ROCK]: counter === (0, _dataUtils.MOVES).ROCK ? 5 : 2,
-                [(0, _dataUtils.MOVES).PAPER]: counter === (0, _dataUtils.MOVES).PAPER ? 5 : 2,
-                [(0, _dataUtils.MOVES).SCISSORS]: counter === (0, _dataUtils.MOVES).SCISSORS ? 5 : 2
-            };
-        }
-        // SCENARIO B: Fall back to computer habit
-        if (computerMostCommon) weights[computerMostCommon] += 2;
-        return weights;
-    }
-    getComputerMoveWeights(context, moves) {
-        const baseWeights = this.getBaseWeights();
-        const taraWeight = this.getTaraWeight(context, moves);
-        const standardWeights = this.getStandardMoveWeights(context);
-        return {
-            ...baseWeights,
-            ...standardWeights,
-            ...taraWeight !== null ? {
-                [(0, _dataUtils.MOVES).TARA]: taraWeight
-            } : {}
-        };
     }
     chooseWeightedRandomMove(moves, weights) {
         const weightedPool = moves.flatMap((move)=>Array(weights[move]).fill(move));
