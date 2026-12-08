@@ -71,7 +71,7 @@ export class AdaptiveComputer implements IComputerBrain {
     weights: Record<Move, number>,
   ): Move {
     const weightedPool = moves.flatMap((move) =>
-      Array(weights[move]).fill(move),
+      Array.from({ length: weights[move] }, () => move),
     );
     const randomIndex = Math.floor(Math.random() * weightedPool.length);
     return weightedPool[randomIndex];

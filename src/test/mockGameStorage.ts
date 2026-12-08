@@ -36,7 +36,7 @@ export function createMockGameStorage(): jest.Mocked<IGameStorage> {
     }),
     getMoveCounts: jest.fn((participant: Participant) => {
       const raw = localStorage.getItem(`${participant}MoveCounts`);
-      const parsed = raw ? JSON.parse(raw) : null;
+      const parsed = raw ? (JSON.parse(raw) as MoveCount) : null;
       return parsed || { rock: 0, paper: 0, scissors: 0 };
     }),
     setMoveCounts: jest.fn(
