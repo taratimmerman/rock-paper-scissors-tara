@@ -8,7 +8,8 @@ import { IStatusView } from "../views/status/IStatusView";
 import { Move, Participant } from "../utils/dataObjectUtils";
 import { ThemePreference } from "../storage/IGameStorage";
 import {
-  MAX_PROGRESS,
+  MAX_MATCHES,
+  MAX_ROUNDS,
   MOVE_DISPLAY_NAMES,
   PARTICIPANTS,
   PLAYER_MOVES_DATA,
@@ -98,16 +99,16 @@ export class Controller {
     const matchNumber = this.model.getMatchNumber();
     const isDoubleKO = this.model.isDoubleKO();
 
-    this.arenaView.playMatchResult(result as Participant, isDoubleKO);
+    this.arenaView.playMatchResult(result, isDoubleKO);
 
     if (result !== "draw") {
-      this.model.incrementWinnerScore(result as Participant);
+      this.model.incrementWinnerScore(result);
     }
 
     this.updateStatsView();
     this.updateControlsView(true);
 
-    if (matchNumber >= MAX_PROGRESS) {
+    if (matchNumber >= MAX_MATCHES) {
       this.statusView.handleEvent({ type: "MATCH_LIMIT_REACHED" });
       this.handleGameOver();
       return;
@@ -129,7 +130,7 @@ export class Controller {
 
     // --- MAYBE FORCE MATCH END ---
     const roundNumber = this.model.getRoundNumber();
-    if (roundNumber >= MAX_PROGRESS) {
+    if (roundNumber >= MAX_ROUNDS) {
       this.statusView.handleEvent({ type: "ROUND_LIMIT_REACHED" });
       const result = this.model.forceMatchWinner();
       this.handleMatchOver(result);
