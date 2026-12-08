@@ -263,8 +263,7 @@ h1, h2, h3 {
   pointer-events: none;
   border: 2px solid var(--color-frame-bezel-outer);
   border-color: var(--color-frame-bezel-highlight)
-    var(--color-frame-bezel-outer)
-    var(--color-frame-bezel-outer)
+    var(--color-frame-bezel-outer) var(--color-frame-bezel-outer)
     var(--color-frame-bezel-highlight);
   position: absolute;
 }
@@ -1141,17 +1140,12 @@ button:focus {
   align-items: center;
   gap: inherit;
   background-color: var(--color-board-background);
-  background-image: radial-gradient(ellipse at center,
-      transparent 58%,
-      #0000002e 100%),
+  background-image: radial-gradient(ellipse at center, transparent 58%, #0000002e 100%),
     repeating-linear-gradient(to bottom,
       transparent 0 2px,
       #0000001f 2px 3px),
-    linear-gradient(var(--color-board-grid-line) 1px,
-      transparent 1px),
-    linear-gradient(90deg,
-      var(--color-board-grid-line) 1px,
-      transparent 1px);
+    linear-gradient(var(--color-board-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-board-grid-line) 1px, transparent 1px);
   background-size: auto, 100% 3px, 24px 24px, 24px 24px;
   flex-direction: column;
   width: 100%;
