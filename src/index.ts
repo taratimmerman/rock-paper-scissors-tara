@@ -13,17 +13,14 @@ import StatusView from "./views/status/StatusView";
 document.addEventListener("DOMContentLoaded", () => {
   const model = new Model(undefined, createComputerBrain());
 
-  const controller = new Controller(
-    model,
-    {
-      arenaView: new ArenaView(),
-      controlsView: new ControlsView(),
-      gameView: new GameView(),
-      menuView: new MenuView(new Modal()),
-      statsView: new StatsView(),
-      statusView: new StatusView(),
-    },
-  );
+  const controller = new Controller(model, {
+    arenaView: new ArenaView(),
+    controlsView: new ControlsView(),
+    gameView: new GameView(),
+    menuView: new MenuView(new Modal()),
+    statsView: new StatsView(),
+    statusView: new StatusView(),
+  });
 
   controller.initialize();
 });

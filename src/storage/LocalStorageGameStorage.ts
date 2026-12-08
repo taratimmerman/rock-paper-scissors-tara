@@ -208,5 +208,4 @@ export class LocalStorageGameStorage implements IGameStorage {
     const key = this.formatKey(participant, KEY_SUFFIX_MOVE_COUNTS);
     localStorage.removeItem(key);
   }
-
 }

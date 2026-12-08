@@ -37,7 +37,9 @@ body {
       var(--color-backdrop-pattern-dot) 1px,
       transparent 1.5px
     );
-  background-size: auto, 24px 24px;
+  background-size:
+    auto,
+    24px 24px;
 }
 
 h1,
@@ -57,10 +59,8 @@ h3 {
   z-index: 1;
   pointer-events: none;
   border: 2px solid var(--color-frame-bezel-outer);
-  border-color:
-    var(--color-frame-bezel-highlight)
-    var(--color-frame-bezel-outer)
-    var(--color-frame-bezel-outer)
+  border-color: var(--color-frame-bezel-highlight)
+    var(--color-frame-bezel-outer) var(--color-frame-bezel-outer)
     var(--color-frame-bezel-highlight);
 }
 
@@ -124,4 +124,3 @@ main {
     margin-block: calc(0rem - var(--game-gap));
   }
 }
-

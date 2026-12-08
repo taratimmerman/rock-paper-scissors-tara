@@ -1,8 +1,4 @@
-import {
-  Health,
-  Match,
-  Participant,
-} from "../utils/dataObjectUtils";
+import { Health, Match, Participant } from "../utils/dataObjectUtils";
 import {
   DEFAULT_MATCH,
   DEFAULT_MATCH_NUMBER,
@@ -17,9 +13,7 @@ export class MatchState {
   private globalMatchNumber: number | null;
   private currentMatch: Match | null;
 
-  constructor(
-    private readonly gameStorage: IMatchStorage,
-  ) {
+  constructor(private readonly gameStorage: IMatchStorage) {
     this.globalMatchNumber = this.gameStorage.getGlobalMatchNumber();
     this.currentMatch = this.gameStorage.getMatch();
   }
@@ -76,10 +70,7 @@ export class MatchState {
   }
 
   hasData(): boolean {
-    return (
-      this.globalMatchNumber !== null ||
-      this.currentMatch !== null
-    );
+    return this.globalMatchNumber !== null || this.currentMatch !== null;
   }
 
   getHealth(participant: Participant): Health {

@@ -5,9 +5,7 @@ import { MAX_TARA_COUNT, PARTICIPANTS } from "../utils/dataUtils";
 export class TaraTracker {
   private readonly counts: Record<Participant, number>;
 
-  constructor(
-    private readonly storage: ITaraStorage,
-  ) {
+  constructor(private readonly storage: ITaraStorage) {
     this.counts = {
       player: this.storage.getTaraCount(PARTICIPANTS.PLAYER),
       computer: this.storage.getTaraCount(PARTICIPANTS.COMPUTER),

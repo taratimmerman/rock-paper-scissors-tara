@@ -1,7 +1,4 @@
-import {
-  AdaptiveComputer,
-  getComputerMoveWeights,
-} from "./AdaptiveComputer";
+import { AdaptiveComputer, getComputerMoveWeights } from "./AdaptiveComputer";
 import { MOVES } from "../dataUtils";
 import { ComputerContext } from "./IComputerBrain";
 import { Move } from "../dataObjectUtils";
@@ -110,23 +107,27 @@ describe("AdaptiveComputer", () => {
   test("uses equal random weights when there is no history", () => {
     const moves = simulateComputerChoices(createContext(), [0, 0.34, 0.67]);
 
-    expect(moves).toEqual([
-      MOVES.ROCK,
-      MOVES.PAPER,
-      MOVES.SCISSORS,
-    ]);
+    expect(moves).toEqual([MOVES.ROCK, MOVES.PAPER, MOVES.SCISSORS]);
   });
 
   test("counters the player's most common move", () => {
     jest.spyOn(Math, "random").mockReturnValue(0.5);
 
-    expect(computer.calculateNextMove(createContext({
-      mostCommonMove: { player: MOVES.ROCK, computer: null },
-    }))).toBe(MOVES.PAPER);
+    expect(
+      computer.calculateNextMove(
+        createContext({
+          mostCommonMove: { player: MOVES.ROCK, computer: null },
+        }),
+      ),
+    ).toBe(MOVES.PAPER);
 
-    expect(computer.calculateNextMove(createContext({
-      mostCommonMove: { player: MOVES.PAPER, computer: null },
-    }))).toBe(MOVES.SCISSORS);
+    expect(
+      computer.calculateNextMove(
+        createContext({
+          mostCommonMove: { player: MOVES.PAPER, computer: null },
+        }),
+      ),
+    ).toBe(MOVES.SCISSORS);
   });
 
   test("adapts when history changes", () => {
@@ -138,7 +139,9 @@ describe("AdaptiveComputer", () => {
     });
 
     expect(simulateComputerChoices(noPlayerHistory, [0])).toEqual([MOVES.ROCK]);
-    expect(simulateComputerChoices(changedHistory, [0.5])).toEqual([MOVES.PAPER]);
+    expect(simulateComputerChoices(changedHistory, [0.5])).toEqual([
+      MOVES.PAPER,
+    ]);
   });
 
   test("chooses only from standard moves when Tara is unavailable", () => {
@@ -153,10 +156,12 @@ describe("AdaptiveComputer", () => {
   test("weights Tara and chooses it when random hits its pool", () => {
     jest.spyOn(Math, "random").mockReturnValue(0.99);
 
-    const move = computer.calculateNextMove(createContext({
-      scores: { player: 5, computer: 0 },
-      taras: { player: 0, computer: 1 },
-    }));
+    const move = computer.calculateNextMove(
+      createContext({
+        scores: { player: 5, computer: 0 },
+        taras: { player: 0, computer: 1 },
+      }),
+    );
 
     expect(move).toBe(MOVES.TARA);
   });

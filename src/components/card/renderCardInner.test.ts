@@ -21,14 +21,18 @@ describe("renderCardInner", () => {
 
       const inner = container.querySelector(".card-inner");
       expect(inner?.classList.contains("is-flipped")).toBe(flipped);
-      expect(container.querySelector(`.card-back.${theme}-theme`)).not.toBeNull();
-      expect(container.querySelector(`.card-front.${theme}-theme`)).not.toBeNull();
-      expect(container.querySelector(".card-back-image")?.getAttribute("src")).toBe(
-        "/card-back.png",
-      );
-      expect(container.querySelector(".icon")?.getAttribute("aria-hidden")).toBe(
-        "true",
-      );
+      expect(
+        container.querySelector(`.card-back.${theme}-theme`),
+      ).not.toBeNull();
+      expect(
+        container.querySelector(`.card-front.${theme}-theme`),
+      ).not.toBeNull();
+      expect(
+        container.querySelector(".card-back-image")?.getAttribute("src"),
+      ).toBe("/card-back.png");
+      expect(
+        container.querySelector(".icon")?.getAttribute("aria-hidden"),
+      ).toBe("true");
       expect(container.querySelector(".label")?.textContent).toBe("Rock");
     },
   );

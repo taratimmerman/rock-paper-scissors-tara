@@ -146,7 +146,10 @@ describe("Controller", () => {
 
   test("displays zero when the stored player score is corrupted", () => {
     localStorage.setItem("playerScore", "not-a-number");
-    controller = new Controller(new Model(new LocalStorageGameStorage()), mockViews);
+    controller = new Controller(
+      new Model(new LocalStorageGameStorage()),
+      mockViews,
+    );
 
     // @ts-expect-error - accessing private for testing
     controller.updateStatsView();

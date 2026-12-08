@@ -51,8 +51,7 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
     // The reset control is conditional, so only the start control is required.
     this._startBtn = this._getElement<HTMLButtonElement>("start");
     this._resetBtn = document.getElementById("reset-game-state") as
-      | HTMLButtonElement
-      | undefined;
+      HTMLButtonElement | undefined;
     this._settingsBtn = this._getElement<HTMLButtonElement>("open-settings");
   }
 
@@ -165,8 +164,7 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
     // Re-render because conditional controls may need to be added or removed.
     this._startBtn = this._getElement<HTMLButtonElement>("start");
     this._resetBtn = document.getElementById("reset-game-state") as
-      | HTMLButtonElement
-      | undefined;
+      HTMLButtonElement | undefined;
     this._settingsBtn = this._getElement<HTMLButtonElement>("open-settings");
   }
 }

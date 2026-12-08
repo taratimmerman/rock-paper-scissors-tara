@@ -9,7 +9,9 @@ describe("ThemeSettings", () => {
     mockGameStorage = {
       getThemePreference: jest.fn(() => {
         const preference = localStorage.getItem("themePreference");
-        return preference === "light" || preference === "dark" || preference === "system"
+        return preference === "light" ||
+          preference === "dark" ||
+          preference === "system"
           ? preference
           : null;
       }),

@@ -1,9 +1,5 @@
 import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
-import {
-  MoveCount,
-  Participant,
-  StandardMove,
-} from "../utils/dataObjectUtils";
+import { MoveCount, Participant, StandardMove } from "../utils/dataObjectUtils";
 
 export function createMockGameStorage(): jest.Mocked<IGameStorage> {
   return {
@@ -13,10 +9,7 @@ export function createMockGameStorage(): jest.Mocked<IGameStorage> {
     setScore: jest.fn(),
     removeScore: jest.fn(),
     getTaraCount: jest.fn((participant: Participant) =>
-      parseInt(
-        localStorage.getItem(`${participant}TaraCount`) || "0",
-        10,
-      ),
+      parseInt(localStorage.getItem(`${participant}TaraCount`) || "0", 10),
     ),
     setTaraCount: jest.fn(),
     removeTaraCount: jest.fn(),

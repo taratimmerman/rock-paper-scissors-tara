@@ -82,10 +82,11 @@ describe("Model facade", () => {
     expect(model.getComputerMove()).toBe(MOVES.SCISSORS);
     expect(model.getRoundNumber()).toBe(3);
     expect(storage.setScore).toHaveBeenLastCalledWith(PARTICIPANTS.PLAYER, 3);
-    expect(storage.setMoveCounts).toHaveBeenCalledWith(
-      PARTICIPANTS.PLAYER,
-      { rock: 1, paper: 0, scissors: 0 },
-    );
+    expect(storage.setMoveCounts).toHaveBeenCalledWith(PARTICIPANTS.PLAYER, {
+      rock: 1,
+      paper: 0,
+      scissors: 0,
+    });
     expect(storage.setMatch).toHaveBeenCalledWith(
       expect.objectContaining({ matchRoundNumber: 3 }),
     );
@@ -205,17 +206,16 @@ describe("Model facade", () => {
     [80, 70, PARTICIPANTS.PLAYER],
     [70, 80, PARTICIPANTS.COMPUTER],
     [70, 70, "draw"],
-  ] as const)("forceMatchWinner resolves health %s vs %s to %s", (
-    playerHealth,
-    computerHealth,
-    expectedWinner,
-  ) => {
-    const model = new Model(createMockGameStorage());
-    model.setMatch({
-      ...DEFAULT_MATCH,
-      playerHealth,
-      computerHealth,
-    });
-    expect(model.forceMatchWinner()).toBe(expectedWinner);
-  });
+  ] as const)(
+    "forceMatchWinner resolves health %s vs %s to %s",
+    (playerHealth, computerHealth, expectedWinner) => {
+      const model = new Model(createMockGameStorage());
+      model.setMatch({
+        ...DEFAULT_MATCH,
+        playerHealth,
+        computerHealth,
+      });
+      expect(model.forceMatchWinner()).toBe(expectedWinner);
+    },
+  );
 });

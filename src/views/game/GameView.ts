@@ -2,7 +2,7 @@ import View from "../View";
 import { IGameView } from "./IGameView";
 
 export default class GameView extends View implements IGameView {
-  protected declare _parentElement: HTMLElement;
+  declare protected _parentElement: HTMLElement;
 
   private _ensureParentElement(): void {
     if (!this._parentElement || !document.body.contains(this._parentElement)) {
