@@ -978,7 +978,8 @@ parcelHelpers.export(exports, "DAMAGE_PER_TARA_LOSS", ()=>DAMAGE_PER_TARA_LOSS);
 parcelHelpers.export(exports, "DAMAGE_PER_TARA_TIE", ()=>DAMAGE_PER_TARA_TIE);
 parcelHelpers.export(exports, "DAMAGE_PER_TIE", ()=>DAMAGE_PER_TIE);
 parcelHelpers.export(exports, "DEFAULT_MATCH_NUMBER", ()=>DEFAULT_MATCH_NUMBER);
-parcelHelpers.export(exports, "MAX_PROGRESS", ()=>MAX_PROGRESS);
+parcelHelpers.export(exports, "MAX_MATCHES", ()=>MAX_MATCHES);
+parcelHelpers.export(exports, "MAX_ROUNDS", ()=>MAX_ROUNDS);
 parcelHelpers.export(exports, "MAX_TARA_COUNT", ()=>MAX_TARA_COUNT);
 parcelHelpers.export(exports, "DEFAULT_MATCH", ()=>DEFAULT_MATCH);
 parcelHelpers.export(exports, "HEALTH_KEYS", ()=>HEALTH_KEYS);
@@ -1091,7 +1092,8 @@ const DAMAGE_PER_TARA_LOSS = 70;
 const DAMAGE_PER_TARA_TIE = 20;
 const DAMAGE_PER_TIE = 10;
 const DEFAULT_MATCH_NUMBER = 1;
-const MAX_PROGRESS = 99;
+const MAX_MATCHES = 99;
+const MAX_ROUNDS = 99;
 const MAX_TARA_COUNT = 3;
 const DEFAULT_MATCH = {
     matchRoundNumber: INITIAL_ROUND_NUMBER,
@@ -1781,7 +1783,7 @@ class Controller {
         if (result !== "draw") this.model.incrementWinnerScore(result);
         this.updateStatsView();
         this.updateControlsView(true);
-        if (matchNumber >= (0, _dataUtils.MAX_PROGRESS)) {
+        if (matchNumber >= (0, _dataUtils.MAX_MATCHES)) {
             this.statusView.handleEvent({
                 type: "MATCH_LIMIT_REACHED"
             });
@@ -1801,7 +1803,7 @@ class Controller {
         }
         // --- MAYBE FORCE MATCH END ---
         const roundNumber = this.model.getRoundNumber();
-        if (roundNumber >= (0, _dataUtils.MAX_PROGRESS)) {
+        if (roundNumber >= (0, _dataUtils.MAX_ROUNDS)) {
             this.statusView.handleEvent({
                 type: "ROUND_LIMIT_REACHED"
             });
