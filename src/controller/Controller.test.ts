@@ -300,7 +300,9 @@ describe("Controller", () => {
       mockModel.getCalculatedComputerMove.mockImplementation(() => {
         throw error;
       });
-      const logError = jest.spyOn(console, "error").mockImplementation(() => {});
+      const logError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
       controller.initialize();
       const moveHandler =
         mockViews.controlsView.bindPlayerMove.mock.calls[0][0];
