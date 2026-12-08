@@ -40,10 +40,7 @@ export function determineWinner(
     : PARTICIPANTS.COMPUTER;
 }
 
-export function getDamageAmount(
-  isTie: boolean,
-  taraInPlay: boolean,
-): number {
+export function getDamageAmount(isTie: boolean, taraInPlay: boolean): number {
   if (isTie) {
     return taraInPlay ? DAMAGE_PER_TARA_TIE : DAMAGE_PER_TIE;
   }
@@ -51,7 +48,10 @@ export function getDamageAmount(
 }
 
 export function isStandardMove(value: unknown): value is StandardMove {
-  return typeof value === "string" && STANDARD_MOVE_NAMES.includes(value as StandardMove);
+  return (
+    typeof value === "string" &&
+    STANDARD_MOVE_NAMES.includes(value as StandardMove)
+  );
 }
 
 export function determineMostCommonMove(

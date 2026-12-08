@@ -33,8 +33,9 @@ describe("ArenaView", () => {
       const content = arenaContainer.querySelector(".arena-content");
       expect(content?.hasAttribute("inert")).toBe(true);
       expect(content?.querySelectorAll(".arena-idle-slot")).toHaveLength(2);
-      expect(content?.querySelector("#move-reveal")?.getAttribute("aria-hidden"))
-        .toBe("true");
+      expect(
+        content?.querySelector("#move-reveal")?.getAttribute("aria-hidden"),
+      ).toBe("true");
       expect(content?.querySelector(".vs-label")?.textContent).toBe("VS");
       expect(content?.querySelector("#announcement-container")).toBeNull();
     });

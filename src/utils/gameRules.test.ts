@@ -93,9 +93,9 @@ describe("gameRules", () => {
 
   describe("determineMostCommonMove", () => {
     test("returns the unique most common move", () => {
-      expect(
-        determineMostCommonMove({ rock: 3, paper: 1, scissors: 1 }),
-      ).toBe(MOVES.ROCK);
+      expect(determineMostCommonMove({ rock: 3, paper: 1, scissors: 1 })).toBe(
+        MOVES.ROCK,
+      );
     });
 
     test("returns null for a tie between two moves", () => {

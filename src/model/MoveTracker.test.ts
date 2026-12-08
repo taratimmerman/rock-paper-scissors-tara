@@ -1,8 +1,5 @@
 import { IMoveStatsStorage } from "../storage/IGameStorage";
-import {
-  MOVES,
-  PARTICIPANTS,
-} from "../utils/dataUtils";
+import { MOVES, PARTICIPANTS } from "../utils/dataUtils";
 import { MoveTracker } from "./MoveTracker";
 
 describe("MoveTracker", () => {
@@ -15,9 +12,7 @@ describe("MoveTracker", () => {
     }),
     getMoveCounts: jest.fn((participant) => {
       const raw = localStorage.getItem(`${participant}MoveCounts`);
-      return raw
-        ? JSON.parse(raw)
-        : { rock: 0, paper: 0, scissors: 0 };
+      return raw ? JSON.parse(raw) : { rock: 0, paper: 0, scissors: 0 };
     }),
     setMostCommonMove: jest.fn((participant, move) => {
       if (move) {
@@ -27,7 +22,10 @@ describe("MoveTracker", () => {
       }
     }),
     setMoveCounts: jest.fn((participant, moveCounts) => {
-      localStorage.setItem(`${participant}MoveCounts`, JSON.stringify(moveCounts));
+      localStorage.setItem(
+        `${participant}MoveCounts`,
+        JSON.stringify(moveCounts),
+      );
     }),
     removeMostCommonMove: jest.fn((participant) => {
       localStorage.removeItem(`${participant}MostCommonMove`);
@@ -76,10 +74,11 @@ describe("MoveTracker", () => {
 
     tracker.register(PARTICIPANTS.PLAYER, MOVES.ROCK);
 
-    expect(storage.setMoveCounts).toHaveBeenCalledWith(
-      PARTICIPANTS.PLAYER,
-      { rock: 1, paper: 0, scissors: 0 },
-    );
+    expect(storage.setMoveCounts).toHaveBeenCalledWith(PARTICIPANTS.PLAYER, {
+      rock: 1,
+      paper: 0,
+      scissors: 0,
+    });
   });
 
   test("showMostCommonMove is true when either participant has a most common move", () => {
@@ -109,11 +108,14 @@ describe("MoveTracker", () => {
 
   test("loads persisted counts and most common moves", () => {
     const storage = createMockStorage();
-    localStorage.setItem("playerMoveCounts", JSON.stringify({
-      rock: 2,
-      paper: 1,
-      scissors: 0,
-    }));
+    localStorage.setItem(
+      "playerMoveCounts",
+      JSON.stringify({
+        rock: 2,
+        paper: 1,
+        scissors: 0,
+      }),
+    );
     localStorage.setItem("playerMostCommonMove", MOVES.ROCK);
 
     const tracker = new MoveTracker(storage);

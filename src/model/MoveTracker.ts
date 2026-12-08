@@ -50,10 +50,7 @@ export class MoveTracker {
 
     this.moveCounts[participant][move] =
       (this.moveCounts[participant][move] || 0) + 1;
-    this.storage.setMoveCounts(
-      participant,
-      this.moveCounts[participant],
-    );
+    this.storage.setMoveCounts(participant, this.moveCounts[participant]);
 
     const moveCounts = this.moveCounts[participant];
     this.updateMostCommonMove(participant, moveCounts);
@@ -64,10 +61,7 @@ export class MoveTracker {
   }
 
   setMostCommonMove(participant: Participant): void {
-    this.updateMostCommonMove(
-      participant,
-      this.moveCounts[participant],
-    );
+    this.updateMostCommonMove(participant, this.moveCounts[participant]);
   }
 
   showMostCommonMove(): boolean {

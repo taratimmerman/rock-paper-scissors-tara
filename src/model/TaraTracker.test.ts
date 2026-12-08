@@ -39,17 +39,14 @@ describe("TaraTracker", () => {
   test("counts persist between tracker instances", () => {
     const storage = createMockStorage();
     const counts = { player: 0, computer: 0 };
-    storage.getTaraCount.mockImplementation((participant) =>
-      counts[participant],
+    storage.getTaraCount.mockImplementation(
+      (participant) => counts[participant],
     );
     storage.setTaraCount.mockImplementation((participant, count) => {
       counts[participant] = count;
     });
 
-    new TaraTracker(storage).set(
-      PARTICIPANTS.COMPUTER,
-      1,
-    );
+    new TaraTracker(storage).set(PARTICIPANTS.COMPUTER, 1);
     const reloadedTracker = new TaraTracker(storage);
 
     expect(reloadedTracker.get(PARTICIPANTS.COMPUTER)).toBe(1);

@@ -5,9 +5,12 @@
   "scripts": {
     "build": "npx parcel build public/index.html --dist-dir dist --public-url /rock-paper-scissors-tara/",
     "start": "npx parcel serve public/index.html --open",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint": "eslint 'src/**/*.ts'",
     "lint:fix": "eslint 'src/**/*.ts' --fix",
     "test": "jest",
+    "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug"
@@ -31,6 +34,7 @@
     "jest-environment-jsdom": "^30.3.0",
     "jest-localstorage-mock": "^2.4.26",
     "parcel": "^2.16.3",
+    "prettier": "^3.10.2",
     "svgo": "^3.3.2",
     "ts-jest": "^29.3.2",
     "typescript": "^5.8.3",
