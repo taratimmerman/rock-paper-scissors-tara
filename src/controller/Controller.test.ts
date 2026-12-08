@@ -9,7 +9,7 @@ import { IGameView } from "../views/game/IGameView";
 import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
-import { MOVES } from "../utils/dataUtils";
+import { MAX_MATCHES, MAX_ROUNDS, MOVES } from "../utils/dataUtils";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import { Model } from "../model/Model";
 
@@ -167,6 +167,10 @@ describe("Controller", () => {
       controller.endRound();
 
       expect(mockModel.getMatchWinner).toHaveBeenCalled();
+      expect(mockViews.arenaView.playMatchResult).toHaveBeenCalledWith(
+        "player",
+        false,
+      );
       expect(mockModel.incrementWinnerScore).toHaveBeenCalledWith("player");
 
       expect(mockViews.statsView.update).toHaveBeenCalled();
@@ -177,6 +181,19 @@ describe("Controller", () => {
         }),
       );
       expect(mockModel.setMatch).toHaveBeenCalledWith(null);
+    });
+
+    test("passes the double-KO flag to playMatchResult", () => {
+      mockModel.isMatchOver.mockReturnValue(true);
+      mockModel.isDoubleKO.mockReturnValue(true);
+
+      // @ts-expect-error - accessing private for testing
+      controller.endRound();
+
+      expect(mockViews.arenaView.playMatchResult).toHaveBeenCalledWith(
+        "player",
+        true,
+      );
     });
 
     test("increments round and handles next round if match continues", () => {
@@ -194,7 +211,7 @@ describe("Controller", () => {
     });
 
     test("forces a match winner when the round limit is reached", () => {
-      mockModel.getRoundNumber.mockReturnValue(99);
+      mockModel.getRoundNumber.mockReturnValue(MAX_ROUNDS);
       mockModel.isMatchOver.mockReturnValue(false);
 
       // @ts-expect-error - accessing private for testing
@@ -214,7 +231,7 @@ describe("Controller", () => {
     });
 
     test("does not increment a score when the forced match result is a draw", () => {
-      mockModel.getRoundNumber.mockReturnValue(99);
+      mockModel.getRoundNumber.mockReturnValue(MAX_ROUNDS);
       mockModel.isMatchOver.mockReturnValue(false);
       mockModel.forceMatchWinner.mockReturnValue("draw");
 
@@ -222,6 +239,10 @@ describe("Controller", () => {
       controller.endRound();
 
       expect(mockModel.forceMatchWinner).toHaveBeenCalled();
+      expect(mockViews.arenaView.playMatchResult).toHaveBeenCalledWith(
+        "draw",
+        false,
+      );
       expect(mockModel.incrementWinnerScore).not.toHaveBeenCalled();
       expect(mockViews.controlsView.render).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -233,7 +254,7 @@ describe("Controller", () => {
 
     test("announces game over and resets the model after the final match", async () => {
       mockModel.isMatchOver.mockReturnValue(true);
-      mockModel.getMatchNumber.mockReturnValue(99);
+      mockModel.getMatchNumber.mockReturnValue(MAX_MATCHES);
 
       await (
         controller as unknown as { endRound: () => Promise<void> }
