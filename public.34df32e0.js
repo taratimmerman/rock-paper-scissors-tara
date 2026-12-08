@@ -1206,7 +1206,9 @@ class AdaptiveComputer {
         return this.chooseWeightedRandomMove(availableMoves, weights);
     }
     chooseWeightedRandomMove(moves, weights) {
-        const weightedPool = moves.flatMap((move)=>Array(weights[move]).fill(move));
+        const weightedPool = moves.flatMap((move)=>Array.from({
+                length: weights[move]
+            }, ()=>move));
         const randomIndex = Math.floor(Math.random() * weightedPool.length);
         return weightedPool[randomIndex];
     }
@@ -1714,6 +1716,7 @@ var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "Controller", ()=>Controller);
 var _dataUtils = require("../utils/dataUtils");
+var _delay = require("../utils/delay");
 class Controller {
     model;
     arenaView;
@@ -1814,9 +1817,8 @@ class Controller {
         // --- NEXT ROUND ---
         this.model.increaseRoundNumber();
         this.updateStatsView();
-        setTimeout(()=>{
-            this.handleNextRound();
-        }, 250);
+        await (0, _delay.delay)((0, _delay.NEXT_ROUND_DELAY_MS));
+        await this.handleNextRound();
     }
     async handleNextRound() {
         this.statusView.handleEvent({
@@ -1831,7 +1833,7 @@ class Controller {
             type: "CHOOSE"
         });
     }
-    async resetGameState() {
+    resetGameState() {
         this.model.resetGame();
         this.menuView.updateMenu({
             isMatchActive: false,
@@ -1859,14 +1861,19 @@ class Controller {
         this.systemThemeQuery.addEventListener("change", this.handleSystemThemeChange);
     }
     bindMenuActions() {
-        this.menuView.bindStartMatch(()=>this.startGame());
-        this.menuView.bindResetGame(()=>void this.resetGameState());
+        this.menuView.bindStartMatch(this.bindAsyncHandler(()=>this.startGame()));
+        this.menuView.bindResetGame(()=>this.resetGameState());
         this.menuView.bindSettings(()=>this.menuView.openSettings());
         this.menuView.bindThemePreference((theme)=>{
             this.model.setThemePreference(theme);
             this.applyTheme(theme);
             this.menuView.updateThemePreference(theme);
         });
+    }
+    bindAsyncHandler(handler) {
+        return (...args)=>{
+            handler(...args).catch((error)=>console.error(error));
+        };
     }
     async handlePlayerMove(move) {
         this.statusView.handleEvent({
@@ -1897,7 +1904,7 @@ class Controller {
         // 3. Resolve the round once all drama and delays are finished
         await this.endRound();
     }
-    async initialize() {
+    initialize() {
         const isMatchActive = this.model.isMatchActive();
         const themePreference = this.model.getThemePreference();
         this.applyTheme(themePreference);
@@ -1919,13 +1926,25 @@ class Controller {
         this.controlsView.toggleVisibility(false);
         this.menuView.toggleMenuVisibility(true);
         this.bindMenuActions();
-        this.controlsView.bindPlayerMove((move)=>this.handlePlayerMove(move));
-        this.controlsView.bindStartNewMatch(()=>this.startGame());
+        this.controlsView.bindPlayerMove(this.bindAsyncHandler((move)=>this.handlePlayerMove(move)));
+        this.controlsView.bindStartNewMatch(this.bindAsyncHandler(()=>this.startGame()));
         this.controlsView.bindGoHome(()=>window.location.reload());
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"fs8YJ":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/delay":"18l6m","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"18l6m":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "NEXT_ROUND_DELAY_MS", ()=>NEXT_ROUND_DELAY_MS);
+parcelHelpers.export(exports, "delay", ()=>delay);
+const NEXT_ROUND_DELAY_MS = 250;
+function delay(milliseconds) {
+    return new Promise((resolve)=>{
+        setTimeout(resolve, milliseconds);
+    });
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"fs8YJ":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 const CLOSE_ANIMATION_MS = 180;
