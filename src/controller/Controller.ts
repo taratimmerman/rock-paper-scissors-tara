@@ -14,6 +14,7 @@ import {
   PARTICIPANTS,
   PLAYER_MOVES_DATA,
 } from "../utils/dataUtils";
+import { delay, NEXT_ROUND_DELAY_MS } from "../utils/delay";
 
 export class Controller {
   private model: IModel;
@@ -141,9 +142,8 @@ export class Controller {
     this.model.increaseRoundNumber();
     this.updateStatsView();
 
-    setTimeout(() => {
-      this.handleNextRound();
-    }, 250);
+    await delay(NEXT_ROUND_DELAY_MS);
+    await this.handleNextRound();
   }
 
   private async handleNextRound(): Promise<void> {
@@ -159,7 +159,7 @@ export class Controller {
     this.statusView.handleEvent({ type: "CHOOSE" });
   }
 
-  async resetGameState(): Promise<void> {
+  resetGameState(): void {
     this.model.resetGame();
 
     this.menuView.updateMenu({
@@ -210,14 +210,22 @@ export class Controller {
   }
 
   private bindMenuActions(): void {
-    this.menuView.bindStartMatch(() => this.startGame());
-    this.menuView.bindResetGame(() => void this.resetGameState());
+    this.menuView.bindStartMatch(this.bindAsyncHandler(() => this.startGame()));
+    this.menuView.bindResetGame(() => this.resetGameState());
     this.menuView.bindSettings(() => this.menuView.openSettings());
     this.menuView.bindThemePreference((theme) => {
       this.model.setThemePreference(theme);
       this.applyTheme(theme);
       this.menuView.updateThemePreference(theme);
     });
+  }
+
+  private bindAsyncHandler<Args extends unknown[]>(
+    handler: (...args: Args) => Promise<void>,
+  ): (...args: Args) => void {
+    return (...args) => {
+      void handler(...args).catch((error: unknown) => console.error(error));
+    };
   }
 
   async handlePlayerMove(move: Move): Promise<void> {
@@ -264,7 +272,7 @@ export class Controller {
     await this.endRound();
   }
 
-  async initialize(): Promise<void> {
+  initialize(): void {
     const isMatchActive = this.model.isMatchActive();
     const themePreference = this.model.getThemePreference();
     this.applyTheme(themePreference);
@@ -286,8 +294,12 @@ export class Controller {
     this.menuView.toggleMenuVisibility(true);
 
     this.bindMenuActions();
-    this.controlsView.bindPlayerMove((move) => this.handlePlayerMove(move));
-    this.controlsView.bindStartNewMatch(() => this.startGame());
+    this.controlsView.bindPlayerMove(
+      this.bindAsyncHandler((move) => this.handlePlayerMove(move)),
+    );
+    this.controlsView.bindStartNewMatch(
+      this.bindAsyncHandler(() => this.startGame()),
+    );
     this.controlsView.bindGoHome(() => window.location.reload());
   }
 }

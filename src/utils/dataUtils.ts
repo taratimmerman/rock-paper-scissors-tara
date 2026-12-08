@@ -121,8 +121,8 @@ export const MOVES = Object.fromEntries(
  * MOVE_DATA: Array of objects used by the core game logic (name/beats).
  */
 export const MOVE_DATA = DB_VALUES.map((entry) => ({
-  name: entry.id as Move,
-  beats: entry.beats as readonly Move[],
+  name: entry.id,
+  beats: entry.beats,
 }));
 
 // All Move Lists and Maps
@@ -149,7 +149,7 @@ export const STANDARD_MOVE_DATA_MAP: ReadonlyMap<StandardMove, MoveData> =
  * It maps the database structure to the specific data needed by the UI.
  */
 export const PLAYER_MOVES_DATA = DB_VALUES.map((entry) => ({
-  id: entry.id as Move,
+  id: entry.id,
   text: entry.text,
   icon: entry.icon,
 }));
