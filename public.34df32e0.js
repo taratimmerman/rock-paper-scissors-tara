@@ -1839,7 +1839,6 @@ class Controller {
             isMatchActive: false,
             hasDataToReset: this.model.hasDataToReset()
         });
-        this.bindMenuActions();
         this.resetArenaVisuals();
         this.controlsView.toggleVisibility(false);
     }
@@ -2647,15 +2646,37 @@ var _view = require("../View");
 var _viewDefault = parcelHelpers.interopDefault(_view);
 class MenuView extends (0, _viewDefault.default) {
     modal;
-    // Cache the specific buttons
-    _startBtn;
-    _resetBtn;
-    _settingsBtn;
+    _startMatchHandler;
+    _resetGameHandler;
+    _settingsHandler;
     _themePreferenceHandler;
+    _clickListenerParent;
     constructor(modal){
         super();
         this.modal = modal;
     }
+    _handleMenuClick = (event)=>{
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest("button");
+        if (!button || !this._parentElement.contains(button)) return;
+        switch(button.id){
+            case "start":
+                if (!this._startMatchHandler) return;
+                event.preventDefault();
+                this._startMatchHandler();
+                break;
+            case "reset-game-state":
+                if (!this._resetGameHandler) return;
+                event.preventDefault();
+                this._showResetConfirmation(this._resetGameHandler);
+                break;
+            case "open-settings":
+                if (!this._settingsHandler) return;
+                event.preventDefault();
+                this._settingsHandler();
+                break;
+        }
+    };
     _generateMarkup() {
         const startText = this._data.isMatchActive ? "Continue Match" : "Start Match";
         return `
@@ -2672,32 +2693,29 @@ class MenuView extends (0, _viewDefault.default) {
     _ensureParentElement() {
         if (!this._parentElement || !document.body.contains(this._parentElement)) this._parentElement = this._getElement("main-menu");
     }
+    _ensureClickListener() {
+        this._ensureParentElement();
+        if (this._clickListenerParent === this._parentElement) return;
+        this._clickListenerParent?.removeEventListener("click", this._handleMenuClick);
+        this._parentElement.addEventListener("click", this._handleMenuClick);
+        this._clickListenerParent = this._parentElement;
+    }
     render(data) {
         this._ensureParentElement();
+        this._ensureClickListener();
         super.render(data);
-        // The reset control is conditional, so only the start control is required.
-        this._startBtn = this._getElement("start");
-        this._resetBtn = document.getElementById("reset-game-state");
-        this._settingsBtn = this._getElement("open-settings");
     }
-    // ===== Event Bindings (Much more efficient now) =====
     bindStartMatch(handler) {
-        this._startBtn?.addEventListener("click", (e)=>{
-            e.preventDefault();
-            handler();
-        });
+        this._startMatchHandler = handler;
+        this._ensureClickListener();
     }
     bindResetGame(handler) {
-        this._resetBtn?.addEventListener("click", (e)=>{
-            e.preventDefault();
-            this._showResetConfirmation(handler);
-        });
+        this._resetGameHandler = handler;
+        this._ensureClickListener();
     }
     bindSettings(handler) {
-        this._settingsBtn?.addEventListener("click", (event)=>{
-            event.preventDefault();
-            handler();
-        });
+        this._settingsHandler = handler;
+        this._ensureClickListener();
     }
     bindThemePreference(handler) {
         this._themePreferenceHandler = handler;
@@ -2778,15 +2796,13 @@ class MenuView extends (0, _viewDefault.default) {
         this._toggleVisibility(this._parentElement, show);
     }
     updateMenu(data) {
+        this._ensureParentElement();
+        this._ensureClickListener();
         this._data = {
             ...this._data,
             ...data
         };
         super.render(this._data);
-        // Re-render because conditional controls may need to be added or removed.
-        this._startBtn = this._getElement("start");
-        this._resetBtn = document.getElementById("reset-game-state");
-        this._settingsBtn = this._getElement("open-settings");
     }
 }
 exports.default = MenuView;
