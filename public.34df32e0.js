@@ -2531,11 +2531,13 @@ var _imageUtils = require("../../utils/imageUtils");
 var _renderCardInner = require("../../components/card/renderCardInner");
 class ControlsView extends (0, _viewDefault.default) {
     _moveHandler;
+    _startNewMatchHandler;
+    _goHomeHandler;
+    _clickListenerParent;
     _isFaceUp = false;
     render(data) {
-        this._parentElement = this._getElement("game-controls");
+        this._ensureClickListener();
         super.render(data);
-        this._setupListeners();
     }
     /**
      * Orchestrates the 3D flip for all choice cards.
@@ -2582,39 +2584,51 @@ class ControlsView extends (0, _viewDefault.default) {
         }).join("")}
       </div>`;
     }
-    toggleVisibility(show) {
-        if (!this._parentElement) this._parentElement = this._getElement("game-controls");
-        this._toggleVisibility(this._parentElement, show);
-    }
     bindPlayerMove(handler) {
         this._moveHandler = handler;
+        this._ensureClickListener();
     }
-    /**
-     * Uses event delegation to ensure the listener survives re-renders.
-     */ bindStartNewMatch(handler) {
-        this._parentElement.addEventListener("click", (e)=>{
-            const btn = e.target.closest("#play-again");
-            if (btn) handler();
-        });
+    bindStartNewMatch(handler) {
+        this._startNewMatchHandler = handler;
+        this._ensureClickListener();
     }
     bindGoHome(handler) {
-        this._parentElement.addEventListener("click", (e)=>{
-            const btn = e.target.closest("#go-home");
-            if (btn) handler();
-        });
+        this._goHomeHandler = handler;
+        this._ensureClickListener();
     }
-    _setupListeners() {
-        this._parentElement.onclick = (e)=>{
-            const target = e.target;
-            // Prevent interaction if cards are face-down or match is over
-            if (!this._isFaceUp) return;
-            const moveBtn = target.closest(".card-button");
-            if (moveBtn && !moveBtn.disabled && this._moveHandler) {
-                moveBtn.classList.add("is-hidden");
-                moveBtn.disabled = true;
-                this._moveHandler(moveBtn.id);
-            }
-        };
+    _ensureParentElement() {
+        if (!this._parentElement || !document.body.contains(this._parentElement)) this._parentElement = this._getElement("game-controls");
+    }
+    _ensureClickListener() {
+        this._ensureParentElement();
+        if (this._clickListenerParent === this._parentElement) return;
+        this._clickListenerParent?.removeEventListener("click", this._handleClick);
+        this._parentElement.addEventListener("click", this._handleClick);
+        this._clickListenerParent = this._parentElement;
+    }
+    _handleClick = (event)=>{
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest("button");
+        if (!button || !this._parentElement.contains(button)) return;
+        switch(button.id){
+            case "play-again":
+                this._startNewMatchHandler?.();
+                return;
+            case "go-home":
+                this._goHomeHandler?.();
+                return;
+        }
+        if (!this._isFaceUp) return;
+        const moveButton = button.closest(".card-button");
+        if (moveButton instanceof HTMLButtonElement && !moveButton.disabled && this._moveHandler) {
+            moveButton.classList.add("is-hidden");
+            moveButton.disabled = true;
+            this._moveHandler(moveButton.id);
+        }
+    };
+    toggleVisibility(show) {
+        this._ensureParentElement();
+        this._toggleVisibility(this._parentElement, show);
     }
 }
 exports.default = ControlsView;
