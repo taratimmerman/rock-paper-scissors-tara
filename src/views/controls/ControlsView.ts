@@ -11,12 +11,14 @@ export default class ControlsView
 {
   declare protected _parentElement: HTMLElement;
   private _moveHandler?: (move: Move) => void;
+  private _startNewMatchHandler?: () => void;
+  private _goHomeHandler?: () => void;
+  private _clickListenerParent?: HTMLElement;
   private _isFaceUp: boolean = false;
 
   public render(data: ControlsViewData): void {
-    this._parentElement = this._getElement<HTMLElement>("game-controls");
+    this._ensureClickListener();
     super.render(data);
-    this._setupListeners();
   }
 
   /**
@@ -81,47 +83,68 @@ export default class ControlsView
       </div>`;
   }
 
-  public toggleVisibility(show: boolean): void {
-    if (!this._parentElement) {
-      this._parentElement = this._getElement<HTMLElement>("game-controls");
-    }
-    this._toggleVisibility(this._parentElement, show);
-  }
-
   public bindPlayerMove(handler: (move: Move) => void): void {
     this._moveHandler = handler;
+    this._ensureClickListener();
   }
 
-  /**
-   * Uses event delegation to ensure the listener survives re-renders.
-   */
   public bindStartNewMatch(handler: () => void): void {
-    this._parentElement.addEventListener("click", (e) => {
-      const btn = (e.target as HTMLElement).closest("#play-again");
-      if (btn) handler();
-    });
+    this._startNewMatchHandler = handler;
+    this._ensureClickListener();
   }
 
   public bindGoHome(handler: () => void): void {
-    this._parentElement.addEventListener("click", (e) => {
-      const btn = (e.target as HTMLElement).closest("#go-home");
-      if (btn) handler();
-    });
+    this._goHomeHandler = handler;
+    this._ensureClickListener();
   }
 
-  private _setupListeners(): void {
-    this._parentElement.onclick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
+  private _ensureParentElement(): void {
+    if (!this._parentElement || !document.body.contains(this._parentElement)) {
+      this._parentElement = this._getElement<HTMLElement>("game-controls");
+    }
+  }
 
-      // Prevent interaction if cards are face-down or match is over
-      if (!this._isFaceUp) return;
+  private _ensureClickListener(): void {
+    this._ensureParentElement();
 
-      const moveBtn = target.closest(".card-button") as HTMLButtonElement;
-      if (moveBtn && !moveBtn.disabled && this._moveHandler) {
-        moveBtn.classList.add("is-hidden");
-        moveBtn.disabled = true;
-        this._moveHandler(moveBtn.id as Move);
-      }
-    };
+    if (this._clickListenerParent === this._parentElement) return;
+
+    this._clickListenerParent?.removeEventListener("click", this._handleClick);
+    this._parentElement.addEventListener("click", this._handleClick);
+    this._clickListenerParent = this._parentElement;
+  }
+
+  private _handleClick = (event: MouseEvent): void => {
+    if (!(event.target instanceof Element)) return;
+
+    const button = event.target.closest("button");
+    if (!button || !this._parentElement.contains(button)) return;
+
+    switch (button.id) {
+      case "play-again":
+        this._startNewMatchHandler?.();
+        return;
+      case "go-home":
+        this._goHomeHandler?.();
+        return;
+    }
+
+    if (!this._isFaceUp) return;
+
+    const moveButton = button.closest(".card-button");
+    if (
+      moveButton instanceof HTMLButtonElement &&
+      !moveButton.disabled &&
+      this._moveHandler
+    ) {
+      moveButton.classList.add("is-hidden");
+      moveButton.disabled = true;
+      this._moveHandler(moveButton.id as Move);
+    }
+  };
+
+  public toggleVisibility(show: boolean): void {
+    this._ensureParentElement();
+    this._toggleVisibility(this._parentElement, show);
   }
 }

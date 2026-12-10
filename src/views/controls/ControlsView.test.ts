@@ -235,6 +235,81 @@ describe("ControlsView", () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  test("supports binding all actions before the first render", async () => {
+    const moveHandler = jest.fn();
+    const startNewMatchHandler = jest.fn();
+    const goHomeHandler = jest.fn();
+    view.bindPlayerMove(moveHandler);
+    view.bindStartNewMatch(startNewMatchHandler);
+    view.bindGoHome(goHomeHandler);
+
+    view.render({
+      playerMove: null,
+      isMatchOver: false,
+      taraIsEnabled: true,
+      moves: mockMoves,
+    });
+
+    await view.flipAll(true);
+    document.getElementById(MOVES.ROCK)?.click();
+    expect(moveHandler).toHaveBeenCalledTimes(1);
+    expect(moveHandler).toHaveBeenCalledWith(MOVES.ROCK);
+
+    view.render({
+      playerMove: MOVES.ROCK,
+      isMatchOver: true,
+      taraIsEnabled: true,
+      moves: mockMoves,
+    });
+    document.getElementById("play-again")?.click();
+    document.getElementById("go-home")?.click();
+
+    expect(startNewMatchHandler).toHaveBeenCalledTimes(1);
+    expect(goHomeHandler).toHaveBeenCalledTimes(1);
+  });
+
+  test("re-binding actions replaces handlers without duplicate calls", async () => {
+    const previousMoveHandler = jest.fn();
+    const previousStartNewMatchHandler = jest.fn();
+    const previousGoHomeHandler = jest.fn();
+    const moveHandler = jest.fn();
+    const startNewMatchHandler = jest.fn();
+    const goHomeHandler = jest.fn();
+
+    view.bindPlayerMove(previousMoveHandler);
+    view.bindStartNewMatch(previousStartNewMatchHandler);
+    view.bindGoHome(previousGoHomeHandler);
+    view.bindPlayerMove(moveHandler);
+    view.bindStartNewMatch(startNewMatchHandler);
+    view.bindGoHome(goHomeHandler);
+
+    view.render({
+      playerMove: null,
+      isMatchOver: false,
+      taraIsEnabled: true,
+      moves: mockMoves,
+    });
+
+    await view.flipAll(true);
+    document.getElementById(MOVES.ROCK)?.click();
+    expect(previousMoveHandler).not.toHaveBeenCalled();
+    expect(moveHandler).toHaveBeenCalledTimes(1);
+
+    view.render({
+      playerMove: MOVES.ROCK,
+      isMatchOver: true,
+      taraIsEnabled: true,
+      moves: mockMoves,
+    });
+    document.getElementById("play-again")?.click();
+    document.getElementById("go-home")?.click();
+
+    expect(previousStartNewMatchHandler).not.toHaveBeenCalled();
+    expect(previousGoHomeHandler).not.toHaveBeenCalled();
+    expect(startNewMatchHandler).toHaveBeenCalledTimes(1);
+    expect(goHomeHandler).toHaveBeenCalledTimes(1);
+  });
+
   // ===== RE-RENDERING / DOM DIFFING =====
 
   test("maintains flipped state in markup across multiple renders", async () => {
