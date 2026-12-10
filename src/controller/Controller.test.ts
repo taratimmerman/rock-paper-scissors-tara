@@ -316,7 +316,8 @@ describe("Controller", () => {
   });
 
   describe("resetGameState", () => {
-    test("completely wipes model data and refreshes all views", () => {
+    test("completely wipes model data without rebinding menu actions", () => {
+      controller.initialize();
       controller.resetGameState();
 
       expect(mockModel.resetGame).toHaveBeenCalled();
@@ -325,6 +326,7 @@ describe("Controller", () => {
       expect(mockViews.controlsView.toggleVisibility).toHaveBeenCalledWith(
         false,
       );
+      expect(mockViews.menuView.bindStartMatch).toHaveBeenCalledTimes(1);
     });
   });
 

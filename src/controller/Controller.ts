@@ -166,7 +166,6 @@ export class Controller {
       isMatchActive: false,
       hasDataToReset: this.model.hasDataToReset(),
     });
-    this.bindMenuActions();
 
     this.resetArenaVisuals();
     this.controlsView.toggleVisibility(false);

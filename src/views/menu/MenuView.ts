@@ -6,16 +6,41 @@ import { ThemePreference } from "../../storage/IGameStorage";
 export default class MenuView extends View<MenuViewData> implements IMenuView {
   declare protected _parentElement: HTMLElement;
   private readonly modal: IModal;
-  // Cache the specific buttons
-  private _startBtn?: HTMLButtonElement;
-  private _resetBtn?: HTMLButtonElement;
-  private _settingsBtn?: HTMLButtonElement;
+  private _startMatchHandler?: () => void;
+  private _resetGameHandler?: () => void;
+  private _settingsHandler?: () => void;
   private _themePreferenceHandler?: (theme: ThemePreference) => void;
+  private _clickListenerParent?: HTMLElement;
 
   constructor(modal: IModal) {
     super();
     this.modal = modal;
   }
+
+  private _handleMenuClick = (event: MouseEvent): void => {
+    if (!(event.target instanceof Element)) return;
+
+    const button = event.target.closest("button");
+    if (!button || !this._parentElement.contains(button)) return;
+
+    switch (button.id) {
+      case "start":
+        if (!this._startMatchHandler) return;
+        event.preventDefault();
+        this._startMatchHandler();
+        break;
+      case "reset-game-state":
+        if (!this._resetGameHandler) return;
+        event.preventDefault();
+        this._showResetConfirmation(this._resetGameHandler);
+        break;
+      case "open-settings":
+        if (!this._settingsHandler) return;
+        event.preventDefault();
+        this._settingsHandler();
+        break;
+    }
+  };
 
   protected _generateMarkup(): string {
     const startText = this._data.isMatchActive
@@ -44,38 +69,38 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
     }
   }
 
-  public render(data: MenuViewData): void {
+  private _ensureClickListener(): void {
     this._ensureParentElement();
-    super.render(data);
 
-    // The reset control is conditional, so only the start control is required.
-    this._startBtn = this._getElement<HTMLButtonElement>("start");
-    this._resetBtn = document.getElementById("reset-game-state") as
-      HTMLButtonElement | undefined;
-    this._settingsBtn = this._getElement<HTMLButtonElement>("open-settings");
+    if (this._clickListenerParent === this._parentElement) return;
+
+    this._clickListenerParent?.removeEventListener(
+      "click",
+      this._handleMenuClick,
+    );
+    this._parentElement.addEventListener("click", this._handleMenuClick);
+    this._clickListenerParent = this._parentElement;
   }
 
-  // ===== Event Bindings (Much more efficient now) =====
+  public render(data: MenuViewData): void {
+    this._ensureParentElement();
+    this._ensureClickListener();
+    super.render(data);
+  }
 
   public bindStartMatch(handler: () => void): void {
-    this._startBtn?.addEventListener("click", (e) => {
-      e.preventDefault();
-      handler();
-    });
+    this._startMatchHandler = handler;
+    this._ensureClickListener();
   }
 
   public bindResetGame(handler: () => void): void {
-    this._resetBtn?.addEventListener("click", (e) => {
-      e.preventDefault();
-      this._showResetConfirmation(handler);
-    });
+    this._resetGameHandler = handler;
+    this._ensureClickListener();
   }
 
   public bindSettings(handler: () => void): void {
-    this._settingsBtn?.addEventListener("click", (event) => {
-      event.preventDefault();
-      handler();
-    });
+    this._settingsHandler = handler;
+    this._ensureClickListener();
   }
 
   public bindThemePreference(handler: (theme: ThemePreference) => void): void {
@@ -158,13 +183,9 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
   }
 
   public updateMenu(data: Partial<MenuViewData>): void {
+    this._ensureParentElement();
+    this._ensureClickListener();
     this._data = { ...this._data, ...data };
     super.render(this._data);
-
-    // Re-render because conditional controls may need to be added or removed.
-    this._startBtn = this._getElement<HTMLButtonElement>("start");
-    this._resetBtn = document.getElementById("reset-game-state") as
-      HTMLButtonElement | undefined;
-    this._settingsBtn = this._getElement<HTMLButtonElement>("open-settings");
   }
 }
