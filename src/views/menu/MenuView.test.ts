@@ -78,6 +78,28 @@ describe("MenuView", () => {
       expect(handler).toHaveBeenCalled();
     });
 
+    test("keeps the start handler after re-rendering the menu", () => {
+      const handler = jest.fn();
+      view.bindStartMatch(handler);
+
+      view.updateMenu({ isMatchActive: true });
+      getStartBtn().click();
+
+      expect(handler).toHaveBeenCalledTimes(1);
+    });
+
+    test("replaces a previously bound start handler", () => {
+      const firstHandler = jest.fn();
+      const secondHandler = jest.fn();
+      view.bindStartMatch(firstHandler);
+      view.bindStartMatch(secondHandler);
+
+      getStartBtn().click();
+
+      expect(firstHandler).not.toHaveBeenCalled();
+      expect(secondHandler).toHaveBeenCalledTimes(1);
+    });
+
     test("triggers 'Reset' handler on click", () => {
       const handler = jest.fn();
       view.bindResetGame(handler);
