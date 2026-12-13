@@ -1760,11 +1760,6 @@ class Controller {
     }
     async startGame() {
         this.model.setDefaultMatchData();
-        this.updateStatsView();
-        this.resetArenaVisuals();
-        this.statusView.handleEvent({
-            type: "READY"
-        });
         this.menuView.toggleMenuVisibility(false);
         this.gameView.toggleVisibility(true);
         this.statsView.toggleGameStatsVisibility(true);
@@ -1839,12 +1834,9 @@ class Controller {
             isMatchActive: false,
             hasDataToReset: this.model.hasDataToReset()
         });
-        this.resetArenaVisuals();
-        this.controlsView.toggleVisibility(false);
-    }
-    resetArenaVisuals() {
         this.arenaView.clear();
         this.updateStatsView();
+        this.controlsView.toggleVisibility(false);
     }
     applyTheme(themePreference) {
         const prefersDark = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -2481,7 +2473,6 @@ parcelHelpers.defineInteropFlag(exports);
  * @returns The translated string with variables substituted
  *
  * @example
- * t("status_ready") // "Get ready..."
  * t("status_roundResult", { playerMove: "Rock", computerMove: "Paper" })
  * // "You played Rock. Computer played Paper."
  */ parcelHelpers.export(exports, "t", ()=>t);
@@ -2496,7 +2487,7 @@ function t(key, variables) {
 }
 
 },{"../locales/en.json":"6L9RB","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"6L9RB":[function(require,module,exports,__globalThis) {
-module.exports = JSON.parse("{\"arena_doubleKo\":\"MUTUAL DESTRUCTION!\",\"arena_gameDraw\":\"GAME OVER! IT'S A DRAW!\",\"arena_gameLose\":\"GAME OVER! YOU LOSE!\",\"arena_gameWin\":\"GAME OVER! YOU WIN!\",\"arena_matchDoubleKo\":\"DOUBLE KO! NOBODY WINS!\",\"arena_matchDraw\":\"IT'S A DRAW! NOBODY WINS!\",\"arena_matchWinner\":\"{{winner}} WON THE MATCH!\",\"arena_roundWin\":\"{{winner}} LANDS A BLOW!\",\"arena_tie\":\"IT'S A TIE!\",\"status_choose\":\"Choose your attack!\",\"status_lockIn\":\"Locking in move...\",\"status_matchLimitReached\":\"Match limit reached. Game over.\",\"status_prepare\":\"Prepare your next move...\",\"status_roundLimitReached\":\"Round limit reached. Match resolved by remaining health.\",\"status_ready\":\"Get ready...\",\"status_roundResult\":\"You played {{playerMove}}. Computer played {{computerMove}}.\"}");
+module.exports = JSON.parse("{\"arena_doubleKo\":\"MUTUAL DESTRUCTION!\",\"arena_gameDraw\":\"GAME OVER! IT'S A DRAW!\",\"arena_gameLose\":\"GAME OVER! YOU LOSE!\",\"arena_gameWin\":\"GAME OVER! YOU WIN!\",\"arena_matchDoubleKo\":\"DOUBLE KO! NOBODY WINS!\",\"arena_matchDraw\":\"IT'S A DRAW! NOBODY WINS!\",\"arena_matchWinner\":\"{{winner}} WON THE MATCH!\",\"arena_roundWin\":\"{{winner}} LANDS A BLOW!\",\"arena_tie\":\"IT'S A TIE!\",\"status_choose\":\"Choose your attack!\",\"status_lockIn\":\"Locking in move...\",\"status_matchLimitReached\":\"Match limit reached. Game over.\",\"status_prepare\":\"Prepare your next move...\",\"status_roundLimitReached\":\"Round limit reached. Match resolved by remaining health.\",\"status_roundResult\":\"You played {{playerMove}}. Computer played {{computerMove}}.\"}");
 
 },{}],"8AGxh":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
@@ -2935,7 +2926,6 @@ var _view = require("../View");
 var _viewDefault = parcelHelpers.interopDefault(_view);
 var _i18N = require("../../utils/i18n");
 const STATUS_EVENT_TRANSLATION_KEYS = {
-    READY: "status_ready",
     LOCK_IN: "status_lockIn",
     PREPARE: "status_prepare",
     CHOOSE: "status_choose",
