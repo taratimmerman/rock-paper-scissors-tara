@@ -1,7 +1,7 @@
 import View from "../View";
 import { IModal } from "../../components/modal/IModal";
 import { IMenuView, MenuViewData } from "./IMenuView";
-import { ThemePreference } from "../../storage/IGameStorage";
+import type { ThemePreference } from "../../utils/dataObjectUtils";
 
 export default class MenuView extends View<MenuViewData> implements IMenuView {
   declare protected _parentElement: HTMLElement;

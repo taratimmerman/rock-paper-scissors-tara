@@ -5,7 +5,7 @@ import { IGameView } from "../views/game/IGameView";
 import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView, StatsViewData } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
-import { Move, Participant } from "../utils/dataObjectUtils";
+import type { Move, Participant } from "../utils/dataObjectUtils";
 import { ThemeService } from "../theme/ThemeService";
 import {
   MAX_MATCHES,

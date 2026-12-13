@@ -1,11 +1,10 @@
-import {
+import type {
   Match,
   MoveCount,
   Participant,
   StandardMove,
 } from "../utils/dataObjectUtils";
-
-export type ThemePreference = "system" | "light" | "dark";
+import type { ThemePreference } from "../utils/dataObjectUtils";
 
 /**
  * Interfaces for the module-specific slices of game state storage.

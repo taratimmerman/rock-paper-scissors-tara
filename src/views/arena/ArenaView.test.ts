@@ -3,7 +3,7 @@
  */
 import ArenaView from "./ArenaView";
 import { PLAYER_MOVES_DATA } from "../../utils/dataUtils";
-import { Move } from "../../utils/dataObjectUtils";
+import type { Move } from "../../utils/dataObjectUtils";
 
 describe("ArenaView", () => {
   let view: ArenaView;

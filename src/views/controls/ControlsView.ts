@@ -1,5 +1,5 @@
 import View from "../View";
-import { Move } from "../../utils/dataObjectUtils";
+import type { Move } from "../../utils/dataObjectUtils";
 import { CARD_BACKS_DATABASE } from "../../utils/dataUtils";
 import { ControlsViewData, IControlsView } from "./IControlsView";
 import { renderIcon } from "../../utils/imageUtils";

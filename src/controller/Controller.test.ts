@@ -10,7 +10,7 @@ import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
 import { MAX_MATCHES, MAX_ROUNDS, MOVES } from "../utils/dataUtils";
-import { IThemeStorage } from "../storage/IGameStorage";
+import type { ThemePreference } from "../utils/dataObjectUtils";
 import { ThemeSettings } from "../theme/ThemeSettings";
 import { ThemeService } from "../theme/ThemeService";
 
@@ -18,7 +18,10 @@ describe("Controller", () => {
   let controller: Controller;
   let mockModel: jest.Mocked<IModel>;
   let themeService: ThemeService;
-  let mockThemeStorage: jest.Mocked<IThemeStorage>;
+  let mockThemeStorage: jest.Mocked<{
+    getThemePreference(): ThemePreference | null;
+    setThemePreference(theme: ThemePreference): void;
+  }>;
   let mockViews: {
     arenaView: jest.Mocked<IArenaView>;
     controlsView: jest.Mocked<IControlsView>;
