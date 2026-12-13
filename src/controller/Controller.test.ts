@@ -143,6 +143,10 @@ describe("Controller", () => {
     };
   };
 
+  const flushAsyncHandler = async (): Promise<void> => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  };
+
   test("applies the model preference and coordinates theme selection", async () => {
     controller.initialize();
 
@@ -167,8 +171,7 @@ describe("Controller", () => {
       const { onStartMatch } = initializeAndCaptureHandlers();
       mockViews.statsView.update.mockClear();
       onStartMatch();
-      await Promise.resolve();
-      await Promise.resolve();
+      await flushAsyncHandler();
 
       expect(mockModel.setDefaultMatchData).toHaveBeenCalled();
       expect(mockViews.arenaView.clear).toHaveBeenCalledTimes(1);
@@ -214,9 +217,7 @@ describe("Controller", () => {
       mockModel.isMatchOver.mockReturnValue(true);
       const { onPlayerMove } = initializeAndCaptureHandlers();
       onPlayerMove(MOVES.ROCK);
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
+      await flushAsyncHandler();
 
       expect(mockModel.getMatchWinner).toHaveBeenCalled();
       expect(mockViews.arenaView.playMatchResult).toHaveBeenCalledWith(
@@ -240,9 +241,7 @@ describe("Controller", () => {
       mockModel.isDoubleKO.mockReturnValue(true);
       const { onPlayerMove } = initializeAndCaptureHandlers();
       onPlayerMove(MOVES.ROCK);
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
+      await flushAsyncHandler();
 
       expect(mockViews.arenaView.playMatchResult).toHaveBeenCalledWith(
         "player",
@@ -255,13 +254,9 @@ describe("Controller", () => {
       mockModel.isMatchOver.mockReturnValue(false);
       const { onPlayerMove } = initializeAndCaptureHandlers();
       onPlayerMove(MOVES.ROCK);
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
+      await jest.advanceTimersByTimeAsync(250);
 
       expect(mockModel.increaseRoundNumber).toHaveBeenCalled();
-
-      await jest.advanceTimersByTimeAsync(250);
       expect(mockModel.resetMoves).toHaveBeenCalled();
     });
 
@@ -270,9 +265,7 @@ describe("Controller", () => {
       mockModel.isMatchOver.mockReturnValue(false);
       const { onPlayerMove } = initializeAndCaptureHandlers();
       onPlayerMove(MOVES.ROCK);
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
+      await flushAsyncHandler();
 
       expect(mockModel.forceMatchWinner).toHaveBeenCalled();
       expect(mockViews.statusView.handleEvent).toHaveBeenCalledWith({
@@ -293,9 +286,7 @@ describe("Controller", () => {
       mockModel.forceMatchWinner.mockReturnValue("draw");
       const { onPlayerMove } = initializeAndCaptureHandlers();
       onPlayerMove(MOVES.ROCK);
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
+      await flushAsyncHandler();
 
       expect(mockModel.forceMatchWinner).toHaveBeenCalled();
       expect(mockViews.arenaView.playMatchResult).toHaveBeenCalledWith(
@@ -316,9 +307,7 @@ describe("Controller", () => {
       mockModel.getMatchNumber.mockReturnValue(MAX_MATCHES);
       const { onPlayerMove } = initializeAndCaptureHandlers();
       onPlayerMove(MOVES.ROCK);
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
+      await flushAsyncHandler();
 
       expect(mockViews.arenaView.setAnnouncement).toHaveBeenCalledWith({
         type: "GAME_OVER",
