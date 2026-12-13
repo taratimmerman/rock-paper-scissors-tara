@@ -12,10 +12,15 @@ import { IStatusView } from "../views/status/IStatusView";
 import { MAX_MATCHES, MAX_ROUNDS, MOVES } from "../utils/dataUtils";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import { Model } from "../model/Model";
+import { IThemeStorage } from "../storage/IGameStorage";
+import { ThemeSettings } from "../theme/ThemeSettings";
+import { ThemeService } from "../theme/ThemeService";
 
 describe("Controller", () => {
   let controller: Controller;
   let mockModel: jest.Mocked<IModel>;
+  let themeService: ThemeService;
+  let mockThemeStorage: jest.Mocked<IThemeStorage>;
   let mockViews: {
     arenaView: jest.Mocked<IArenaView>;
     controlsView: jest.Mocked<IControlsView>;
@@ -27,10 +32,13 @@ describe("Controller", () => {
 
   beforeEach(() => {
     delete document.documentElement.dataset.theme;
+    mockThemeStorage = {
+      getThemePreference: jest.fn().mockReturnValue(null),
+      setThemePreference: jest.fn(),
+    };
+    themeService = new ThemeService(new ThemeSettings(mockThemeStorage));
     // 1. Setup Mock Model
     mockModel = {
-      getThemePreference: jest.fn().mockReturnValue("system"),
-      setThemePreference: jest.fn(),
       setDefaultMatchData: jest.fn(),
       getPlayerMove: jest.fn().mockReturnValue(MOVES.ROCK),
       getComputerMove: jest.fn().mockReturnValue(MOVES.PAPER),
@@ -111,7 +119,7 @@ describe("Controller", () => {
       } as unknown as jest.Mocked<IStatusView>,
     };
 
-    controller = new Controller(mockModel, mockViews);
+    controller = new Controller(mockModel, themeService, mockViews);
   });
 
   afterEach(() => {
@@ -130,7 +138,7 @@ describe("Controller", () => {
       mockViews.menuView.bindThemePreference.mock.calls[0][0];
     onThemePreference("dark");
 
-    expect(mockModel.setThemePreference).toHaveBeenCalledWith("dark");
+    expect(mockThemeStorage.setThemePreference).toHaveBeenCalledWith("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(mockViews.menuView.updateThemePreference).toHaveBeenCalledWith(
       "dark",
@@ -156,6 +164,7 @@ describe("Controller", () => {
     localStorage.setItem("playerScore", "not-a-number");
     controller = new Controller(
       new Model(new LocalStorageGameStorage()),
+      themeService,
       mockViews,
     );
 
