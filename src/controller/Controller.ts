@@ -139,6 +139,7 @@ export class Controller {
 
     if (matchNumber >= MAX_MATCHES) {
       this.statusView.handleEvent({ type: "MATCH_LIMIT_REACHED" });
+      // The GAME_OVER announcement intentionally overwrites the match-limit announcement.
       this.handleGameOver();
       return;
     }

@@ -10,7 +10,7 @@ export type TranslationKey = keyof typeof enDictionary;
  *
  * If a variable is provided in the `variables` map, it replaces the placeholder.
  * If a variable is undefined, it falls back to showing the literal placeholder
- * (e.g., `"{{unknownVar}"` remains in the output). This prevents broken UI when
+ * (e.g., `"{{unknownVar}}"` remains in the output). This prevents broken UI when
  * data is missing while making the gap obvious during development.
  *
  * @param key - The translation key from the dictionary
