@@ -378,6 +378,10 @@ describe("ArenaView", () => {
 
       setupCardMock("reveal-player");
       setupCardMock("reveal-computer");
+
+      view = new ArenaView();
+      (view as unknown as { _waitForAnimation: jest.Mock })._waitForAnimation =
+        jest.fn().mockResolvedValue(undefined);
     });
 
     it("should spawn a floating damage element containing the calculated damage", async () => {

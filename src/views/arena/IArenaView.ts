@@ -57,9 +57,7 @@ export interface IArenaView {
    */
   playRoundResult(roundResult: RoundResult): void;
   /**
-/**
-   * Interprets match outcome, announces it, and manages the visual timing.
-   * Returns a Promise so the Controller can delay final stat/control updates.
+   * Interprets match outcome and announces it.
    * @param winner - The match winner (player or computer)
    * @param isDoubleKO - Whether both participants were double KO'd
    */

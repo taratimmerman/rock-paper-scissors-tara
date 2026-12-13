@@ -26,7 +26,6 @@ export default abstract class View<T = unknown> {
   /**
    * Patches the DOM by comparing new markup to current nodes.
    *
-   * @note Requires `_generateMarkup()` to return a single root element.
    * @note Best for data updates (health/scores); use `render()` if the
    * number of elements or the DOM structure changes.
    *
@@ -78,7 +77,7 @@ export default abstract class View<T = unknown> {
   /**
    * Generates the HTML string for the view.
    *
-   * @note Must return a single root element string to support DOM diffing with `update()`.
+   * @note May return markup containing one or more root elements.
    * @returns {string} The HTML markup.
    */
   protected abstract _generateMarkup(): string;

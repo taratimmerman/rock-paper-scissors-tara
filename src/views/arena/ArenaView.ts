@@ -251,7 +251,7 @@ export default class ArenaView
   }
 
   /**
-   * Interprets match outcome, manages the cinematic delay, and emits the announcement.
+   * Interprets match outcome and emits the announcement.
    */
   public playMatchResult(
     winner: Participant | "draw",
