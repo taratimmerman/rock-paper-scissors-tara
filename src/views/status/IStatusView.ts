@@ -3,7 +3,6 @@
  * The view owns the logic for converting these events to UI text.
  */
 export type StatusViewEvent =
-  | { type: "READY" }
   | { type: "LOCK_IN" }
   | { type: "PREPARE" }
   | { type: "CHOOSE" }

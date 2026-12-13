@@ -26,14 +26,6 @@ describe("StatusView Interpretation Logic", () => {
   });
 
   describe("translateEvent", () => {
-    it("translates READY event to status_ready message", () => {
-      const message = (
-        view as unknown as StatusInterpretationView
-      ).translateEvent({ type: "READY" });
-
-      expect(message).toBe("Get ready...");
-    });
-
     it("translates LOCK_IN event to status_lockIn message", () => {
       const message = (
         view as unknown as StatusInterpretationView
@@ -106,17 +98,16 @@ describe("StatusView Interpretation Logic", () => {
   });
 
   describe("Integration: handleEvent uses translateEvent", () => {
-    it("handleEvent translates event and updates message", () => {
+    it("handleEvent translates PREPARE and updates message", () => {
       const setMessageSpy = jest.spyOn(view, "setMessage");
 
-      view.handleEvent({ type: "READY" });
+      view.handleEvent({ type: "PREPARE" });
 
-      expect(setMessageSpy).toHaveBeenCalledWith("Get ready...");
+      expect(setMessageSpy).toHaveBeenCalledWith("Prepare your next move...");
     });
 
     it("handleEvent uses translator for all event types", () => {
       const events: StatusViewEvent[] = [
-        { type: "READY" },
         { type: "LOCK_IN" },
         { type: "PREPARE" },
         { type: "CHOOSE" },
@@ -167,11 +158,8 @@ describe("StatusView Interpretation Logic", () => {
    * Behavior verification: Ensures the view properly handles all game flow states
    */
   describe("Game Flow State Transitions", () => {
-    it("handles typical game flow: READY → PREPARE → CHOOSE → LOCK_IN → ROUND_RESULT", () => {
+    it("handles typical game flow: PREPARE → CHOOSE → LOCK_IN → ROUND_RESULT", () => {
       const setMessageSpy = jest.spyOn(view, "setMessage");
-
-      view.handleEvent({ type: "READY" });
-      expect(setMessageSpy).toHaveBeenLastCalledWith("Get ready...");
 
       view.handleEvent({ type: "PREPARE" });
       expect(setMessageSpy).toHaveBeenLastCalledWith(
@@ -189,7 +177,7 @@ describe("StatusView Interpretation Logic", () => {
         "You played Rock. Computer played Paper.",
       );
 
-      expect(setMessageSpy).toHaveBeenCalledTimes(5);
+      expect(setMessageSpy).toHaveBeenCalledTimes(4);
     });
   });
 });

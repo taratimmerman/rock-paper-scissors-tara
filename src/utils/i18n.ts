@@ -18,7 +18,6 @@ export type TranslationKey = keyof typeof enDictionary;
  * @returns The translated string with variables substituted
  *
  * @example
- * t("status_ready") // "Get ready..."
  * t("status_roundResult", { playerMove: "Rock", computerMove: "Paper" })
  * // "You played Rock. Computer played Paper."
  */
