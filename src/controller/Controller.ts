@@ -261,5 +261,4 @@ export class Controller {
     // 3. Resolve the round once all drama and delays are finished
     await this.endRound();
   }
-
 }
