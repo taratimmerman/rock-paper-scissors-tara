@@ -720,6 +720,9 @@ var _controller = require("./controller/Controller");
 var _modal = require("./components/modal/Modal");
 var _modalDefault = parcelHelpers.interopDefault(_modal);
 var _createComputerBrain = require("./utils/computer/createComputerBrain");
+var _localStorageGameStorage = require("./storage/LocalStorageGameStorage");
+var _themeSettings = require("./theme/ThemeSettings");
+var _themeService = require("./theme/ThemeService");
 var _arenaView = require("./views/arena/ArenaView");
 var _arenaViewDefault = parcelHelpers.interopDefault(_arenaView);
 var _controlsView = require("./views/controls/ControlsView");
@@ -733,8 +736,10 @@ var _statsViewDefault = parcelHelpers.interopDefault(_statsView);
 var _statusView = require("./views/status/StatusView");
 var _statusViewDefault = parcelHelpers.interopDefault(_statusView);
 document.addEventListener("DOMContentLoaded", ()=>{
-    const model = new (0, _model.Model)(undefined, (0, _createComputerBrain.createComputerBrain)());
-    const controller = new (0, _controller.Controller)(model, {
+    const gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)();
+    const model = new (0, _model.Model)(gameStorage, (0, _createComputerBrain.createComputerBrain)());
+    const themeService = new (0, _themeService.ThemeService)(new (0, _themeSettings.ThemeSettings)(gameStorage));
+    const controller = new (0, _controller.Controller)(model, themeService, {
         arenaView: new (0, _arenaViewDefault.default)(),
         controlsView: new (0, _controlsViewDefault.default)(),
         gameView: new (0, _gameViewDefault.default)(),
@@ -745,7 +750,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     controller.initialize();
 });
 
-},{"./model/Model":"8yl1u","./controller/Controller":"k59bR","./components/modal/Modal":"fs8YJ","./utils/computer/createComputerBrain":"1XHnJ","./views/arena/ArenaView":"3JtbA","./views/controls/ControlsView":"h40xR","./views/game/GameView":"6jvBq","./views/menu/MenuView":"bsCwB","./views/stats/StatsView":"gGdhp","./views/status/StatusView":"1xK0k","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8yl1u":[function(require,module,exports,__globalThis) {
+},{"./model/Model":"8yl1u","./controller/Controller":"k59bR","./components/modal/Modal":"fs8YJ","./utils/computer/createComputerBrain":"1XHnJ","./storage/LocalStorageGameStorage":"8pX44","./theme/ThemeSettings":"2JZiB","./theme/ThemeService":"6BRRN","./views/arena/ArenaView":"3JtbA","./views/controls/ControlsView":"h40xR","./views/game/GameView":"6jvBq","./views/menu/MenuView":"bsCwB","./views/stats/StatsView":"gGdhp","./views/status/StatusView":"1xK0k","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8yl1u":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "Model", ()=>Model);
@@ -753,14 +758,12 @@ var _dataUtils = require("../utils/dataUtils");
 var _adaptiveComputer = require("../utils/computer/AdaptiveComputer");
 var _localStorageGameStorage = require("../storage/LocalStorageGameStorage");
 var _gameRules = require("../utils/gameRules");
-var _themeSettings = require("./ThemeSettings");
 var _matchState = require("./MatchState");
 var _moveTracker = require("./MoveTracker");
 var _scoreKeeper = require("./ScoreKeeper");
 var _taraTracker = require("./TaraTracker");
 class Model {
     computer;
-    themeSettings;
     matchState;
     scoreKeeper;
     taraTracker;
@@ -769,7 +772,6 @@ class Model {
     constructor(gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)(), computer = new (0, _adaptiveComputer.AdaptiveComputer)()){
         this.computer = computer;
         this.matchState = new (0, _matchState.MatchState)(gameStorage);
-        this.themeSettings = new (0, _themeSettings.ThemeSettings)(gameStorage);
         this.scoreKeeper = new (0, _scoreKeeper.ScoreKeeper)(gameStorage);
         this.taraTracker = new (0, _taraTracker.TaraTracker)(gameStorage);
         this.moveTracker = new (0, _moveTracker.MoveTracker)(gameStorage);
@@ -779,12 +781,6 @@ class Model {
             this.moveTracker,
             this.matchState
         ];
-    }
-    getThemePreference() {
-        return this.themeSettings.get();
-    }
-    setThemePreference(theme) {
-        this.themeSettings.set(theme);
     }
     doesMoveBeat(a, b) {
         return (0, _gameRules.doesMoveBeat)(a, b);
@@ -949,7 +945,7 @@ class Model {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","../utils/gameRules":"20DWz","./ThemeSettings":"5dlYT","./MatchState":"ebLoX","./MoveTracker":"3nFRb","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","../utils/computer/AdaptiveComputer":"giSqN","../storage/LocalStorageGameStorage":"8pX44","../utils/gameRules":"20DWz","./MatchState":"ebLoX","./MoveTracker":"3nFRb","./ScoreKeeper":"9XktG","./TaraTracker":"8e3FP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnBcW":[function(require,module,exports,__globalThis) {
 // =============================================================================
 // 🧱 CONFIGURATION FILE: GAME CONSTANTS
 //
@@ -1419,27 +1415,7 @@ class LocalStorageGameStorage {
     }
 }
 
-},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"5dlYT":[function(require,module,exports,__globalThis) {
-var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
-parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "ThemeSettings", ()=>ThemeSettings);
-class ThemeSettings {
-    gameStorage;
-    preference;
-    constructor(gameStorage){
-        this.gameStorage = gameStorage;
-        this.preference = this.gameStorage.getThemePreference() ?? "system";
-    }
-    get() {
-        return this.preference;
-    }
-    set(theme) {
-        this.preference = theme;
-        this.gameStorage.setThemePreference(theme);
-    }
-}
-
-},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"ebLoX":[function(require,module,exports,__globalThis) {
+},{"../utils/dataUtils":"hnBcW","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"ebLoX":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "MatchState", ()=>MatchState);
@@ -1718,6 +1694,7 @@ parcelHelpers.export(exports, "Controller", ()=>Controller);
 var _dataUtils = require("../utils/dataUtils");
 var _delay = require("../utils/delay");
 class Controller {
+    themeService;
     model;
     arenaView;
     controlsView;
@@ -1725,8 +1702,8 @@ class Controller {
     menuView;
     statsView;
     statusView;
-    systemThemeQuery;
-    constructor(model, views){
+    constructor(model, themeService, views){
+        this.themeService = themeService;
         this.model = model;
         this.arenaView = views.arenaView;
         this.controlsView = views.controlsView;
@@ -1838,26 +1815,12 @@ class Controller {
         this.updateStatsView();
         this.controlsView.toggleVisibility(false);
     }
-    applyTheme(themePreference) {
-        const prefersDark = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = themePreference === "system" ? prefersDark ? "dark" : "light" : themePreference;
-    }
-    handleSystemThemeChange = ()=>{
-        if (this.model.getThemePreference() === "system") this.applyTheme("system");
-    };
-    bindSystemThemeChanges() {
-        if (typeof window.matchMedia !== "function") return;
-        this.systemThemeQuery?.removeEventListener("change", this.handleSystemThemeChange);
-        this.systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-        this.systemThemeQuery.addEventListener("change", this.handleSystemThemeChange);
-    }
     bindMenuActions() {
         this.menuView.bindStartMatch(this.bindAsyncHandler(()=>this.startGame()));
         this.menuView.bindResetGame(()=>this.resetGameState());
         this.menuView.bindSettings(()=>this.menuView.openSettings());
         this.menuView.bindThemePreference((theme)=>{
-            this.model.setThemePreference(theme);
-            this.applyTheme(theme);
+            this.themeService.setPreference(theme);
             this.menuView.updateThemePreference(theme);
         });
     }
@@ -1897,9 +1860,8 @@ class Controller {
     }
     initialize() {
         const isMatchActive = this.model.isMatchActive();
-        const themePreference = this.model.getThemePreference();
-        this.applyTheme(themePreference);
-        this.bindSystemThemeChanges();
+        this.themeService.initialize();
+        const themePreference = this.themeService.getPreference();
         this.menuView.render({
             isMatchActive,
             hasDataToReset: this.model.hasDataToReset(),
@@ -2062,6 +2024,63 @@ class E2EComputerBrain {
             return forcedMove;
         }
         return this.brain.calculateNextMove(context);
+    }
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"2JZiB":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "ThemeSettings", ()=>ThemeSettings);
+class ThemeSettings {
+    gameStorage;
+    preference;
+    constructor(gameStorage){
+        this.gameStorage = gameStorage;
+        this.preference = this.gameStorage.getThemePreference() ?? "system";
+    }
+    get() {
+        return this.preference;
+    }
+    set(theme) {
+        this.preference = theme;
+        this.gameStorage.setThemePreference(theme);
+    }
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"6BRRN":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "ThemeService", ()=>ThemeService);
+class ThemeService {
+    themeSettings;
+    systemThemeQuery;
+    constructor(themeSettings){
+        this.themeSettings = themeSettings;
+    }
+    initialize() {
+        this.apply();
+        this.bindSystemThemeChanges();
+    }
+    getPreference() {
+        return this.themeSettings.get();
+    }
+    setPreference(theme) {
+        this.themeSettings.set(theme);
+        this.apply();
+    }
+    apply() {
+        const themePreference = this.getPreference();
+        const prefersDark = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = themePreference === "system" ? prefersDark ? "dark" : "light" : themePreference;
+    }
+    handleSystemThemeChange = ()=>{
+        if (this.getPreference() === "system") this.apply();
+    };
+    bindSystemThemeChanges() {
+        if (typeof window.matchMedia !== "function") return;
+        this.systemThemeQuery?.removeEventListener("change", this.handleSystemThemeChange);
+        this.systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        this.systemThemeQuery.addEventListener("change", this.handleSystemThemeChange);
     }
 }
 
