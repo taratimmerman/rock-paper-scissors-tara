@@ -1,5 +1,6 @@
-import { IGameStorage, ThemePreference } from "./IGameStorage";
-import {
+import type { IGameStorage } from "./IGameStorage";
+import type { ThemePreference } from "../utils/dataObjectUtils";
+import type {
   Match,
   MoveCount,
   Participant,

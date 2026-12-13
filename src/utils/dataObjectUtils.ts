@@ -1,7 +1,9 @@
-import { GAME_OUTCOME, MOVES, PARTICIPANTS } from "./dataUtils";
+import { GAME_OUTCOME, PARTICIPANTS } from "./dataUtils";
+import type { Move, StandardMove } from "./dataUtils";
 
-export type Move = (typeof MOVES)[keyof typeof MOVES];
-export type StandardMove = Exclude<Move, "tara">;
+export type { Move, StandardMove } from "./dataUtils";
+
+export type ThemePreference = "system" | "light" | "dark";
 
 export type Participant = (typeof PARTICIPANTS)[keyof typeof PARTICIPANTS];
 

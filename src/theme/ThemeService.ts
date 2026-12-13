@@ -1,4 +1,4 @@
-import { ThemePreference } from "../storage/IGameStorage";
+import type { ThemePreference } from "../utils/dataObjectUtils";
 import { ThemeSettings } from "./ThemeSettings";
 
 export class ThemeService {

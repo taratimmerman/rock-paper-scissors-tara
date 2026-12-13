@@ -1,5 +1,5 @@
 import { MOVES, STANDARD_MOVE_NAMES } from "../dataUtils";
-import { Move, StandardMove } from "../dataObjectUtils";
+import type { Move, StandardMove } from "../dataObjectUtils";
 import { ComputerContext, IComputerBrain } from "./IComputerBrain";
 import { doesMoveBeat, getAvailableMoves } from "../gameRules";
 

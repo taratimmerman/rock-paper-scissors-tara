@@ -1,4 +1,4 @@
-import { Health, StandardMove } from "../../utils/dataObjectUtils";
+import type { Health, StandardMove } from "../../utils/dataObjectUtils";
 
 export interface StatsViewData {
   playerHealth: Health;

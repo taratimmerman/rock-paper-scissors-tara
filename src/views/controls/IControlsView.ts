@@ -1,5 +1,5 @@
-import { Move } from "../../utils/dataUtils";
-import { MoveCard } from "../../utils/dataObjectUtils";
+import type { Move } from "../../utils/dataObjectUtils";
+import type { MoveCard } from "../../utils/dataObjectUtils";
 
 export interface ControlsViewData {
   playerMove: Move | null;

@@ -1,7 +1,7 @@
 import { AdaptiveComputer, getComputerMoveWeights } from "./AdaptiveComputer";
 import { MOVES } from "../dataUtils";
 import { ComputerContext } from "./IComputerBrain";
-import { Move } from "../dataObjectUtils";
+import type { Move } from "../dataObjectUtils";
 import { getAvailableMoves } from "../gameRules";
 
 describe("AdaptiveComputer", () => {

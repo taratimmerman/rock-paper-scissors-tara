@@ -6,8 +6,8 @@ import {
   MOVES_DATABASE,
   PLAYER_MOVES_DATA,
   STANDARD_MOVE_NAMES,
-  StandardMove,
 } from "../../utils/dataUtils";
+import type { StandardMove } from "../../utils/dataObjectUtils";
 
 export default class StatsView
   extends View<StatsViewData>

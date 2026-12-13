@@ -1,5 +1,10 @@
-import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
-import { MoveCount, Participant, StandardMove } from "../utils/dataObjectUtils";
+import type { IGameStorage } from "../storage/IGameStorage";
+import type {
+  MoveCount,
+  Participant,
+  StandardMove,
+  ThemePreference,
+} from "../utils/dataObjectUtils";
 
 export function createMockGameStorage(): jest.Mocked<IGameStorage> {
   return {

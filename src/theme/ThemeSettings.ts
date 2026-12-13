@@ -1,4 +1,5 @@
-import { IThemeStorage, ThemePreference } from "../storage/IGameStorage";
+import type { IThemeStorage } from "../storage/IGameStorage";
+import type { ThemePreference } from "../utils/dataObjectUtils";
 
 export class ThemeSettings {
   private preference: ThemePreference;

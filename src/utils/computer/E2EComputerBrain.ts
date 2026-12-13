@@ -1,4 +1,4 @@
-import { Move } from "../dataObjectUtils";
+import type { Move } from "../dataObjectUtils";
 import { ComputerContext, IComputerBrain } from "./IComputerBrain";
 
 const E2E_NEXT_COMPUTER_MOVE_KEY = "__E2E_NEXT_COMPUTER_MOVE__";
