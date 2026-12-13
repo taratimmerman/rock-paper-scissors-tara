@@ -39,6 +39,10 @@ describe("MoveTracker", () => {
     localStorage.clear();
   });
 
+  afterEach(() => {
+    localStorage.clear();
+  });
+
   test("sets and gets moves and resets current moves", () => {
     const storage = createMockStorage();
     const tracker = new MoveTracker(storage);

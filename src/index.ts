@@ -1,5 +1,5 @@
 import { Model } from "./model/Model";
-import { Controller } from "./controller/Controller";
+import { Controller, ControllerViews } from "./controller/Controller";
 import Modal from "./components/modal/Modal";
 import { createComputerBrain } from "./utils/computer/createComputerBrain";
 import { LocalStorageGameStorage } from "./storage/LocalStorageGameStorage";
@@ -18,14 +18,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const model = new Model(gameStorage, createComputerBrain());
   const themeService = new ThemeService(new ThemeSettings(gameStorage));
 
-  const controller = new Controller(model, themeService, {
+  const views: ControllerViews = {
     arenaView: new ArenaView(),
     controlsView: new ControlsView(),
     gameView: new GameView(),
     menuView: new MenuView(new Modal()),
     statsView: new StatsView(),
     statusView: new StatusView(),
-  });
+  };
+  const controller = new Controller(model, themeService, views);
 
   controller.initialize();
 });

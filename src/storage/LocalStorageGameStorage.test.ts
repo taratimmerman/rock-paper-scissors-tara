@@ -17,6 +17,7 @@ describe("LocalStorageGameStorage", () => {
   afterEach(() => {
     warn.mockRestore();
     jest.restoreAllMocks();
+    localStorage.clear();
   });
 
   test("returns defaults for corrupted numeric values", () => {

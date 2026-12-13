@@ -21,6 +21,10 @@ describe("ThemeSettings", () => {
     };
   });
 
+  afterEach(() => {
+    localStorage.clear();
+  });
+
   test("defaults to the system preference when none is saved", () => {
     const themeSettings = new ThemeSettings(mockGameStorage);
 
