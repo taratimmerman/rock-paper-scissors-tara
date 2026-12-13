@@ -15,6 +15,8 @@ import { createMockGameStorage } from "../test/mockGameStorage";
 describe("Model facade", () => {
   beforeEach(() => localStorage.clear());
 
+  afterEach(() => localStorage.clear());
+
   test("loads collaborator data from storage through the public API", () => {
     const storage = createMockGameStorage();
     storage.getScore.mockImplementation((participant) =>

@@ -14,6 +14,10 @@ describe("TaraTracker", () => {
     localStorage.clear();
   });
 
+  afterEach(() => {
+    localStorage.clear();
+  });
+
   test("loads counts from storage and returns zero by default", () => {
     localStorage.setItem("playerTaraCount", "2");
     const storage = createMockStorage();

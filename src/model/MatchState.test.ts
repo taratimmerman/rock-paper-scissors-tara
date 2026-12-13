@@ -23,6 +23,10 @@ describe("MatchState", () => {
     matchState = new MatchState(gameStorage);
   });
 
+  afterEach(() => {
+    localStorage.clear();
+  });
+
   describe("Round Number", () => {
     test("defaults to round 1 when no match is loaded", () => {
       expect(matchState.getRoundNumber()).toBe(1);

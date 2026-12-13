@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { Controller } from "./Controller";
+import { Controller, ControllerViews } from "./Controller";
 import { IModel } from "../model/IModel";
 import { IArenaView } from "../views/arena/IArenaView";
 import { IControlsView } from "../views/controls/IControlsView";
@@ -10,8 +10,6 @@ import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
 import { MAX_MATCHES, MAX_ROUNDS, MOVES } from "../utils/dataUtils";
-import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
-import { Model } from "../model/Model";
 import { IThemeStorage } from "../storage/IGameStorage";
 import { ThemeSettings } from "../theme/ThemeSettings";
 import { ThemeService } from "../theme/ThemeService";
@@ -42,6 +40,8 @@ describe("Controller", () => {
       setDefaultMatchData: jest.fn(),
       getPlayerMove: jest.fn().mockReturnValue(MOVES.ROCK),
       getComputerMove: jest.fn().mockReturnValue(MOVES.PAPER),
+      setPlayerScore: jest.fn(),
+      setComputerScore: jest.fn(),
       isMatchOver: jest.fn().mockReturnValue(false),
       taraIsEnabled: jest.fn().mockReturnValue(true),
       getMatchNumber: jest.fn().mockReturnValue(1),
@@ -63,26 +63,32 @@ describe("Controller", () => {
       registerPlayerMove: jest.fn(),
       registerComputerMove: jest.fn(),
       getCalculatedComputerMove: jest.fn().mockReturnValue(MOVES.PAPER),
-      evaluateRound: jest.fn(),
+      evaluateRound: jest.fn().mockReturnValue({
+        winner: "player",
+        damageCalculated: 50,
+        isDoubleKO: false,
+      }),
       doesMoveBeat: jest.fn().mockReturnValue(true),
       setMatch: jest.fn(),
       isMatchActive: jest.fn().mockReturnValue(false),
       hasDataToReset: jest.fn().mockReturnValue(true),
       determineGameOutcome: jest.fn().mockReturnValue("gameWin"),
       resetGame: jest.fn(),
-    } as unknown as jest.Mocked<IModel>;
+      showMostCommonMove: jest.fn().mockReturnValue(false),
+      setMatchNumber: jest.fn(),
+    };
 
     // 2. Setup Mock Views
     mockViews = {
       arenaView: {
         render: jest.fn(),
         clear: jest.fn(),
-        playRoundSequence: jest.fn(),
+        playRoundSequence: jest.fn().mockResolvedValue(undefined),
         update: jest.fn(),
         setAnnouncement: jest.fn(),
         playRoundResult: jest.fn(),
         playMatchResult: jest.fn(),
-      } as unknown as jest.Mocked<IArenaView>,
+      },
       controlsView: {
         render: jest.fn(),
         toggleVisibility: jest.fn(),
@@ -90,10 +96,10 @@ describe("Controller", () => {
         bindPlayerMove: jest.fn(),
         bindStartNewMatch: jest.fn(),
         bindGoHome: jest.fn(),
-      } as unknown as jest.Mocked<IControlsView>,
+      },
       gameView: {
         toggleVisibility: jest.fn(),
-      } as unknown as jest.Mocked<IGameView>,
+      },
       menuView: {
         render: jest.fn(),
         toggleMenuVisibility: jest.fn(),
@@ -104,19 +110,18 @@ describe("Controller", () => {
         bindThemePreference: jest.fn(),
         openSettings: jest.fn(),
         updateThemePreference: jest.fn(),
-      } as unknown as jest.Mocked<IMenuView>,
+      },
       statsView: {
-        hasData: false,
-        render: jest.fn(),
         update: jest.fn(),
+        updateHealth: jest.fn(),
         toggleGameStatsVisibility: jest.fn(),
-      } as unknown as jest.Mocked<IStatsView>,
+      },
       statusView: {
         render: jest.fn(),
         setMessage: jest.fn(),
         handleEvent: jest.fn(),
         announceRound: jest.fn(),
-      } as unknown as jest.Mocked<IStatusView>,
+      },
     };
 
     controller = new Controller(mockModel, themeService, mockViews);
@@ -124,7 +129,23 @@ describe("Controller", () => {
 
   afterEach(() => {
     jest.useRealTimers();
+    localStorage.clear();
   });
+
+  const initializeAndCaptureHandlers = () => {
+    controller.initialize();
+    return {
+      onThemePreference:
+        mockViews.menuView.bindThemePreference.mock.calls[0][0],
+      onStartMatch: mockViews.menuView.bindStartMatch.mock.calls[0][0],
+      onResetGame: mockViews.menuView.bindResetGame.mock.calls[0][0],
+      onPlayerMove: mockViews.controlsView.bindPlayerMove.mock.calls[0][0],
+    };
+  };
+
+  const flushAsyncHandler = async (): Promise<void> => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  };
 
   test("applies the model preference and coordinates theme selection", async () => {
     controller.initialize();
@@ -147,8 +168,10 @@ describe("Controller", () => {
 
   describe("startGame", () => {
     test("initializes the model and prepares one round", async () => {
-      // @ts-expect-error - accessing private for testing
-      await controller.startGame();
+      const { onStartMatch } = initializeAndCaptureHandlers();
+      mockViews.statsView.update.mockClear();
+      onStartMatch();
+      await flushAsyncHandler();
 
       expect(mockModel.setDefaultMatchData).toHaveBeenCalled();
       expect(mockViews.arenaView.clear).toHaveBeenCalledTimes(1);
@@ -160,28 +183,41 @@ describe("Controller", () => {
     });
   });
 
-  test("displays zero when the stored player score is corrupted", () => {
-    localStorage.setItem("playerScore", "not-a-number");
-    controller = new Controller(
-      new Model(new LocalStorageGameStorage()),
-      themeService,
-      mockViews,
+  test("maps model values into the stats view", () => {
+    mockModel.getHealth.mockImplementation((participant) =>
+      participant === "player" ? 70 : 40,
     );
+    mockModel.getPlayerScore.mockReturnValue(3);
+    mockModel.getComputerScore.mockReturnValue(2);
+    mockModel.getPlayerTaraCount.mockReturnValue(1);
+    mockModel.getComputerTaraCount.mockReturnValue(2);
+    mockModel.getPlayerMostCommonMove.mockReturnValue(MOVES.ROCK);
+    mockModel.getComputerMostCommonMove.mockReturnValue(MOVES.PAPER);
+    mockModel.getMatchNumber.mockReturnValue(4);
+    mockModel.getRoundNumber.mockReturnValue(5);
 
-    // @ts-expect-error - accessing private for testing
-    controller.updateStatsView();
+    initializeAndCaptureHandlers();
 
-    expect(mockViews.statsView.update).toHaveBeenCalledWith(
-      expect.objectContaining({ playerScore: 0 }),
-    );
+    expect(mockViews.statsView.update).toHaveBeenCalledWith({
+      playerHealth: 70,
+      computerHealth: 40,
+      playerScore: 3,
+      computerScore: 2,
+      playerTara: 1,
+      computerTara: 2,
+      playerMostCommonMove: MOVES.ROCK,
+      computerMostCommonMove: MOVES.PAPER,
+      matchNumber: 4,
+      roundNumber: 5,
+    });
   });
 
   describe("endRound", () => {
     test("updates scores and sets 'Start New Match' button when match is over", async () => {
       mockModel.isMatchOver.mockReturnValue(true);
-
-      // @ts-expect-error - accessing private for testing
-      await controller.endRound();
+      const { onPlayerMove } = initializeAndCaptureHandlers();
+      onPlayerMove(MOVES.ROCK);
+      await flushAsyncHandler();
 
       expect(mockModel.getMatchWinner).toHaveBeenCalled();
       expect(mockViews.arenaView.playMatchResult).toHaveBeenCalledWith(
@@ -203,9 +239,9 @@ describe("Controller", () => {
     test("passes the double-KO flag to playMatchResult", async () => {
       mockModel.isMatchOver.mockReturnValue(true);
       mockModel.isDoubleKO.mockReturnValue(true);
-
-      // @ts-expect-error - accessing private for testing
-      await controller.endRound();
+      const { onPlayerMove } = initializeAndCaptureHandlers();
+      onPlayerMove(MOVES.ROCK);
+      await flushAsyncHandler();
 
       expect(mockViews.arenaView.playMatchResult).toHaveBeenCalledWith(
         "player",
@@ -216,23 +252,20 @@ describe("Controller", () => {
     test("increments round and handles next round if match continues", async () => {
       jest.useFakeTimers();
       mockModel.isMatchOver.mockReturnValue(false);
-
-      // @ts-expect-error - accessing private for testing
-      const endRoundPromise = controller.endRound();
+      const { onPlayerMove } = initializeAndCaptureHandlers();
+      onPlayerMove(MOVES.ROCK);
+      await jest.advanceTimersByTimeAsync(250);
 
       expect(mockModel.increaseRoundNumber).toHaveBeenCalled();
-
-      await jest.advanceTimersByTimeAsync(250);
-      await endRoundPromise;
       expect(mockModel.resetMoves).toHaveBeenCalled();
     });
 
     test("forces a match winner when the round limit is reached", async () => {
       mockModel.getRoundNumber.mockReturnValue(MAX_ROUNDS);
       mockModel.isMatchOver.mockReturnValue(false);
-
-      // @ts-expect-error - accessing private for testing
-      await controller.endRound();
+      const { onPlayerMove } = initializeAndCaptureHandlers();
+      onPlayerMove(MOVES.ROCK);
+      await flushAsyncHandler();
 
       expect(mockModel.forceMatchWinner).toHaveBeenCalled();
       expect(mockViews.statusView.handleEvent).toHaveBeenCalledWith({
@@ -251,9 +284,9 @@ describe("Controller", () => {
       mockModel.getRoundNumber.mockReturnValue(MAX_ROUNDS);
       mockModel.isMatchOver.mockReturnValue(false);
       mockModel.forceMatchWinner.mockReturnValue("draw");
-
-      // @ts-expect-error - accessing private for testing
-      await controller.endRound();
+      const { onPlayerMove } = initializeAndCaptureHandlers();
+      onPlayerMove(MOVES.ROCK);
+      await flushAsyncHandler();
 
       expect(mockModel.forceMatchWinner).toHaveBeenCalled();
       expect(mockViews.arenaView.playMatchResult).toHaveBeenCalledWith(
@@ -272,10 +305,9 @@ describe("Controller", () => {
     test("announces game over and resets the model after the final match", async () => {
       mockModel.isMatchOver.mockReturnValue(true);
       mockModel.getMatchNumber.mockReturnValue(MAX_MATCHES);
-
-      await (
-        controller as unknown as { endRound: () => Promise<void> }
-      ).endRound();
+      const { onPlayerMove } = initializeAndCaptureHandlers();
+      onPlayerMove(MOVES.ROCK);
+      await flushAsyncHandler();
 
       expect(mockViews.arenaView.setAnnouncement).toHaveBeenCalledWith({
         type: "GAME_OVER",
@@ -292,16 +324,16 @@ describe("Controller", () => {
       (mockModel.evaluateRound as jest.Mock).mockReturnValue({
         winner: "player",
         damageCalculated: 50,
+        isDoubleKO: false,
       });
-
-      const movePromise = controller.handlePlayerMove(MOVES.ROCK);
+      const { onPlayerMove } = initializeAndCaptureHandlers();
+      onPlayerMove(MOVES.ROCK);
       expect(mockViews.statusView.handleEvent).toHaveBeenCalledWith({
         type: "LOCK_IN",
       });
       expect(mockViews.controlsView.flipAll).toHaveBeenCalledWith(false);
 
       await jest.advanceTimersByTimeAsync(250);
-      await movePromise;
 
       expect(mockModel.registerPlayerMove).toHaveBeenCalledWith(MOVES.ROCK);
       expect(mockViews.arenaView.playRoundSequence).toHaveBeenCalled();
@@ -330,11 +362,11 @@ describe("Controller", () => {
 
   describe("resetGameState", () => {
     test("completely wipes model data without rebinding menu actions", () => {
-      controller.initialize();
+      const { onResetGame } = initializeAndCaptureHandlers();
       mockViews.statsView.update.mockClear();
       mockViews.arenaView.clear.mockClear();
 
-      controller.resetGameState();
+      onResetGame();
 
       expect(mockModel.resetGame).toHaveBeenCalled();
       expect(mockViews.statsView.update).toHaveBeenCalledTimes(1);
