@@ -33,6 +33,49 @@ test("uses system appearance by default and allows an explicit theme", async ({
   ).toBe("dark");
 });
 
+test("applies an explicit light theme before the stylesheet paints in dark system mode", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.evaluate(() => localStorage.setItem("themePreference", "light"));
+
+  let releaseModule!: () => void;
+  let notifyModuleRequested!: () => void;
+  const modulePaused = new Promise<void>((resolve) => {
+    releaseModule = resolve;
+  });
+  const moduleRequested = new Promise<void>((resolve) => {
+    notifyModuleRequested = resolve;
+  });
+  let shouldPauseModule = true;
+
+  await page.route("**/*", async (route) => {
+    if (shouldPauseModule && route.request().resourceType() === "script") {
+      shouldPauseModule = false;
+      notifyModuleRequested();
+      await modulePaused;
+    }
+    await route.continue();
+  });
+
+  const reload = page.reload({ waitUntil: "commit" });
+  try {
+    await moduleRequested;
+    const root = page.locator("html");
+    await expect(root).toHaveAttribute("data-theme", "light");
+    await expect
+      .poll(() =>
+        root.evaluate((element) =>
+          getComputedStyle(element).getPropertyValue("--color-bg").trim(),
+        ),
+      )
+      .toBe("#f2f6f4");
+  } finally {
+    releaseModule();
+  }
+  await reload;
+});
+
 test("system selection follows the current system color scheme", async ({
   page,
 }) => {
