@@ -6,7 +6,7 @@ import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView, StatsViewData } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
 import { Move, Participant } from "../utils/dataObjectUtils";
-import { ThemePreference } from "../storage/IGameStorage";
+import { ThemeService } from "../theme/ThemeService";
 import {
   MAX_MATCHES,
   MAX_ROUNDS,
@@ -24,10 +24,10 @@ export class Controller {
   private menuView: IMenuView;
   private statsView: IStatsView;
   private statusView: IStatusView;
-  private systemThemeQuery?: MediaQueryList;
 
   constructor(
     model: IModel,
+    private readonly themeService: ThemeService,
     views: {
       arenaView: IArenaView;
       controlsView: IControlsView;
@@ -168,45 +168,12 @@ export class Controller {
     this.controlsView.toggleVisibility(false);
   }
 
-  private applyTheme(themePreference: ThemePreference): void {
-    const prefersDark =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme =
-      themePreference === "system"
-        ? prefersDark
-          ? "dark"
-          : "light"
-        : themePreference;
-  }
-
-  private handleSystemThemeChange = (): void => {
-    if (this.model.getThemePreference() === "system") {
-      this.applyTheme("system");
-    }
-  };
-
-  private bindSystemThemeChanges(): void {
-    if (typeof window.matchMedia !== "function") return;
-
-    this.systemThemeQuery?.removeEventListener(
-      "change",
-      this.handleSystemThemeChange,
-    );
-    this.systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    this.systemThemeQuery.addEventListener(
-      "change",
-      this.handleSystemThemeChange,
-    );
-  }
-
   private bindMenuActions(): void {
     this.menuView.bindStartMatch(this.bindAsyncHandler(() => this.startGame()));
     this.menuView.bindResetGame(() => this.resetGameState());
     this.menuView.bindSettings(() => this.menuView.openSettings());
     this.menuView.bindThemePreference((theme) => {
-      this.model.setThemePreference(theme);
-      this.applyTheme(theme);
+      this.themeService.setPreference(theme);
       this.menuView.updateThemePreference(theme);
     });
   }
@@ -265,9 +232,8 @@ export class Controller {
 
   initialize(): void {
     const isMatchActive = this.model.isMatchActive();
-    const themePreference = this.model.getThemePreference();
-    this.applyTheme(themePreference);
-    this.bindSystemThemeChanges();
+    this.themeService.initialize();
+    const themePreference = this.themeService.getPreference();
     this.menuView.render({
       isMatchActive,
       hasDataToReset: this.model.hasDataToReset(),

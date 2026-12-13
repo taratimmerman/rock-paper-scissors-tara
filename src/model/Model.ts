@@ -13,7 +13,7 @@ import {
   IComputerBrain,
 } from "../utils/computer/IComputerBrain";
 import { AdaptiveComputer } from "../utils/computer/AdaptiveComputer";
-import { IGameStorage, ThemePreference } from "../storage/IGameStorage";
+import { IGameStorage } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import {
   determineWinner,
@@ -22,7 +22,6 @@ import {
   getWinnerByHealth,
   isStandardMove,
 } from "../utils/gameRules";
-import { ThemeSettings } from "./ThemeSettings";
 import { IModel } from "./IModel";
 import { MatchState } from "./MatchState";
 import { MoveTracker } from "./MoveTracker";
@@ -36,7 +35,6 @@ type ResettableModule = {
 
 export class Model implements IModel {
   private readonly computer: IComputerBrain;
-  private readonly themeSettings: ThemeSettings;
   private readonly matchState: MatchState;
   private readonly scoreKeeper: ScoreKeeper;
   private readonly taraTracker: TaraTracker;
@@ -49,7 +47,6 @@ export class Model implements IModel {
   ) {
     this.computer = computer;
     this.matchState = new MatchState(gameStorage);
-    this.themeSettings = new ThemeSettings(gameStorage);
     this.scoreKeeper = new ScoreKeeper(gameStorage);
     this.taraTracker = new TaraTracker(gameStorage);
     this.moveTracker = new MoveTracker(gameStorage);
@@ -61,12 +58,6 @@ export class Model implements IModel {
     ];
   }
 
-  getThemePreference(): ThemePreference {
-    return this.themeSettings.get();
-  }
-  setThemePreference(theme: ThemePreference): void {
-    this.themeSettings.set(theme);
-  }
   doesMoveBeat(a: Move, b: Move): boolean {
     return doesMoveBeat(a, b);
   }

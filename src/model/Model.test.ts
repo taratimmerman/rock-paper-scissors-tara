@@ -29,7 +29,6 @@ describe("Model facade", () => {
       playerHealth: 70,
     });
     storage.getGlobalMatchNumber.mockReturnValue(8);
-    storage.getThemePreference.mockReturnValue("dark");
     const model = new Model(storage);
 
     expect(model.getPlayerScore()).toBe(4);
@@ -40,7 +39,6 @@ describe("Model facade", () => {
     expect(model.getRoundNumber()).toBe(5);
     expect(model.getMatchNumber()).toBe(8);
     expect(model.getHealth(PARTICIPANTS.PLAYER)).toBe(70);
-    expect(model.getThemePreference()).toBe("dark");
   });
 
   test("getCalculatedComputerMove delegates to the injected computer brain", () => {
@@ -65,7 +63,7 @@ describe("Model facade", () => {
     });
   });
 
-  test("delegates score, move, match, and theme operations to collaborators", () => {
+  test("delegates score, move, and match operations to collaborators", () => {
     const storage = createMockGameStorage();
     const model = new Model(storage);
 
@@ -75,7 +73,6 @@ describe("Model facade", () => {
     model.registerComputerMove(MOVES.SCISSORS);
     model.registerPlayerMove(MOVES.ROCK);
     model.setMatch({ ...DEFAULT_MATCH, matchRoundNumber: 3 });
-    model.setThemePreference("dark");
 
     expect(model.getPlayerScore()).toBe(3);
     expect(model.determineGameOutcome()).toBe(GAME_OUTCOME.PLAYER_WIN);
@@ -90,7 +87,6 @@ describe("Model facade", () => {
     expect(storage.setMatch).toHaveBeenCalledWith(
       expect.objectContaining({ matchRoundNumber: 3 }),
     );
-    expect(storage.setThemePreference).toHaveBeenCalledWith("dark");
   });
 
   describe("evaluateRound", () => {
@@ -170,7 +166,7 @@ describe("Model facade", () => {
     });
   });
 
-  test("reset contract clears resettable data but preserves theme preference", () => {
+  test("reset contract clears resettable data and never touches theme storage", () => {
     const storage = createMockGameStorage();
     storage.getGlobalMatchNumber.mockReturnValue(null);
     storage.getTaraCount.mockImplementation((participant) =>
@@ -183,7 +179,6 @@ describe("Model facade", () => {
     model.registerPlayerMove(MOVES.ROCK);
     model.setMatch({ ...DEFAULT_MATCH, matchRoundNumber: 4 });
     model.setMatchNumber(6);
-    model.setThemePreference("dark");
     expect(model.hasDataToReset()).toBe(true);
 
     model.resetGame();
@@ -194,12 +189,12 @@ describe("Model facade", () => {
     expect(model.getPlayerMove()).toBeNull();
     expect(model.getMatchNumber()).toBe(DEFAULT_MATCH_NUMBER);
     expect(model.getHealth(PARTICIPANTS.PLAYER)).toBe(INITIAL_HEALTH);
-    expect(model.getThemePreference()).toBe("dark");
     expect(model.hasDataToReset()).toBe(false);
     expect(storage.removeScore).toHaveBeenCalledWith(PARTICIPANTS.PLAYER);
     expect(storage.removeTaraCount).toHaveBeenCalledWith(PARTICIPANTS.COMPUTER);
     expect(storage.removeMoveCounts).toHaveBeenCalledWith(PARTICIPANTS.PLAYER);
     expect(storage.setMatch).toHaveBeenLastCalledWith(null);
+    expect(storage.setThemePreference).not.toHaveBeenCalled();
   });
 
   test.each([
