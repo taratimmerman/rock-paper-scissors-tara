@@ -11,6 +11,33 @@
       type="font/woff2"
       crossorigin
     />
+    <script>
+      (() => {
+        let preference = "system";
+        try {
+          const storedPreference = localStorage.getItem("themePreference");
+          if (
+            storedPreference === "light" ||
+            storedPreference === "dark" ||
+            storedPreference === "system"
+          ) {
+            preference = storedPreference;
+          }
+        } catch {
+          // Keep the system default when storage is unavailable.
+        }
+
+        const prefersDark =
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          preference === "system"
+            ? prefersDark
+              ? "dark"
+              : "light"
+            : preference;
+      })();
+    </script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
