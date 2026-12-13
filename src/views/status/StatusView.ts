@@ -3,7 +3,6 @@ import { IStatusView, StatusViewData, StatusViewEvent } from "./IStatusView";
 import { t, TranslationKey } from "../../utils/i18n";
 
 const STATUS_EVENT_TRANSLATION_KEYS = {
-  READY: "status_ready",
   LOCK_IN: "status_lockIn",
   PREPARE: "status_prepare",
   CHOOSE: "status_choose",
@@ -24,7 +23,6 @@ const STATUS_EVENT_TRANSLATION_KEYS = {
  *
  * ## Examples
  *
- * - `handleEvent({ type: "READY" })` → translates to "Get ready..."
  * - `announceRound("Rock", "Paper")` → translates to "You played Rock. Computer played Paper."
  */
 export default class StatusView

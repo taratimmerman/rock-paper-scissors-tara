@@ -74,10 +74,6 @@ export class Controller {
 
   private async startGame(): Promise<void> {
     this.model.setDefaultMatchData();
-    this.updateStatsView();
-
-    this.resetArenaVisuals();
-    this.statusView.handleEvent({ type: "READY" });
 
     this.menuView.toggleMenuVisibility(false);
     this.gameView.toggleVisibility(true);
@@ -167,13 +163,9 @@ export class Controller {
       hasDataToReset: this.model.hasDataToReset(),
     });
 
-    this.resetArenaVisuals();
-    this.controlsView.toggleVisibility(false);
-  }
-
-  private resetArenaVisuals(): void {
     this.arenaView.clear();
     this.updateStatsView();
+    this.controlsView.toggleVisibility(false);
   }
 
   private applyTheme(themePreference: ThemePreference): void {

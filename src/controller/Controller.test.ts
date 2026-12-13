@@ -138,12 +138,16 @@ describe("Controller", () => {
   });
 
   describe("startGame", () => {
-    test("Initializes model and resets arena visuals", async () => {
+    test("initializes the model and prepares one round", async () => {
       // @ts-expect-error - accessing private for testing
       await controller.startGame();
 
       expect(mockModel.setDefaultMatchData).toHaveBeenCalled();
-      expect(mockViews.arenaView.clear).toHaveBeenCalled();
+      expect(mockViews.arenaView.clear).toHaveBeenCalledTimes(1);
+      expect(mockViews.statsView.update).toHaveBeenCalledTimes(1);
+      expect(mockViews.statusView.handleEvent).toHaveBeenNthCalledWith(1, {
+        type: "PREPARE",
+      });
       expect(mockViews.gameView.toggleVisibility).toHaveBeenCalledWith(true);
     });
   });
@@ -318,11 +322,14 @@ describe("Controller", () => {
   describe("resetGameState", () => {
     test("completely wipes model data without rebinding menu actions", () => {
       controller.initialize();
+      mockViews.statsView.update.mockClear();
+      mockViews.arenaView.clear.mockClear();
+
       controller.resetGameState();
 
       expect(mockModel.resetGame).toHaveBeenCalled();
-      expect(mockViews.statsView.update).toHaveBeenCalled();
-      expect(mockViews.arenaView.clear).toHaveBeenCalled();
+      expect(mockViews.statsView.update).toHaveBeenCalledTimes(1);
+      expect(mockViews.arenaView.clear).toHaveBeenCalledTimes(1);
       expect(mockViews.controlsView.toggleVisibility).toHaveBeenCalledWith(
         false,
       );

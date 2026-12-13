@@ -13,6 +13,5 @@
   "status_matchLimitReached": "Match limit reached. Game over.",
   "status_prepare": "Prepare your next move...",
   "status_roundLimitReached": "Round limit reached. Match resolved by remaining health.",
-  "status_ready": "Get ready...",
   "status_roundResult": "You played {{playerMove}}. Computer played {{computerMove}}."
 }

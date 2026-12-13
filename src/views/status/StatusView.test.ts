@@ -49,4 +49,53 @@ describe("StatusView", () => {
       (view as unknown as { _data: { message: string } })._data.message,
     ).toBe(status);
   });
+
+  it("updates the status element when setMessage is called before render", () => {
+    document.body.innerHTML = `
+      <div id="status-container">
+        <p id="status">Previous status</p>
+      </div>
+    `;
+
+    view.setMessage(status);
+
+    expect(document.querySelector("#status")?.textContent).toBe(status);
+  });
+
+  it.each([
+    ["LOCK_IN", "Locking in move..."],
+    ["PREPARE", "Prepare your next move..."],
+    ["CHOOSE", "Choose your attack!"],
+    [
+      "ROUND_LIMIT_REACHED",
+      "Round limit reached. Match resolved by remaining health.",
+    ],
+    ["MATCH_LIMIT_REACHED", "Match limit reached. Game over."],
+  ] as const)("displays the message for %s", (type, message) => {
+    view.render({ message: "" });
+
+    view.handleEvent({ type });
+
+    expect(document.querySelector("#status")?.textContent).toBe(message);
+  });
+
+  it("displays a CUSTOM event message without translation", () => {
+    view.render({ message: "" });
+
+    view.handleEvent({ type: "CUSTOM", message: "Custom status" });
+
+    expect(document.querySelector("#status")?.textContent).toBe(
+      "Custom status",
+    );
+  });
+
+  it("announces round moves in the status element", () => {
+    view.render({ message: "" });
+
+    view.announceRound("Rock", "Paper");
+
+    expect(document.querySelector("#status")?.textContent).toBe(
+      "You played Rock. Computer played Paper.",
+    );
+  });
 });
