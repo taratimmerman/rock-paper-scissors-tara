@@ -739,14 +739,15 @@ document.addEventListener("DOMContentLoaded", ()=>{
     const gameStorage = new (0, _localStorageGameStorage.LocalStorageGameStorage)();
     const model = new (0, _model.Model)(gameStorage, (0, _createComputerBrain.createComputerBrain)());
     const themeService = new (0, _themeService.ThemeService)(new (0, _themeSettings.ThemeSettings)(gameStorage));
-    const controller = new (0, _controller.Controller)(model, themeService, {
+    const views = {
         arenaView: new (0, _arenaViewDefault.default)(),
         controlsView: new (0, _controlsViewDefault.default)(),
         gameView: new (0, _gameViewDefault.default)(),
         menuView: new (0, _menuViewDefault.default)(new (0, _modalDefault.default)()),
         statsView: new (0, _statsViewDefault.default)(),
         statusView: new (0, _statusViewDefault.default)()
-    });
+    };
+    const controller = new (0, _controller.Controller)(model, themeService, views);
     controller.initialize();
 });
 
@@ -1712,6 +1713,31 @@ class Controller {
         this.statsView = views.statsView;
         this.statusView = views.statusView;
     }
+    initialize() {
+        const isMatchActive = this.model.isMatchActive();
+        this.themeService.initialize();
+        const themePreference = this.themeService.getPreference();
+        this.menuView.render({
+            isMatchActive,
+            hasDataToReset: this.model.hasDataToReset(),
+            themePreference
+        });
+        this.arenaView.render({
+            phase: "waiting"
+        });
+        this.statusView.render({
+            message: ""
+        });
+        this.updateControlsView();
+        this.updateStatsView();
+        this.statsView.toggleGameStatsVisibility(false);
+        this.controlsView.toggleVisibility(false);
+        this.menuView.toggleMenuVisibility(true);
+        this.bindMenuActions();
+        this.controlsView.bindPlayerMove(this.bindAsyncHandler((move)=>this.handlePlayerMove(move)));
+        this.controlsView.bindStartNewMatch(this.bindAsyncHandler(()=>this.startGame()));
+        this.controlsView.bindGoHome(()=>window.location.reload());
+    }
     updateControlsView(isMatchOver = this.model.isMatchOver()) {
         this.controlsView.render({
             playerMove: this.model.getPlayerMove(),
@@ -1857,31 +1883,6 @@ class Controller {
         });
         // 3. Resolve the round once all drama and delays are finished
         await this.endRound();
-    }
-    initialize() {
-        const isMatchActive = this.model.isMatchActive();
-        this.themeService.initialize();
-        const themePreference = this.themeService.getPreference();
-        this.menuView.render({
-            isMatchActive,
-            hasDataToReset: this.model.hasDataToReset(),
-            themePreference
-        });
-        this.arenaView.render({
-            phase: "waiting"
-        });
-        this.statusView.render({
-            message: ""
-        });
-        this.updateControlsView();
-        this.updateStatsView();
-        this.statsView.toggleGameStatsVisibility(false);
-        this.controlsView.toggleVisibility(false);
-        this.menuView.toggleMenuVisibility(true);
-        this.bindMenuActions();
-        this.controlsView.bindPlayerMove(this.bindAsyncHandler((move)=>this.handlePlayerMove(move)));
-        this.controlsView.bindStartNewMatch(this.bindAsyncHandler(()=>this.startGame()));
-        this.controlsView.bindGoHome(()=>window.location.reload());
     }
 }
 
