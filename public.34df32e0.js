@@ -1788,6 +1788,7 @@ class Controller {
             this.statusView.handleEvent({
                 type: "MATCH_LIMIT_REACHED"
             });
+            // The GAME_OVER announcement intentionally overwrites the match-limit announcement.
             this.handleGameOver();
             return;
         }
@@ -2272,7 +2273,7 @@ class ArenaView extends (0, _viewDefault.default) {
         this.setAnnouncement(event);
     }
     /**
-     * Interprets match outcome, manages the cinematic delay, and emits the announcement.
+     * Interprets match outcome and emits the announcement.
      */ playMatchResult(winner, isDoubleKO) {
         // 1. Announce the match winner
         const event = this.determineMatchAnnouncement(winner, isDoubleKO);
@@ -2386,7 +2387,6 @@ class View {
     /**
      * Patches the DOM by comparing new markup to current nodes.
      *
-     * @note Requires `_generateMarkup()` to return a single root element.
      * @note Best for data updates (health/scores); use `render()` if the
      * number of elements or the DOM structure changes.
      *
@@ -2485,7 +2485,7 @@ parcelHelpers.defineInteropFlag(exports);
  *
  * If a variable is provided in the `variables` map, it replaces the placeholder.
  * If a variable is undefined, it falls back to showing the literal placeholder
- * (e.g., `"{{unknownVar}"` remains in the output). This prevents broken UI when
+ * (e.g., `"{{unknownVar}}"` remains in the output). This prevents broken UI when
  * data is missing while making the gap obvious during development.
  *
  * @param key - The translation key from the dictionary
