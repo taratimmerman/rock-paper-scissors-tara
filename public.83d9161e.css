@@ -156,7 +156,6 @@
 
 body {
   font-family: var(--font-ui);
-  background-color: var(--color-bg);
   color: var(--color-text);
   overscroll-behavior: none;
   background-color: var(--color-backdrop-base);
@@ -183,6 +182,12 @@ h1, h2, h3 {
 }
 
 #game-container {
+  align-items: center;
+  gap: var(--game-gap);
+  background-color: var(--color-frame-bezel-inner);
+  flex-direction: column;
+  width: 100%;
+  display: flex;
   position: relative;
 }
 
@@ -203,25 +208,12 @@ h1, h2, h3 {
   inset: -6px;
 }
 
-header, main, #result-display {
+main {
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  display: flex;
-}
-
-main {
   width: 100%;
   max-width: 800px;
   padding: .5rem;
-}
-
-#game-container {
-  align-items: center;
-  gap: var(--game-gap);
-  background-color: var(--color-frame-bezel-inner);
-  flex-direction: column;
-  width: 100%;
   display: flex;
 }
 
@@ -245,7 +237,6 @@ main {
   }
 
   #game-container {
-    gap: var(--game-gap);
     padding: var(--game-gap);
   }
 }
