@@ -21,7 +21,7 @@ export default class StatsView
     }
   }
 
-  public update(data: StatsViewData): void {
+  public override update(data: StatsViewData): void {
     this._ensureParentElement();
 
     if (!this.hasData) {

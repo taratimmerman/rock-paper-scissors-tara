@@ -16,7 +16,7 @@ export default class ControlsView
   private _clickListenerParent?: HTMLElement;
   private _isFaceUp: boolean = false;
 
-  public render(data: ControlsViewData): void {
+  public override render(data: ControlsViewData): void {
     this._ensureClickListener();
     super.render(data);
   }

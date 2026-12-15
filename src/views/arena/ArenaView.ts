@@ -43,9 +43,11 @@ export default class ArenaView
   extends View<ArenaViewData>
   implements IArenaView
 {
-  protected _parentElement = document.getElementById("arena") as HTMLElement;
+  protected override _parentElement = document.getElementById(
+    "arena",
+  ) as HTMLElement;
 
-  protected _generateMarkup(): string {
+  protected override _generateMarkup(): string {
     const { phase, playerMoveId, computerMoveId, announcementMessage } =
       this._data;
 
@@ -330,7 +332,7 @@ export default class ArenaView
     announcementContainer.innerHTML = `<h2>${announcementMessage}</h2>`;
   }
 
-  public update(data: ArenaViewData): void {
+  public override update(data: ArenaViewData): void {
     this._data = { ...this._data, ...data };
     this._parentElement.innerHTML = this._generateMarkup();
 

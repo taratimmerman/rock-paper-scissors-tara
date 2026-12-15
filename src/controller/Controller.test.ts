@@ -1,4 +1,4 @@
-import { Controller, ControllerViews } from "./Controller";
+import { Controller } from "./Controller";
 import { IModel } from "../model/IModel";
 import { IArenaView } from "../views/arena/IArenaView";
 import { IControlsView } from "../views/controls/IControlsView";

@@ -142,14 +142,8 @@ export class Model implements IModel {
     return this.scoreKeeper.get(PARTICIPANTS.COMPUTER);
   }
 
-  private setPlayerMove(move: Move | null): void {
-    this.moveTracker.setMove(PARTICIPANTS.PLAYER, move);
-  }
   getPlayerMove(): Move | null {
     return this.moveTracker.getMove(PARTICIPANTS.PLAYER);
-  }
-  private setComputerMove(move: Move | null): void {
-    this.moveTracker.setMove(PARTICIPANTS.COMPUTER, move);
   }
   getComputerMove(): Move | null {
     return this.moveTracker.getMove(PARTICIPANTS.COMPUTER);
