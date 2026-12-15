@@ -32,7 +32,7 @@ export default class StatusView
   declare protected _parentElement: HTMLElement;
   private _messageElement: HTMLElement | null = null;
 
-  public render(data: StatusViewData): void {
+  public override render(data: StatusViewData): void {
     this._parentElement = this._getElement<HTMLElement>("status-container");
     super.render(data);
     // Cache the element right after rendering

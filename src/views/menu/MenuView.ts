@@ -82,7 +82,7 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
     this._clickListenerParent = this._parentElement;
   }
 
-  public render(data: MenuViewData): void {
+  public override render(data: MenuViewData): void {
     this._ensureParentElement();
     this._ensureClickListener();
     super.render(data);
