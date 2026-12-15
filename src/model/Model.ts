@@ -17,7 +17,6 @@ import { IGameStorage } from "../storage/IGameStorage";
 import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import {
   determineWinner,
-  doesMoveBeat,
   getDamageAmount,
   getWinnerByHealth,
   isStandardMove,
@@ -56,10 +55,6 @@ export class Model implements IModel {
       this.moveTracker,
       this.matchState,
     ];
-  }
-
-  doesMoveBeat(a: Move, b: Move): boolean {
-    return doesMoveBeat(a, b);
   }
 
   evaluateRound(): RoundResult {
@@ -129,12 +124,6 @@ export class Model implements IModel {
     for (const module of this.resettableModules) module.reset();
   }
 
-  setPlayerScore(score: number): void {
-    this.scoreKeeper.set(PARTICIPANTS.PLAYER, score);
-  }
-  setComputerScore(score: number): void {
-    this.scoreKeeper.set(PARTICIPANTS.COMPUTER, score);
-  }
   getPlayerScore(): number {
     return this.scoreKeeper.get(PARTICIPANTS.PLAYER);
   }
@@ -180,10 +169,6 @@ export class Model implements IModel {
   getComputerMostCommonMove(): StandardMove | null {
     return this.moveTracker.getMostCommonMove(PARTICIPANTS.COMPUTER);
   }
-  showMostCommonMove(): boolean {
-    return this.moveTracker.showMostCommonMove();
-  }
-
   getRoundNumber(): number {
     return this.matchState.getRoundNumber();
   }
@@ -214,9 +199,6 @@ export class Model implements IModel {
   }
   setMatch(match: Match | null): void {
     this.matchState.setMatch(match);
-  }
-  setMatchNumber(matchNumber: number | null): void {
-    this.matchState.setMatchNumber(matchNumber);
   }
   setDefaultMatchData(): void {
     this.matchState.setDefaultMatchData();

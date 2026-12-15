@@ -39,9 +39,6 @@ describe("Controller", () => {
     mockModel = {
       setDefaultMatchData: jest.fn(),
       getPlayerMove: jest.fn().mockReturnValue(MOVES.ROCK),
-      getComputerMove: jest.fn().mockReturnValue(MOVES.PAPER),
-      setPlayerScore: jest.fn(),
-      setComputerScore: jest.fn(),
       isMatchOver: jest.fn().mockReturnValue(false),
       taraIsEnabled: jest.fn().mockReturnValue(true),
       getMatchNumber: jest.fn().mockReturnValue(1),
@@ -68,14 +65,11 @@ describe("Controller", () => {
         damageCalculated: 50,
         isDoubleKO: false,
       }),
-      doesMoveBeat: jest.fn().mockReturnValue(true),
       setMatch: jest.fn(),
       isMatchActive: jest.fn().mockReturnValue(false),
       hasDataToReset: jest.fn().mockReturnValue(true),
       determineGameOutcome: jest.fn().mockReturnValue("gameWin"),
       resetGame: jest.fn(),
-      showMostCommonMove: jest.fn().mockReturnValue(false),
-      setMatchNumber: jest.fn(),
     };
 
     // 2. Setup Mock Views

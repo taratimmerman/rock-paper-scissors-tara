@@ -64,13 +64,6 @@ export class MoveTracker {
     this.updateMostCommonMove(participant, this.moveCounts[participant]);
   }
 
-  showMostCommonMove(): boolean {
-    return (
-      this.getMostCommonMove(PARTICIPANTS.PLAYER) !== null ||
-      this.getMostCommonMove(PARTICIPANTS.COMPUTER) !== null
-    );
-  }
-
   reset(): void {
     this.resetMoves();
     for (const participant of Object.values(PARTICIPANTS)) {
