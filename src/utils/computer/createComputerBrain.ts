@@ -6,11 +6,12 @@ export function createComputerBrain(): IComputerBrain {
   const brain = new AdaptiveComputer();
 
   const nodeProcess =
-    typeof globalThis === "object" &&
-    "process" in globalThis
-      ? (globalThis as typeof globalThis & {
-          process?: { env?: { NODE_ENV?: string } };
-        }).process
+    typeof globalThis === "object" && "process" in globalThis
+      ? (
+          globalThis as typeof globalThis & {
+            process?: { env?: { NODE_ENV?: string } };
+          }
+        ).process
       : undefined;
 
   if (nodeProcess?.env?.NODE_ENV !== "production") {
