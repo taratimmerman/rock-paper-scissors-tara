@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import ArenaView from "./ArenaView";
 import { PLAYER_MOVES_DATA } from "../../utils/dataUtils";
 import type { Move } from "../../utils/dataObjectUtils";

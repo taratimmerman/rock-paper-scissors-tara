@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import { IThemeStorage } from "../storage/IGameStorage";
 import { createMockMediaQueryList } from "../test/mockMatchMedia";
 import { ThemeSettings } from "./ThemeSettings";

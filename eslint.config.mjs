@@ -19,9 +19,9 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/**/*.test.ts"],
+    files: ["src/**/*.test.ts", "tests/**/*.ts", "playwright.config.ts"],
     languageOptions: {
-      globals: globals.browser,
+      globals: { ...globals.browser, ...globals.node, ...globals.jest },
       parser: tseslint.parser,
       parserOptions: { projectService: true },
     },

@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import MenuView from "./MenuView";
 import { IModal, ModalOptions } from "../../components/modal/IModal";
 

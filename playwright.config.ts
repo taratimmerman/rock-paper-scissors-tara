@@ -44,7 +44,7 @@ export default defineConfig({
 
   /* Automate the local Parcel server lifecycle during execution */
   webServer: {
-    command: `npm run start -- --port ${port}`,
+    command: `npm run start:e2e -- --port ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000 /* Allow sufficient time for cold start bundling */,

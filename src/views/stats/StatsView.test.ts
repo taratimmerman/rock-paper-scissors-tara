@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import { MOVES, MOVES_DATABASE } from "../../utils/dataUtils";
 import StatsView from "./StatsView";
 import { StatsViewData } from "./IStatsView";
