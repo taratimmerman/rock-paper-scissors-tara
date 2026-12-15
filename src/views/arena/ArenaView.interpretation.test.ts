@@ -1,12 +1,3 @@
-/**
- * @jest-environment jsdom
- *
- * Unit tests for ArenaView's interpretation logic (decision-making).
- *
- * This test file focuses on the private helper methods that interpret game state
- * and decide which announcement events to emit. This demonstrates the
- * "View owns UI interpretation" pattern and makes the decision logic testable.
- */
 import ArenaView from "./ArenaView";
 import { Participant, RoundResult } from "../../utils/dataObjectUtils";
 import { ArenaAnnouncementEvent } from "./IArenaView";

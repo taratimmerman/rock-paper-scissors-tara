@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import ControlsView from "./ControlsView";
 import { MOVES, PLAYER_MOVES_DATA } from "../../utils/dataUtils";
 

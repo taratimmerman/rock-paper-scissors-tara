@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import { Controller, ControllerViews } from "./Controller";
 import { IModel } from "../model/IModel";
 import { IArenaView } from "../views/arena/IArenaView";

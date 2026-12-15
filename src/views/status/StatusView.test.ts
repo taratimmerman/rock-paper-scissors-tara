@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import StatusView from "./StatusView";
 
 describe("StatusView", () => {

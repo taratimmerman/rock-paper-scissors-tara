@@ -1,12 +1,3 @@
-/**
- * @jest-environment jsdom
- *
- * Unit tests for StatusView's interpretation logic (event translation).
- *
- * This test file focuses on the private helper method that interprets semantic events
- * and translates them to localized messages. This demonstrates how Views handle
- * UI text translation and makes the logic testable.
- */
 import StatusView from "./StatusView";
 import { StatusViewEvent } from "./IStatusView";
 

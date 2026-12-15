@@ -1,6 +1,3 @@
-/**
- * @jest-environment jsdom
- */
 import { LocalStorageGameStorage } from "./LocalStorageGameStorage";
 import { PARTICIPANTS } from "../utils/dataUtils";
 
