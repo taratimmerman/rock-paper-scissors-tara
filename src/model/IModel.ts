@@ -11,13 +11,9 @@ export interface IModel {
   // Score
   getPlayerScore(): number;
   getComputerScore(): number;
-  setPlayerScore(score: number): void;
-  setComputerScore(score: number): void;
 
   // Moves
-  doesMoveBeat(a: Move, b: Move): boolean;
   getPlayerMove(): Move | null;
-  getComputerMove(): Move | null;
   registerPlayerMove(move: Move): void;
   registerComputerMove(move: Move): void;
   getCalculatedComputerMove(): Move;
@@ -32,7 +28,6 @@ export interface IModel {
   // Most common moves
   getPlayerMostCommonMove(): StandardMove | null;
   getComputerMostCommonMove(): StandardMove | null;
-  showMostCommonMove(): boolean;
 
   // Match & round
   determineGameOutcome(): GameOutcome;
@@ -41,7 +36,6 @@ export interface IModel {
   isMatchOver(): boolean;
   incrementWinnerScore(winner: Participant): void;
   incrementMatchNumber(): void;
-  setMatchNumber(matchNumber: number | null): void;
   increaseRoundNumber(): void;
   forceMatchWinner(): Participant | "draw";
   getRoundNumber(): number;

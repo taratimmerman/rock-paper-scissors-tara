@@ -67,10 +67,11 @@ describe("Model facade", () => {
 
   test("delegates score, move, and match operations to collaborators", () => {
     const storage = createMockGameStorage();
+    storage.getScore.mockImplementation((participant) =>
+      participant === PARTICIPANTS.PLAYER ? 2 : 1,
+    );
     const model = new Model(storage);
 
-    model.setPlayerScore(2);
-    model.setComputerScore(1);
     model.incrementWinnerScore(PARTICIPANTS.PLAYER);
     model.registerComputerMove(MOVES.SCISSORS);
     model.registerPlayerMove(MOVES.ROCK);
@@ -174,13 +175,15 @@ describe("Model facade", () => {
     storage.getTaraCount.mockImplementation((participant) =>
       participant === PARTICIPANTS.COMPUTER ? 2 : 0,
     );
+    storage.getScore.mockImplementation((participant) =>
+      participant === PARTICIPANTS.PLAYER ? 2 : 0,
+    );
     const model = new Model(storage);
     expect(model.hasDataToReset()).toBe(true);
 
-    model.setPlayerScore(2);
     model.registerPlayerMove(MOVES.ROCK);
     model.setMatch({ ...DEFAULT_MATCH, matchRoundNumber: 4 });
-    model.setMatchNumber(6);
+    model.incrementMatchNumber();
     expect(model.hasDataToReset()).toBe(true);
 
     model.resetGame();
