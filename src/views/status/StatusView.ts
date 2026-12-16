@@ -9,7 +9,7 @@ const STATUS_EVENT_TRANSLATION_KEYS = {
   ROUND_LIMIT_REACHED: "status_roundLimitReached",
   MATCH_LIMIT_REACHED: "status_matchLimitReached",
 } satisfies Record<
-  Exclude<StatusViewEvent, { type: "CUSTOM" }>["type"],
+  Exclude<StatusViewEvent, { type: "CUSTOM" | "CHECKMATE_REACHED" }>["type"],
   TranslationKey
 >;
 
@@ -84,6 +84,13 @@ export default class StatusView
   private translateEvent(event: StatusViewEvent): string {
     if (event.type === "CUSTOM") {
       return event.message;
+    }
+
+    if (event.type === "CHECKMATE_REACHED") {
+      return t("status_checkmateReached", {
+        match: event.payload.matchNumber,
+        total: event.payload.totalMatches,
+      });
     }
 
     const translationKey = STATUS_EVENT_TRANSLATION_KEYS[event.type];

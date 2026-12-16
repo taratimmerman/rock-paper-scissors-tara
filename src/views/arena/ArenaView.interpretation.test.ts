@@ -198,5 +198,16 @@ describe("ArenaView Interpretation Logic", () => {
         document.querySelector("#announcement-container")?.textContent,
       ).toContain("IT'S A DRAW! NOBODY WINS!");
     });
+
+    it("translates CHECKMATE with the winner", () => {
+      view.setAnnouncement({
+        type: "CHECKMATE",
+        payload: { winner: "player" },
+      });
+
+      expect(
+        document.querySelector("#announcement-container")?.textContent,
+      ).toBe("CHECKMATE! PLAYER TAKES THE GAME!");
+    });
   });
 });

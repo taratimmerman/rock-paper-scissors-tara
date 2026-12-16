@@ -21,6 +21,7 @@ export type ArenaAnnouncementEvent =
   | { type: "MATCH_DOUBLE_KO" }
   | { type: "MATCH_DRAW" }
   | { type: "MATCH_WIN"; payload: { winner: Participant } }
+  | { type: "CHECKMATE"; payload: { winner: Participant } }
   | { type: "GAME_OVER"; outcome: GameOutcome }
   | { type: "CUSTOM"; message: string };
 

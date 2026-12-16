@@ -28,7 +28,9 @@ const ARENA_ANNOUNCEMENT_TRANSLATION_KEYS = {
   // Payload-bearing events use their own translation logic below.
   Exclude<
     ArenaAnnouncementEvent,
-    { type: "ROUND_WIN" | "MATCH_WIN" | "GAME_OVER" | "CUSTOM" }
+    {
+      type: "ROUND_WIN" | "MATCH_WIN" | "CHECKMATE" | "GAME_OVER" | "CUSTOM";
+    }
   >["type"],
   TranslationKey
 >;
@@ -312,6 +314,10 @@ export default class ArenaView
       });
     } else if (event.type === "MATCH_WIN") {
       announcementMessage = t("arena_matchWinner", {
+        winner: event.payload.winner.toUpperCase(),
+      });
+    } else if (event.type === "CHECKMATE") {
+      announcementMessage = t("arena_checkmate", {
         winner: event.payload.winner.toUpperCase(),
       });
     } else if (event.type === "GAME_OVER") {

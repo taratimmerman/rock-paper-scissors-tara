@@ -300,6 +300,7 @@ describe("Controller", () => {
     test("announces game over and resets the model after the final match", async () => {
       mockModel.isMatchOver.mockReturnValue(true);
       mockModel.getMatchNumber.mockReturnValue(MAX_MATCHES);
+      mockModel.getGameEndReason.mockReturnValue({ reason: "matchLimit" });
       const { onPlayerMove } = initializeAndCaptureHandlers();
       onPlayerMove(MOVES.ROCK);
       await flushAsyncHandler();
@@ -310,6 +311,56 @@ describe("Controller", () => {
       });
       expect(mockModel.resetGame).toHaveBeenCalled();
       expect(mockModel.setMatch).not.toHaveBeenCalledWith(null);
+    });
+
+    test("announces checkmate before game over after the delay", async () => {
+      jest.useFakeTimers();
+      mockModel.isMatchOver.mockReturnValue(true);
+      mockModel.getMatchNumber.mockReturnValue(50);
+      mockModel.getGameEndReason.mockReturnValue({
+        reason: "checkmate",
+        winner: "player",
+      });
+      const { onPlayerMove } = initializeAndCaptureHandlers();
+
+      onPlayerMove(MOVES.ROCK);
+      await jest.advanceTimersByTimeAsync(0);
+
+      expect(mockViews.arenaView.setAnnouncement).toHaveBeenCalledWith({
+        type: "CHECKMATE",
+        payload: { winner: "player" },
+      });
+      expect(mockViews.statusView.handleEvent).toHaveBeenCalledWith({
+        type: "CHECKMATE_REACHED",
+        payload: { matchNumber: 50, totalMatches: MAX_MATCHES },
+      });
+      expect(mockViews.controlsView.render).toHaveBeenCalledWith(
+        expect.objectContaining({ isMatchOver: true }),
+      );
+      expect(mockModel.resetGame).not.toHaveBeenCalled();
+
+      await jest.advanceTimersByTimeAsync(1499);
+      expect(mockModel.resetGame).not.toHaveBeenCalled();
+
+      await jest.advanceTimersByTimeAsync(1);
+      expect(mockViews.arenaView.setAnnouncement).toHaveBeenLastCalledWith({
+        type: "GAME_OVER",
+        outcome: "gameWin",
+      });
+      expect(mockModel.resetGame).toHaveBeenCalled();
+    });
+
+    test("continues the game when the model has no game end reason", async () => {
+      mockModel.isMatchOver.mockReturnValue(true);
+      mockModel.getGameEndReason.mockReturnValue(null);
+      const { onPlayerMove } = initializeAndCaptureHandlers();
+
+      onPlayerMove(MOVES.ROCK);
+      await flushAsyncHandler();
+
+      expect(mockModel.incrementMatchNumber).toHaveBeenCalled();
+      expect(mockModel.setMatch).toHaveBeenCalledWith(null);
+      expect(mockModel.resetGame).not.toHaveBeenCalled();
     });
   });
 
