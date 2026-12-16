@@ -6,6 +6,7 @@ import {
   DEFAULT_MATCH_NUMBER,
   GAME_OUTCOME,
   INITIAL_HEALTH,
+  MAX_MATCHES,
   MOVES,
   PARTICIPANTS,
 } from "../utils/dataUtils";
@@ -90,6 +91,54 @@ describe("Model facade", () => {
     expect(storage.setMatch).toHaveBeenCalledWith(
       expect.objectContaining({ matchRoundNumber: 3 }),
     );
+  });
+
+  describe("getGameEndReason", () => {
+    function createModelAtMatch(
+      matchNumber: number,
+      playerScore: number,
+      computerScore: number,
+    ): Model {
+      const storage = createMockGameStorage();
+      storage.getGlobalMatchNumber.mockReturnValue(matchNumber);
+      storage.getScore.mockImplementation((participant) =>
+        participant === PARTICIPANTS.PLAYER ? playerScore : computerScore,
+      );
+      return new Model(storage);
+    }
+
+    test("prioritizes the match limit over checkmate", () => {
+      const model = createModelAtMatch(MAX_MATCHES, 99, 0);
+
+      expect(model.getGameEndReason()).toEqual({ reason: "matchLimit" });
+    });
+
+    test("returns checkmate for the player when the lead is insurmountable", () => {
+      const model = createModelAtMatch(50, 50, 0);
+
+      expect(model.getGameEndReason()).toEqual({
+        reason: "checkmate",
+        winner: PARTICIPANTS.PLAYER,
+      });
+    });
+
+    test("returns null when the lead equals matches remaining", () => {
+      const model = createModelAtMatch(50, 49, 0);
+
+      expect(model.getGameEndReason()).toBeNull();
+    });
+
+    test("returns checkmate after a drawn match uses the final catch-up chance", () => {
+      const model = createModelAtMatch(50, 49, 0);
+      expect(model.getGameEndReason()).toBeNull();
+
+      model.incrementMatchNumber();
+
+      expect(model.getGameEndReason()).toEqual({
+        reason: "checkmate",
+        winner: PARTICIPANTS.PLAYER,
+      });
+    });
   });
 
   describe("evaluateRound", () => {

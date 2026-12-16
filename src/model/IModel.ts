@@ -1,4 +1,5 @@
 import {
+  GameEndReason,
   GameOutcome,
   Match,
   Move,
@@ -31,6 +32,7 @@ export interface IModel {
 
   // Match & round
   determineGameOutcome(): GameOutcome;
+  getGameEndReason(): GameEndReason | null;
   isDoubleKO(): boolean;
   isMatchActive(): boolean;
   isMatchOver(): boolean;

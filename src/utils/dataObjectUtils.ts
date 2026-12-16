@@ -7,6 +7,9 @@ export type ThemePreference = "system" | "light" | "dark";
 
 export type Participant = (typeof PARTICIPANTS)[keyof typeof PARTICIPANTS];
 
+export type GameEndReason =
+  { reason: "matchLimit" } | { reason: "checkmate"; winner: Participant };
+
 export type Health = number;
 
 export type MoveData = {
