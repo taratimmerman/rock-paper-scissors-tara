@@ -14,7 +14,7 @@ import {
   PARTICIPANTS,
   PLAYER_MOVES_DATA,
 } from "../utils/dataUtils";
-import { delay, NEXT_ROUND_DELAY_MS } from "../utils/delay";
+import { CHECKMATE_DELAY_MS, delay, NEXT_ROUND_DELAY_MS } from "../utils/delay";
 
 export interface ControllerViews {
   arenaView: IArenaView;
@@ -124,7 +124,7 @@ export class Controller {
     this.model.resetGame();
   }
 
-  private handleMatchOver(result: Participant | "draw"): void {
+  private async handleMatchOver(result: Participant | "draw"): Promise<void> {
     const matchNumber = this.model.getMatchNumber();
     const isDoubleKO = this.model.isDoubleKO();
 
@@ -137,9 +137,23 @@ export class Controller {
     this.updateStatsView();
     this.updateControlsView(true);
 
-    if (matchNumber >= MAX_MATCHES) {
+    const gameEndReason = this.model.getGameEndReason();
+    if (gameEndReason?.reason === "matchLimit") {
       this.statusView.handleEvent({ type: "MATCH_LIMIT_REACHED" });
-      // The GAME_OVER announcement intentionally overwrites the match-limit announcement.
+      this.handleGameOver();
+      return;
+    }
+
+    if (gameEndReason?.reason === "checkmate") {
+      this.arenaView.setAnnouncement({
+        type: "CHECKMATE",
+        payload: { winner: gameEndReason.winner },
+      });
+      this.statusView.handleEvent({
+        type: "CHECKMATE_REACHED",
+        payload: { matchNumber, totalMatches: MAX_MATCHES },
+      });
+      await delay(CHECKMATE_DELAY_MS);
       this.handleGameOver();
       return;
     }
@@ -154,7 +168,7 @@ export class Controller {
     // --- MATCH END ---
     if (matchOver) {
       const result = this.model.getMatchWinner();
-      this.handleMatchOver(result);
+      await this.handleMatchOver(result);
       return;
     }
 
@@ -163,7 +177,7 @@ export class Controller {
     if (roundNumber >= MAX_ROUNDS) {
       this.statusView.handleEvent({ type: "ROUND_LIMIT_REACHED" });
       const result = this.model.forceMatchWinner();
-      this.handleMatchOver(result);
+      await this.handleMatchOver(result);
       return;
     }
 

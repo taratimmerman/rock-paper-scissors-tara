@@ -63,6 +63,17 @@ describe("StatusView Interpretation Logic", () => {
       expect(message).toBe("Match limit reached. Game over.");
     });
 
+    it("translates CHECKMATE_REACHED with match values", () => {
+      const message = (
+        view as unknown as StatusInterpretationView
+      ).translateEvent({
+        type: "CHECKMATE_REACHED",
+        payload: { matchNumber: 50, totalMatches: 99 },
+      });
+
+      expect(message).toBe("Checkmate at match 50 of 99. Game over.");
+    });
+
     it("returns raw message for CUSTOM event without translation", () => {
       const customMessage = "This is a custom message";
       const event: StatusViewEvent = {
@@ -104,6 +115,10 @@ describe("StatusView Interpretation Logic", () => {
         { type: "CHOOSE" },
         { type: "ROUND_LIMIT_REACHED" },
         { type: "MATCH_LIMIT_REACHED" },
+        {
+          type: "CHECKMATE_REACHED",
+          payload: { matchNumber: 50, totalMatches: 99 },
+        },
         { type: "CUSTOM", message: "Test" },
       ];
 

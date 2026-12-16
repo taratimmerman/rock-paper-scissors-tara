@@ -453,6 +453,34 @@ test("Final match resolves at the round limit and shows game over", async ({
   await gamePage.verifyNewMatchButtonVisible();
 });
 
+test("Checkmate ends the game after its announcement", async ({
+  gamePage,
+  landingPage,
+  seed,
+}) => {
+  await seed({
+    progress: { match: 50, round: 1 },
+    playerStats: { health: 100, wins: 49 },
+    computerStats: { health: 50, wins: 0 },
+  });
+  await landingPage.continueMatch();
+
+  await gamePage.setComputerMove(Move.SCISSORS);
+  await gamePage.choosePlayerAction(Move.ROCK);
+
+  await expect(gamePage.announcementContainer).toContainText(
+    "CHECKMATE! PLAYER TAKES THE GAME!",
+    { timeout: 15000 },
+  );
+  await gamePage.verifyStatus("Checkmate at match 50 of 99. Game over.");
+  await expect(gamePage.announcementContainer).toContainText(
+    "GAME OVER! YOU WIN!",
+    { timeout: 15000 },
+  );
+  await gamePage.verifyStatus("Checkmate at match 50 of 99. Game over.");
+  await gamePage.verifyNewMatchButtonVisible();
+});
+
 interface GameOutcomeTestCase {
   description: string;
   playerHealth: number;

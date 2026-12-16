@@ -1,5 +1,6 @@
 {
   "arena_doubleKo": "MUTUAL DESTRUCTION!",
+  "arena_checkmate": "CHECKMATE! {{winner}} TAKES THE GAME!",
   "arena_gameDraw": "GAME OVER! IT'S A DRAW!",
   "arena_gameLose": "GAME OVER! YOU LOSE!",
   "arena_gameWin": "GAME OVER! YOU WIN!",
@@ -9,6 +10,7 @@
   "arena_roundWin": "{{winner}} LANDS A BLOW!",
   "arena_tie": "IT'S A TIE!",
   "status_choose": "Choose your attack!",
+  "status_checkmateReached": "Checkmate at match {{match}} of {{total}}. Game over.",
   "status_lockIn": "Locking in move...",
   "status_matchLimitReached": "Match limit reached. Game over.",
   "status_prepare": "Prepare your next move...",

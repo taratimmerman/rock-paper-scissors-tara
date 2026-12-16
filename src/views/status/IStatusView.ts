@@ -8,6 +8,10 @@ export type StatusViewEvent =
   | { type: "CHOOSE" }
   | { type: "ROUND_LIMIT_REACHED" }
   | { type: "MATCH_LIMIT_REACHED" }
+  | {
+      type: "CHECKMATE_REACHED";
+      payload: { matchNumber: number; totalMatches: number };
+    }
   | { type: "CUSTOM"; message: string };
 
 export interface StatusViewData {
