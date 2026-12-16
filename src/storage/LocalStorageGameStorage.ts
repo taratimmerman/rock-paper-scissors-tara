@@ -1,10 +1,6 @@
 import type { IGameStorage } from "./IGameStorage";
 import type { ThemePreference } from "../utils/dataObjectUtils";
-import type {
-  Match,
-  MoveCount,
-  Participant,
-} from "../utils/dataObjectUtils";
+import type { Match, MoveCount, Participant } from "../utils/dataObjectUtils";
 import { MOVES } from "../utils/dataUtils";
 
 const KEY_SUFFIX_SCORE = "Score";

@@ -1,8 +1,4 @@
-import type {
-  Match,
-  MoveCount,
-  Participant,
-} from "../utils/dataObjectUtils";
+import type { Match, MoveCount, Participant } from "../utils/dataObjectUtils";
 import type { ThemePreference } from "../utils/dataObjectUtils";
 
 /**

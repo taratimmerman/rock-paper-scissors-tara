@@ -45,7 +45,9 @@ export class MoveTracker {
     this.setMove(participant, move);
     if (!isStandardMove(move)) return;
 
-    for (const countedMove of Object.keys(this.moveCounts[participant]) as StandardMove[]) {
+    for (const countedMove of Object.keys(
+      this.moveCounts[participant],
+    ) as StandardMove[]) {
       const decayedCount =
         this.moveCounts[participant][countedMove] * MOVE_COUNT_DECAY_FACTOR;
       this.moveCounts[participant][countedMove] = Number(

@@ -70,8 +70,7 @@ export function determineMostCommonMove(
   if (
     !highest ||
     highest.count + Number.EPSILON < MINIMUM_COMMON_MOVE_COUNT ||
-    highest.count - nextHighest.count + Number.EPSILON <
-      COMMON_MOVE_MARGIN
+    highest.count - nextHighest.count + Number.EPSILON < COMMON_MOVE_MARGIN
   ) {
     return null;
   }

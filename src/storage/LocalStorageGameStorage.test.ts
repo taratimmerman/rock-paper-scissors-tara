@@ -56,9 +56,11 @@ describe("LocalStorageGameStorage", () => {
   });
 
   test("warns and returns defaults when localStorage reads throw", () => {
-    const getItem = jest.spyOn(localStorage, "getItem").mockImplementation(() => {
-      throw new Error("storage blocked");
-    });
+    const getItem = jest
+      .spyOn(localStorage, "getItem")
+      .mockImplementation(() => {
+        throw new Error("storage blocked");
+      });
 
     expect(storage.getScore(PARTICIPANTS.PLAYER)).toBe(0);
     expect(storage.getTaraCount(PARTICIPANTS.PLAYER)).toBe(0);

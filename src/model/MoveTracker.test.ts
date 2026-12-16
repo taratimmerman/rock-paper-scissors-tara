@@ -79,11 +79,14 @@ describe("MoveTracker", () => {
 
     tracker.register(PARTICIPANTS.PLAYER, MOVES.PAPER);
 
-    expect(storage.setMoveCounts).toHaveBeenLastCalledWith(PARTICIPANTS.PLAYER, {
-      rock: 9.2,
-      paper: 5.6,
-      scissors: 1.84,
-    });
+    expect(storage.setMoveCounts).toHaveBeenLastCalledWith(
+      PARTICIPANTS.PLAYER,
+      {
+        rock: 9.2,
+        paper: 5.6,
+        scissors: 1.84,
+      },
+    );
   });
 
   test("Tara does not change counts", () => {

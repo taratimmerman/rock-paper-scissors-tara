@@ -19,9 +19,7 @@ interface RoundTestCase {
 // 1. STATE FACTORIES
 // ==========================================
 
-function getRound1ExpectedStats(
-  winner: Participant,
-) {
+function getRound1ExpectedStats(winner: Participant) {
   const playerWon = winner === Participant.PLAYER;
   return {
     playerStats: {
@@ -105,9 +103,8 @@ test.describe("Round 1", () => {
   } of round1TestCases) {
     test(description, async ({ gamePage }) => {
       const isPlayerWinner = expectedWinner === Participant.PLAYER;
-      const { playerStats, computerStats } = getRound1ExpectedStats(
-        expectedWinner,
-      );
+      const { playerStats, computerStats } =
+        getRound1ExpectedStats(expectedWinner);
       const expectedProgress: Progress = { match: 1, round: 2 };
 
       await test.step("Verify default initial game state", async () => {
