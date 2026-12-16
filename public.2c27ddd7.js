@@ -76,7 +76,7 @@ function e(e){return e&&e.__esModule?e.default:e}function t(e){return new URL(s+
           </div>
         `)}),`
       <div class="common-move-wrapper ${t}-aligned">
-        <span class="common-move-label">COMMON MOVE</span>
+        <span class="common-move-label">HABIT</span>
         <div class="common-move-slot">
           ${a}
         </div>
@@ -117,4 +117,4 @@ function e(e){return e&&e.__esModule?e.default:e}function t(e){return new URL(s+
         ${this._generateCommonMoveSlot(o,"right")}
       </aside>
     `}}let ec={LOCK_IN:"status_lockIn",PREPARE:"status_prepare",CHOOSE:"status_choose",ROUND_LIMIT_REACHED:"status_roundLimitReached",MATCH_LIMIT_REACHED:"status_matchLimitReached"};class eh extends Q{_messageElement=null;render(e){this._parentElement=this._getElement("status-container"),super.render(e),this._messageElement=this._parentElement.querySelector("#status")}_generateMarkup(){return`<p id="status" class="dot-matrix-display">${this._data.message}</p>`}setMessage(e){if(this._data={message:e},this._messageElement)this._messageElement.textContent=e;else{let t=document.getElementById("status");t&&(t.textContent=e)}}handleEvent(e){let t=this.translateEvent(e);this.setMessage(t)}announceRound(e,t){let a=ee("status_roundResult",{playerMove:e,computerMove:t});this.setMessage(a)}translateEvent(e){if("CUSTOM"===e.type)return e.message;if("CHECKMATE_REACHED"===e.type)return ee("status_checkmateReached",{match:e.payload.matchNumber,total:e.payload.totalMatches});let t=ec[e.type];if(!t)throw Error(`Unhandled event type: ${e.type}`);return ee(t)}}document.addEventListener("DOMContentLoaded",()=>{let e,t,a=new D;new W(new K(a,(e=new P,t="object"==typeof globalThis&&"process"in globalThis?globalThis.process:void 0,t?.env?.NODE_ENV!=="production"?new B(e):e)),new J(new z(a)),{arenaView:new ei,controlsView:new er,gameView:new en,menuView:new eo(new j),statsView:new el,statusView:new eh}).initialize()});
-//# sourceMappingURL=public.6643b289.js.map
+//# sourceMappingURL=public.2c27ddd7.js.map
