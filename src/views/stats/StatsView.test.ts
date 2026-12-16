@@ -51,6 +51,13 @@ describe("StatsView", () => {
       expect(document.getElementById("computer-health")!.style.width).toBe(
         "100%",
       );
+      expect(
+        document.querySelector("#player-stats .common-move-label")!.textContent,
+      ).toBe("HABIT");
+      expect(
+        document.querySelector("#computer-stats .common-move-label")!
+          .textContent,
+      ).toBe("HABIT");
       // Finds the <span> inside the score-row
       expect(
         document.querySelector("#player-stats .score-row span")!.textContent,
@@ -60,15 +67,15 @@ describe("StatsView", () => {
       ).toBe("Match 1");
     });
 
-    test("hides all signature move icons when common move is null", () => {
+    test("hides all common move icons when common move is null", () => {
       view.update(defaultData); // defaultData has null for most common moves
 
-      // Query for any signature slots that DO NOT have the 'hidden' class
+      // Query for common move slots that DO NOT have the 'hidden' class
       const playerVisibleIcons = document.querySelectorAll(
-        "#player-stats .signature-icon-slot:not(.hidden)",
+        "#player-stats .common-icon-slot:not(.hidden)",
       );
       const computerVisibleIcons = document.querySelectorAll(
-        "#computer-stats .signature-icon-slot:not(.hidden)",
+        "#computer-stats .common-icon-slot:not(.hidden)",
       );
 
       // Since the move is null, no icons should be visible (length of 0)
