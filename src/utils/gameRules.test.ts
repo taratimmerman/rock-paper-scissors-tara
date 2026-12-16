@@ -4,6 +4,7 @@ import {
   determineWinner,
   doesMoveBeat,
   getAvailableMoves,
+  getCheckmateWinner,
   getDamageAmount,
   getWinnerByHealth,
   isStandardMove,
@@ -146,6 +147,36 @@ describe("gameRules", () => {
 
     test("returns draw for equal health", () => {
       expect(getWinnerByHealth(70, 70)).toBe("draw");
+    });
+  });
+
+  describe("getCheckmateWinner", () => {
+    test.each([
+      [5, 0, 5],
+      [0, 5, 5],
+    ])(
+      "returns null when the lead equals matches remaining",
+      (playerScore, computerScore, matchesRemaining) => {
+        expect(
+          getCheckmateWinner(playerScore, computerScore, matchesRemaining),
+        ).toBeNull();
+      },
+    );
+
+    test.each([
+      [6, 0, 5, PARTICIPANTS.PLAYER],
+      [0, 6, 5, PARTICIPANTS.COMPUTER],
+    ] as const)(
+      "returns the leader when the lead exceeds matches remaining",
+      (playerScore, computerScore, matchesRemaining, winner) => {
+        expect(
+          getCheckmateWinner(playerScore, computerScore, matchesRemaining),
+        ).toBe(winner);
+      },
+    );
+
+    test("returns null for equal scores", () => {
+      expect(getCheckmateWinner(5, 5, 0)).toBeNull();
     });
   });
 });

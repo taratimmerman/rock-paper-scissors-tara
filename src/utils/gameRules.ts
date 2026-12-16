@@ -91,3 +91,17 @@ export function getWinnerByHealth(
   if (computerHealth > playerHealth) return PARTICIPANTS.COMPUTER;
   return "draw";
 }
+
+export function getCheckmateWinner(
+  playerScore: number,
+  computerScore: number,
+  matchesRemaining: number,
+): Participant | null {
+  if (playerScore - computerScore > matchesRemaining) {
+    return PARTICIPANTS.PLAYER;
+  }
+  if (computerScore - playerScore > matchesRemaining) {
+    return PARTICIPANTS.COMPUTER;
+  }
+  return null;
+}

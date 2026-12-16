@@ -49,6 +49,7 @@ describe("Controller", () => {
       getComputerTaraCount: jest.fn().mockReturnValue(0),
       getPlayerMostCommonMove: jest.fn().mockReturnValue(MOVES.ROCK),
       getComputerMostCommonMove: jest.fn().mockReturnValue(MOVES.PAPER),
+      getGameEndReason: jest.fn().mockReturnValue(null),
       getHealth: jest.fn().mockReturnValue(100),
       isDoubleKO: jest.fn().mockReturnValue(false),
       incrementWinnerScore: jest.fn(),

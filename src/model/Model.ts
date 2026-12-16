@@ -1,4 +1,5 @@
 import {
+  GameEndReason,
   GameOutcome,
   Health,
   Match,
@@ -7,7 +8,7 @@ import {
   RoundResult,
   StandardMove,
 } from "../utils/dataObjectUtils";
-import { MOVES, PARTICIPANTS } from "../utils/dataUtils";
+import { MAX_MATCHES, MOVES, PARTICIPANTS } from "../utils/dataUtils";
 import {
   ComputerContext,
   IComputerBrain,
@@ -18,6 +19,7 @@ import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import {
   determineWinner,
   getDamageAmount,
+  getCheckmateWinner,
   getWinnerByHealth,
   isStandardMove,
 } from "../utils/gameRules";
@@ -214,6 +216,17 @@ export class Model implements IModel {
   }
   determineGameOutcome(): GameOutcome {
     return this.scoreKeeper.determineGameOutcome();
+  }
+  getGameEndReason(): GameEndReason | null {
+    const matchNumber = this.getMatchNumber();
+    if (matchNumber >= MAX_MATCHES) return { reason: "matchLimit" };
+
+    const winner = getCheckmateWinner(
+      this.getPlayerScore(),
+      this.getComputerScore(),
+      MAX_MATCHES - matchNumber,
+    );
+    return winner ? { reason: "checkmate", winner } : null;
   }
   incrementMatchNumber(): void {
     this.matchState.incrementMatchNumber();
