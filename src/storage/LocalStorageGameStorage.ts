@@ -4,13 +4,11 @@ import type {
   Match,
   MoveCount,
   Participant,
-  StandardMove,
 } from "../utils/dataObjectUtils";
-import { MOVES, STANDARD_MOVE_NAMES } from "../utils/dataUtils";
+import { MOVES } from "../utils/dataUtils";
 
 const KEY_SUFFIX_SCORE = "Score";
 const KEY_SUFFIX_TARA_COUNT = "TaraCount";
-const KEY_SUFFIX_MOST_COMMON_MOVE = "MostCommonMove";
 const KEY_SUFFIX_MOVE_COUNTS = "MoveCounts";
 
 const KEY_GLOBAL_MATCH_NUMBER = "globalMatchNumber";
@@ -88,14 +86,6 @@ export class LocalStorageGameStorage implements IGameStorage {
     );
   }
 
-  getMostCommonMove(participant: Participant): StandardMove | null {
-    const key = this.formatKey(participant, KEY_SUFFIX_MOST_COMMON_MOVE);
-    const move = this.safelyGetItem(key);
-    return move && STANDARD_MOVE_NAMES.includes(move as StandardMove)
-      ? (move as StandardMove)
-      : null;
-  }
-
   getMoveCounts(participant: Participant): MoveCount {
     const key = this.formatKey(participant, KEY_SUFFIX_MOVE_COUNTS);
     try {
@@ -104,11 +94,13 @@ export class LocalStorageGameStorage implements IGameStorage {
         return { ...DEFAULT_MOVE_COUNTS };
       }
 
-      const parsed = JSON.parse(raw) as MoveCount;
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const parseCount = (count: unknown): number =>
+        typeof count === "number" && Number.isFinite(count) ? count : 0;
       return {
-        rock: parsed.rock ?? 0,
-        paper: parsed.paper ?? 0,
-        scissors: parsed.scissors ?? 0,
+        rock: parseCount(parsed.rock),
+        paper: parseCount(parsed.paper),
+        scissors: parseCount(parsed.scissors),
       };
     } catch (e) {
       console.warn(`LocalStorage Error: Failed to parse "${key}".`, e);
@@ -154,15 +146,6 @@ export class LocalStorageGameStorage implements IGameStorage {
     this.safelySetItem(key, count.toString());
   }
 
-  setMostCommonMove(participant: Participant, move: StandardMove | null): void {
-    const key = this.formatKey(participant, KEY_SUFFIX_MOST_COMMON_MOVE);
-    if (move) {
-      this.safelySetItem(key, move);
-    } else {
-      localStorage.removeItem(key);
-    }
-  }
-
   setMoveCounts(participant: Participant, moveCounts: MoveCount): void {
     const key = this.formatKey(participant, KEY_SUFFIX_MOVE_COUNTS);
     this.safelySetItem(key, JSON.stringify(moveCounts));
@@ -197,11 +180,6 @@ export class LocalStorageGameStorage implements IGameStorage {
 
   removeTaraCount(participant: Participant): void {
     const key = this.formatKey(participant, KEY_SUFFIX_TARA_COUNT);
-    localStorage.removeItem(key);
-  }
-
-  removeMostCommonMove(participant: Participant): void {
-    const key = this.formatKey(participant, KEY_SUFFIX_MOST_COMMON_MOVE);
     localStorage.removeItem(key);
   }
 
