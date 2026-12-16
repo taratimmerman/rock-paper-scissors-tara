@@ -92,7 +92,7 @@ export default class StatsView
 
     return `
       <div class="common-move-wrapper ${alignment}-aligned">
-        <span class="common-move-label">COMMON MOVE</span>
+        <span class="common-move-label">HABIT</span>
         <div class="common-move-slot">
           ${allIconsMarkup}
         </div>
