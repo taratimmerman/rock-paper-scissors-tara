@@ -8,8 +8,6 @@ import {
   Stats,
 } from "../utils/data";
 
-type StandardMove = NonNullable<Stats["commonMove"]>;
-
 interface RoundTestCase {
   description: string;
   movePlayer: Move;
@@ -21,22 +19,18 @@ interface RoundTestCase {
 // 1. STATE FACTORIES
 // ==========================================
 
-function getRound1ExpectedStats(
-  winner: Participant,
-  playerMove: Move,
-  computerMove: Move,
-) {
+function getRound1ExpectedStats(winner: Participant) {
   const playerWon = winner === Participant.PLAYER;
   return {
     playerStats: {
       availableTaraMoves: playerWon ? 1 : 0,
-      commonMove: playerMove as StandardMove,
+      commonMove: null,
       health: playerWon ? 100 : 50,
       wins: 0,
     },
     computerStats: {
       availableTaraMoves: playerWon ? 0 : 1,
-      commonMove: computerMove as StandardMove,
+      commonMove: null,
       health: playerWon ? 50 : 100,
       wins: 0,
     },
@@ -109,11 +103,8 @@ test.describe("Round 1", () => {
   } of round1TestCases) {
     test(description, async ({ gamePage }) => {
       const isPlayerWinner = expectedWinner === Participant.PLAYER;
-      const { playerStats, computerStats } = getRound1ExpectedStats(
-        expectedWinner,
-        movePlayer,
-        moveComputer,
-      );
+      const { playerStats, computerStats } =
+        getRound1ExpectedStats(expectedWinner);
       const expectedProgress: Progress = { match: 1, round: 2 };
 
       await test.step("Verify default initial game state", async () => {

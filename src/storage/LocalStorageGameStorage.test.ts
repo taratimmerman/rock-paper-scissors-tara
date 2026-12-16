@@ -40,15 +40,30 @@ describe("LocalStorageGameStorage", () => {
     expect(storage.getMatch()).toBeNull();
     expect(warn).toHaveBeenCalled();
   });
+  test("decimal move counts survive a save and load", () => {
+    storage.setMoveCounts(PARTICIPANTS.PLAYER, {
+      rock: 2.1,
+      paper: 0.75,
+      scissors: 1.25,
+    });
+
+    expect(localStorage.getItem("playerMoveCounts")).not.toBeNull();
+    expect(storage.getMoveCounts(PARTICIPANTS.PLAYER)).toEqual({
+      rock: 2.1,
+      paper: 0.75,
+      scissors: 1.25,
+    });
+  });
 
   test("warns and returns defaults when localStorage reads throw", () => {
-    jest.spyOn(localStorage, "getItem").mockImplementation(() => {
-      throw new Error("storage blocked");
-    });
+    const getItem = jest
+      .spyOn(localStorage, "getItem")
+      .mockImplementation(() => {
+        throw new Error("storage blocked");
+      });
 
     expect(storage.getScore(PARTICIPANTS.PLAYER)).toBe(0);
     expect(storage.getTaraCount(PARTICIPANTS.PLAYER)).toBe(0);
-    expect(storage.getMostCommonMove(PARTICIPANTS.PLAYER)).toBeNull();
     expect(storage.getMoveCounts(PARTICIPANTS.PLAYER)).toEqual({
       rock: 0,
       paper: 0,
@@ -57,6 +72,7 @@ describe("LocalStorageGameStorage", () => {
     expect(storage.getGlobalMatchNumber()).toBeNull();
     expect(storage.getMatch()).toBeNull();
     expect(storage.getThemePreference()).toBeNull();
-    expect(warn).toHaveBeenCalledTimes(7);
+    expect(warn).toHaveBeenCalledTimes(6);
+    getItem.mockRestore();
   });
 });

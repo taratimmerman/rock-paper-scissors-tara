@@ -65,7 +65,6 @@ function buildStorageDictionary(payload: SeedPayload): Record<string, string> {
       dictionary[`${prefix}TaraCount`] = stats.availableTaraMoves.toString();
     }
     if (stats.commonMove) {
-      dictionary[`${prefix}MostCommonMove`] = stats.commonMove;
       dictionary[`${prefix}MoveCounts`] = JSON.stringify(
         generateMockMoveCounts(stats.commonMove),
       );

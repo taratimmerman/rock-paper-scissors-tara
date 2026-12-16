@@ -1,9 +1,4 @@
-import type {
-  Match,
-  MoveCount,
-  Participant,
-  StandardMove,
-} from "../utils/dataObjectUtils";
+import type { Match, MoveCount, Participant } from "../utils/dataObjectUtils";
 import type { ThemePreference } from "../utils/dataObjectUtils";
 
 /**
@@ -23,11 +18,8 @@ export interface ITaraStorage {
 }
 
 export interface IMoveStatsStorage {
-  getMostCommonMove(participant: Participant): StandardMove | null;
   getMoveCounts(participant: Participant): MoveCount;
-  setMostCommonMove(participant: Participant, move: StandardMove | null): void;
   setMoveCounts(participant: Participant, moveCounts: MoveCount): void;
-  removeMostCommonMove(participant: Participant): void;
   removeMoveCounts(participant: Participant): void;
 }
 

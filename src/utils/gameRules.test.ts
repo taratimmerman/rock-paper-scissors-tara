@@ -93,25 +93,34 @@ describe("gameRules", () => {
   });
 
   describe("determineMostCommonMove", () => {
-    test("returns the unique most common move", () => {
-      expect(determineMostCommonMove({ rock: 3, paper: 1, scissors: 1 })).toBe(
-        MOVES.ROCK,
-      );
-    });
-
-    test("returns null for a tie between two moves", () => {
+    test("returns null below the minimum total", () => {
       expect(
-        determineMostCommonMove({ rock: 2, paper: 2, scissors: 1 }),
-      ).toBeNull();
-      expect(
-        determineMostCommonMove({ rock: 1, paper: 3, scissors: 3 }),
+        determineMostCommonMove({ rock: 2.69, paper: 0, scissors: 0 }),
       ).toBeNull();
     });
 
-    test("returns null for a three-way tie", () => {
+    test("returns a move above the minimum total", () => {
       expect(
-        determineMostCommonMove({ rock: 1, paper: 1, scissors: 1 }),
+        determineMostCommonMove({ rock: 2.7, paper: 0, scissors: 0 }),
+      ).toBe(MOVES.ROCK);
+    });
+
+    test("returns null below the margin", () => {
+      expect(
+        determineMostCommonMove({ rock: 2.7, paper: 2.21, scissors: 0 }),
       ).toBeNull();
+    });
+
+    test("returns a move above the margin", () => {
+      expect(
+        determineMostCommonMove({ rock: 2.7, paper: 2.19, scissors: 0 }),
+      ).toBe(MOVES.ROCK);
+    });
+
+    test("includes the exact margin", () => {
+      expect(
+        determineMostCommonMove({ rock: 2.7, paper: 2.2, scissors: 0 }),
+      ).toBe(MOVES.ROCK);
     });
 
     test("returns null when all counts are zero", () => {

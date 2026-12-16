@@ -17,6 +17,10 @@ import {
   STANDARD_MOVE_NAMES,
 } from "./dataUtils";
 
+export const MOVE_COUNT_DECAY_FACTOR = 0.92;
+export const MINIMUM_COMMON_MOVE_COUNT = 2.7;
+export const COMMON_MOVE_MARGIN = 0.5;
+
 export function getAvailableMoves(hasTara: boolean): Move[] {
   if (hasTara) {
     return ALL_MOVE_NAMES;
@@ -57,21 +61,21 @@ export function isStandardMove(value: unknown): value is StandardMove {
 export function determineMostCommonMove(
   moveCounts: MoveCount,
 ): StandardMove | null {
-  let mostCommonMove: StandardMove | null = null;
-  let highestCount = 0;
-  let hasMoveFrequencyTie = false;
+  const counts = Object.entries(moveCounts)
+    .map(([move, count]) => ({ move: move as StandardMove, count }))
+    .sort((a, b) => b.count - a.count);
 
-  for (const [move, count] of Object.entries(moveCounts)) {
-    if (count > highestCount) {
-      highestCount = count;
-      mostCommonMove = move as StandardMove;
-      hasMoveFrequencyTie = false;
-    } else if (count === highestCount && count !== 0) {
-      hasMoveFrequencyTie = true;
-    }
+  const highest = counts[0];
+  const nextHighest = counts[1];
+  if (
+    !highest ||
+    highest.count + Number.EPSILON < MINIMUM_COMMON_MOVE_COUNT ||
+    highest.count - nextHighest.count + Number.EPSILON < COMMON_MOVE_MARGIN
+  ) {
+    return null;
   }
 
-  return hasMoveFrequencyTie ? null : mostCommonMove;
+  return highest.move;
 }
 
 export function determineGameOutcome(

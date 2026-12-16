@@ -2,7 +2,6 @@ import type { IGameStorage } from "../storage/IGameStorage";
 import type {
   MoveCount,
   Participant,
-  StandardMove,
   ThemePreference,
 } from "../utils/dataObjectUtils";
 
@@ -18,27 +17,6 @@ export function createMockGameStorage(): jest.Mocked<IGameStorage> {
     ),
     setTaraCount: jest.fn(),
     removeTaraCount: jest.fn(),
-    getMostCommonMove: jest.fn((participant: Participant) => {
-      const move = localStorage.getItem(`${participant}MostCommonMove`);
-      return move &&
-        (["rock", "paper", "scissors"] as StandardMove[]).includes(
-          move as StandardMove,
-        )
-        ? (move as StandardMove)
-        : null;
-    }),
-    setMostCommonMove: jest.fn(
-      (participant: Participant, move: StandardMove | null) => {
-        if (move) {
-          localStorage.setItem(`${participant}MostCommonMove`, move);
-        } else {
-          localStorage.removeItem(`${participant}MostCommonMove`);
-        }
-      },
-    ),
-    removeMostCommonMove: jest.fn((participant: Participant) => {
-      localStorage.removeItem(`${participant}MostCommonMove`);
-    }),
     getMoveCounts: jest.fn((participant: Participant) => {
       const raw = localStorage.getItem(`${participant}MoveCounts`);
       const parsed = raw ? (JSON.parse(raw) as MoveCount) : null;

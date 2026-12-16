@@ -7,11 +7,11 @@ import {
 } from "../utils/dataObjectUtils";
 import { PARTICIPANTS } from "../utils/dataUtils";
 import { determineMostCommonMove, isStandardMove } from "../utils/gameRules";
+import { MOVE_COUNT_DECAY_FACTOR } from "../utils/gameRules";
 
 export class MoveTracker {
   private readonly moves: Record<Participant, Move | null>;
   private readonly moveCounts: Record<Participant, MoveCount>;
-  private readonly mostCommonMove: Record<Participant, StandardMove | null>;
 
   constructor(private readonly storage: IMoveStatsStorage) {
     this.moves = { player: null, computer: null };
@@ -19,11 +19,8 @@ export class MoveTracker {
       player: { rock: 0, paper: 0, scissors: 0 },
       computer: { rock: 0, paper: 0, scissors: 0 },
     };
-    this.mostCommonMove = { player: null, computer: null };
 
     for (const participant of Object.values(PARTICIPANTS)) {
-      this.mostCommonMove[participant] =
-        this.storage.getMostCommonMove(participant);
       this.moveCounts[participant] = {
         ...this.storage.getMoveCounts(participant),
       };
@@ -48,20 +45,22 @@ export class MoveTracker {
     this.setMove(participant, move);
     if (!isStandardMove(move)) return;
 
-    this.moveCounts[participant][move] =
-      (this.moveCounts[participant][move] || 0) + 1;
+    for (const countedMove of Object.keys(
+      this.moveCounts[participant],
+    ) as StandardMove[]) {
+      const decayedCount =
+        this.moveCounts[participant][countedMove] * MOVE_COUNT_DECAY_FACTOR;
+      this.moveCounts[participant][countedMove] = Number(
+        decayedCount.toFixed(12),
+      );
+    }
+    const updatedCount = (this.moveCounts[participant][move] || 0) + 1;
+    this.moveCounts[participant][move] = Number(updatedCount.toFixed(12));
     this.storage.setMoveCounts(participant, this.moveCounts[participant]);
-
-    const moveCounts = this.moveCounts[participant];
-    this.updateMostCommonMove(participant, moveCounts);
   }
 
   getMostCommonMove(participant: Participant): StandardMove | null {
-    return this.mostCommonMove[participant];
-  }
-
-  setMostCommonMove(participant: Participant): void {
-    this.updateMostCommonMove(participant, this.moveCounts[participant]);
+    return determineMostCommonMove(this.moveCounts[participant]);
   }
 
   reset(): void {
@@ -72,9 +71,7 @@ export class MoveTracker {
         paper: 0,
         scissors: 0,
       };
-      this.mostCommonMove[participant] = null;
       this.storage.removeMoveCounts(participant);
-      this.storage.removeMostCommonMove(participant);
     }
   }
 
@@ -83,18 +80,6 @@ export class MoveTracker {
     const hasMoveCount = Object.values(this.moveCounts).some((moveCounts) =>
       Object.values(moveCounts).some((count) => count !== 0),
     );
-    const hasMostCommonMove = Object.values(this.mostCommonMove).some(
-      (move) => move !== null,
-    );
-    return hasMove || hasMoveCount || hasMostCommonMove;
-  }
-
-  private updateMostCommonMove(
-    participant: Participant,
-    moveCounts: MoveCount,
-  ): void {
-    const mostCommonMove = determineMostCommonMove(moveCounts);
-    this.mostCommonMove[participant] = mostCommonMove;
-    this.storage.setMostCommonMove(participant, mostCommonMove);
+    return hasMove || hasMoveCount;
   }
 }
