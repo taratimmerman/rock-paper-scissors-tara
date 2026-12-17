@@ -208,9 +208,7 @@ describe("ArenaView Interpretation Logic", () => {
       });
 
       expect(
-        document
-          .querySelector("#announcement-container")
-          ?.textContent?.trim(),
+        document.querySelector("#announcement-container")?.textContent?.trim(),
       ).toBe("CHECKMATE! PLAYER TAKES THE GAME!");
     });
 
@@ -223,9 +221,7 @@ describe("ArenaView Interpretation Logic", () => {
       });
 
       expect(
-        document
-          .querySelector("#announcement-container")
-          ?.textContent?.trim(),
+        document.querySelector("#announcement-container")?.textContent?.trim(),
       ).toBe("CHECKMATE! PLAYER TAKES THE GAME!");
     });
   });
