@@ -9,7 +9,8 @@ import {
   RoundResult,
   StandardMove,
 } from "../utils/dataObjectUtils";
-import { MAX_MATCHES, MOVES, PARTICIPANTS } from "../utils/dataUtils";
+import { MOVES, PARTICIPANTS } from "../utils/dataUtils";
+import type { MatchLimit } from "../utils/dataUtils";
 import {
   ComputerContext,
   IComputerBrain,
@@ -27,6 +28,7 @@ import {
 } from "../utils/gameRules";
 import { IModel } from "./IModel";
 import { MatchState } from "./MatchState";
+import { MatchSettings } from "./MatchSettings";
 import { MoveTracker } from "./MoveTracker";
 import { ScoreKeeper } from "./ScoreKeeper";
 import { TaraTracker } from "./TaraTracker";
@@ -39,6 +41,7 @@ type ResettableModule = {
 export class Model implements IModel {
   private readonly computer: IComputerBrain;
   private readonly matchState: MatchState;
+  private readonly matchSettings: MatchSettings;
   private readonly scoreKeeper: ScoreKeeper;
   private readonly taraTracker: TaraTracker;
   private readonly moveTracker: MoveTracker;
@@ -50,6 +53,7 @@ export class Model implements IModel {
   ) {
     this.computer = computer;
     this.matchState = new MatchState(gameStorage);
+    this.matchSettings = new MatchSettings(gameStorage);
     this.scoreKeeper = new ScoreKeeper(gameStorage);
     this.taraTracker = new TaraTracker(gameStorage);
     this.moveTracker = new MoveTracker(gameStorage);
@@ -214,7 +218,7 @@ export class Model implements IModel {
     return getGlowState(
       this.getPlayerScore(),
       this.getComputerScore(),
-      MAX_MATCHES - this.getMatchNumber() + 1,
+      this.getMatchLimit() - this.getMatchNumber() + 1,
     );
   }
   isMatchOver(): boolean {
@@ -228,14 +232,25 @@ export class Model implements IModel {
   }
   getGameEndReason(): GameEndReason | null {
     const matchNumber = this.getMatchNumber();
-    if (matchNumber >= MAX_MATCHES) return { reason: "matchLimit" };
+    const matchLimit = this.getMatchLimit();
+    if (matchNumber >= matchLimit) return { reason: "matchLimit" };
 
     const winner = getCheckmateWinner(
       this.getPlayerScore(),
       this.getComputerScore(),
-      MAX_MATCHES - matchNumber,
+      matchLimit - matchNumber,
     );
     return winner ? { reason: "checkmate", winner } : null;
+  }
+  getMatchLimit(): MatchLimit {
+    return this.matchSettings.getMatchLimit();
+  }
+  setMatchLimit(matchLimit: MatchLimit): void {
+    if (this.isMatchLimitLocked()) return;
+    this.matchSettings.setMatchLimit(matchLimit);
+  }
+  isMatchLimitLocked(): boolean {
+    return this.hasDataToReset();
   }
   incrementMatchNumber(): void {
     this.matchState.incrementMatchNumber();

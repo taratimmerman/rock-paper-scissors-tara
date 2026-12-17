@@ -472,6 +472,29 @@ test("Checkmate ends the game after its announcement", async ({
   await gamePage.verifyNewMatchButtonVisible();
 });
 
+test("uses a stored match limit in the checkmate message", async ({
+  gamePage,
+  landingPage,
+  seed,
+}) => {
+  await seed({
+    matchLimit: 9,
+    progress: { match: 5, round: 1 },
+    playerStats: { health: 100, wins: 4 },
+    computerStats: { health: 50, wins: 0 },
+  });
+  await landingPage.continueMatch();
+
+  await gamePage.setComputerMove(Move.SCISSORS);
+  await gamePage.choosePlayerAction(Move.ROCK);
+
+  await expect(gamePage.announcementContainer).toContainText(
+    "CHECKMATE! PLAYER TAKES THE GAME!",
+    { timeout: 15000 },
+  );
+  await gamePage.verifyStatus("Checkmate at match 5 of 9. Game over.");
+});
+
 test("shows the checkmate leader and danger glow", async ({
   gamePage,
   landingPage,

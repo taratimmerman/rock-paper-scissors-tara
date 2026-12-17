@@ -1,5 +1,10 @@
 import { LocalStorageGameStorage } from "./LocalStorageGameStorage";
-import { PARTICIPANTS } from "../utils/dataUtils";
+import {
+  DEFAULT_MATCH,
+  MATCH_LIMIT_OPTIONS,
+  PARTICIPANTS,
+} from "../utils/dataUtils";
+import { Model } from "../model/Model";
 
 describe("LocalStorageGameStorage", () => {
   let storage: LocalStorageGameStorage;
@@ -40,6 +45,32 @@ describe("LocalStorageGameStorage", () => {
     expect(storage.getMatch()).toBeNull();
     expect(warn).toHaveBeenCalled();
   });
+
+  test.each(MATCH_LIMIT_OPTIONS)("round-trips match limit %s", (matchLimit) => {
+    storage.setMatchLimit(matchLimit);
+
+    expect(storage.getMatchLimit()).toBe(matchLimit);
+  });
+
+  test.each(["", "9.5", "10", "Infinity", "invalid"])(
+    "returns null for invalid match limit %s",
+    (matchLimit) => {
+      localStorage.setItem("matchLimit", matchLimit);
+
+      expect(storage.getMatchLimit()).toBeNull();
+    },
+  );
+
+  test("keeps the match limit when the game data is reset", () => {
+    storage.setMatchLimit(9);
+    const model = new Model(storage);
+    model.setMatch({ ...DEFAULT_MATCH });
+
+    model.resetGame();
+
+    expect(storage.getMatchLimit()).toBe(9);
+  });
+
   test("decimal move counts survive a save and load", () => {
     storage.setMoveCounts(PARTICIPANTS.PLAYER, {
       rock: 2.1,

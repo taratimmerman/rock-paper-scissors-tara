@@ -1,10 +1,12 @@
 import { Page } from "@playwright/test";
 import { Move, Progress, Stats } from "../utils/data";
+import type { MatchLimit } from "../../src/utils/dataUtils";
 
 export interface SeedPayload {
   progress?: Partial<Progress>;
   playerStats?: Partial<Stats>;
   computerStats?: Partial<Stats>;
+  matchLimit?: MatchLimit;
 }
 
 /**
@@ -34,6 +36,10 @@ export async function seedStorage(
  */
 function buildStorageDictionary(payload: SeedPayload): Record<string, string> {
   const dictionary: Record<string, string> = {};
+
+  if (payload.matchLimit !== undefined) {
+    dictionary.matchLimit = payload.matchLimit.toString();
+  }
 
   // --- Map Global Progress ---
   if (payload.progress?.match !== undefined) {
