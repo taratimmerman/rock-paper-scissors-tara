@@ -141,6 +141,32 @@ describe("Model facade", () => {
     });
   });
 
+  describe("getGlowState", () => {
+    test("uses the current match as one of the remaining matches", () => {
+      const createModelWithPlayerScore = (playerScore: number): Model => {
+        const storage = createMockGameStorage();
+        storage.getGlobalMatchNumber.mockReturnValue(81);
+        storage.getScore.mockImplementation((participant) =>
+          participant === PARTICIPANTS.PLAYER ? playerScore : 0,
+        );
+        return new Model(storage);
+      };
+
+      const glowState = createModelWithPlayerScore(10).getGlowState();
+      expect(glowState).toMatchObject({
+        player: "leader",
+        computer: "danger",
+      });
+      expect(glowState.intensity).toBeCloseTo(1 / 19);
+
+      expect(createModelWithPlayerScore(9).getGlowState()).toEqual({
+        player: "none",
+        computer: "none",
+        intensity: 0,
+      });
+    });
+  });
+
   describe("evaluateRound", () => {
     test("rejects a round when either move is missing", () => {
       const model = new Model(createMockGameStorage());

@@ -12,6 +12,12 @@ export type GameEndReason =
 
 export type Health = number;
 
+export interface GlowState {
+  player: "leader" | "danger" | "none";
+  computer: "leader" | "danger" | "none";
+  intensity: number;
+}
+
 export type MoveData = {
   name: Move;
   beats: readonly Move[];

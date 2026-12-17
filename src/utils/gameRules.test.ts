@@ -6,6 +6,7 @@ import {
   getAvailableMoves,
   getCheckmateWinner,
   getDamageAmount,
+  getGlowState,
   getWinnerByHealth,
   isStandardMove,
 } from "./gameRules";
@@ -186,6 +187,46 @@ describe("gameRules", () => {
 
     test("returns null for equal scores", () => {
       expect(getCheckmateWinner(5, 5, 0)).toBeNull();
+    });
+  });
+
+  describe("getGlowState", () => {
+    test("does not glow when the lead is less than half the matches remaining", () => {
+      expect(getGlowState(9, 0, 19)).toEqual({
+        player: "none",
+        computer: "none",
+        intensity: 0,
+      });
+    });
+
+    test("glows once the lead exceeds half the matches remaining", () => {
+      const state = getGlowState(10, 0, 19);
+      expect(state).toMatchObject({ player: "leader", computer: "danger" });
+      expect(state.intensity).toBeCloseTo(1 / 19);
+    });
+
+    test.each([
+      [19, 0, "player"],
+      [20, 0, "player"],
+      [0, 19, "computer"],
+      [0, 20, "computer"],
+    ] as const)(
+      "caps intensity at one for scores %s-%s",
+      (playerScore, computerScore, leader) => {
+        expect(getGlowState(playerScore, computerScore, 19)).toEqual({
+          player: leader === "player" ? "leader" : "danger",
+          computer: leader === "computer" ? "leader" : "danger",
+          intensity: 1,
+        });
+      },
+    );
+
+    test("does not glow for tied scores", () => {
+      expect(getGlowState(7, 7, 19)).toEqual({
+        player: "none",
+        computer: "none",
+        intensity: 0,
+      });
     });
   });
 });

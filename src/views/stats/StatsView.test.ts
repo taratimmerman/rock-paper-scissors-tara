@@ -22,6 +22,7 @@ describe("StatsView", () => {
       computerTara: 0,
       playerMostCommonMove: null,
       computerMostCommonMove: null,
+      glow: { player: "none", computer: "none", intensity: 0 },
       matchNumber: 1,
       roundNumber: 1,
     };

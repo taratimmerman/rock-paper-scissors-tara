@@ -1,6 +1,7 @@
 import {
   GameEndReason,
   GameOutcome,
+  GlowState,
   Match,
   Move,
   Participant,
@@ -32,6 +33,7 @@ export interface IModel {
 
   // Match & round
   determineGameOutcome(): GameOutcome;
+  getGlowState(): GlowState;
   getGameEndReason(): GameEndReason | null;
   isDoubleKO(): boolean;
   isMatchActive(): boolean;

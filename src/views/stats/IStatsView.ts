@@ -1,4 +1,8 @@
-import type { Health, StandardMove } from "../../utils/dataObjectUtils";
+import type {
+  GlowState,
+  Health,
+  StandardMove,
+} from "../../utils/dataObjectUtils";
 
 export interface StatsViewData {
   playerHealth: Health;
@@ -9,6 +13,7 @@ export interface StatsViewData {
   computerTara: number;
   playerMostCommonMove: StandardMove | null;
   computerMostCommonMove: StandardMove | null;
+  glow: GlowState;
   matchNumber: number;
   roundNumber: number;
 }
