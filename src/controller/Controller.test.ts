@@ -49,6 +49,11 @@ describe("Controller", () => {
       getComputerTaraCount: jest.fn().mockReturnValue(0),
       getPlayerMostCommonMove: jest.fn().mockReturnValue(MOVES.ROCK),
       getComputerMostCommonMove: jest.fn().mockReturnValue(MOVES.PAPER),
+      getGlowState: jest.fn().mockReturnValue({
+        player: "none",
+        computer: "none",
+        intensity: 0,
+      }),
       getGameEndReason: jest.fn().mockReturnValue(null),
       getHealth: jest.fn().mockReturnValue(100),
       isDoubleKO: jest.fn().mockReturnValue(false),
@@ -202,6 +207,7 @@ describe("Controller", () => {
       computerTara: 2,
       playerMostCommonMove: MOVES.ROCK,
       computerMostCommonMove: MOVES.PAPER,
+      glow: { player: "none", computer: "none", intensity: 0 },
       matchNumber: 4,
       roundNumber: 5,
     });

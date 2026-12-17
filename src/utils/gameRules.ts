@@ -1,5 +1,6 @@
 import {
   GameOutcome,
+  GlowState,
   Move,
   MoveCount,
   Participant,
@@ -108,4 +109,24 @@ export function getCheckmateWinner(
     return PARTICIPANTS.COMPUTER;
   }
   return null;
+}
+
+export function getGlowState(
+  playerScore: number,
+  computerScore: number,
+  matchesRemaining: number,
+): GlowState {
+  const lead = Math.abs(playerScore - computerScore);
+  const ratio = lead / matchesRemaining;
+  const intensity = Math.min(1, Math.max(0, (ratio - 0.5) / 0.5));
+
+  if (intensity === 0) {
+    return { player: "none", computer: "none", intensity };
+  }
+
+  return {
+    player: playerScore > computerScore ? "leader" : "danger",
+    computer: computerScore > playerScore ? "leader" : "danger",
+    intensity,
+  };
 }

@@ -97,6 +97,7 @@ export class Controller {
       computerTara: this.model.getComputerTaraCount(),
       playerMostCommonMove: this.model.getPlayerMostCommonMove(),
       computerMostCommonMove: this.model.getComputerMostCommonMove(),
+      glow: this.model.getGlowState(),
       matchNumber: this.model.getMatchNumber(),
       roundNumber: this.model.getRoundNumber(),
     };

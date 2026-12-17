@@ -1,6 +1,7 @@
 import {
   GameEndReason,
   GameOutcome,
+  GlowState,
   Health,
   Match,
   Move,
@@ -20,6 +21,7 @@ import {
   determineWinner,
   getDamageAmount,
   getCheckmateWinner,
+  getGlowState,
   getWinnerByHealth,
   isStandardMove,
 } from "../utils/gameRules";
@@ -207,6 +209,13 @@ export class Model implements IModel {
   }
   getMatchNumber(): number {
     return this.matchState.getMatchNumber();
+  }
+  getGlowState(): GlowState {
+    return getGlowState(
+      this.getPlayerScore(),
+      this.getComputerScore(),
+      MAX_MATCHES - this.getMatchNumber() + 1,
+    );
   }
   isMatchOver(): boolean {
     return this.matchState.isMatchOver();
