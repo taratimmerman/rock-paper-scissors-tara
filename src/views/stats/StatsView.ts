@@ -8,6 +8,7 @@ import {
   STANDARD_MOVE_NAMES,
 } from "../../utils/dataUtils";
 import type { StandardMove } from "../../utils/dataObjectUtils";
+import { t } from "../../utils/i18n";
 
 export default class StatsView
   extends View<StatsViewData>
@@ -110,12 +111,18 @@ export default class StatsView
       computerTara,
       playerMostCommonMove,
       computerMostCommonMove,
+      glow,
       matchNumber,
       roundNumber,
     } = this._data;
+    const glowMessage = (state: "leader" | "danger" | "none"): string => {
+      if (state === "leader") return t("stats_glowLeader");
+      if (state === "danger") return t("stats_glowDanger");
+      return "";
+    };
 
     return `
-      <aside id="player-stats" class="stats">
+      <aside id="player-stats" class="stats" data-glow="${glow.player}" style="--glow: ${glow.intensity}">
         <div class="score-row"><span>${playerScore.toString().padStart(2, "0")}</span> <span>WINS</span></div>
 
         <div class="bar-wrapper">
@@ -128,6 +135,7 @@ export default class StatsView
         </div>
 
         ${this._generateCommonMoveSlot(playerMostCommonMove, "left")}
+        <span class="visually-hidden glow-status${glow.player === "none" ? " hidden" : ""}">${glowMessage(glow.player)}</span>
       </aside>
 
       <section id="game-progress-container">
@@ -135,7 +143,7 @@ export default class StatsView
         <h3>Round ${roundNumber}</h3>
       </section>
 
-      <aside id="computer-stats" class="stats">
+      <aside id="computer-stats" class="stats" data-glow="${glow.computer}" style="--glow: ${glow.intensity}">
         <div class="score-row"><span>WINS</span> <span>${computerScore.toString().padStart(2, "0")}</span></div>
 
         <div class="bar-wrapper">
@@ -148,6 +156,7 @@ export default class StatsView
         </div>
 
         ${this._generateCommonMoveSlot(computerMostCommonMove, "right")}
+        <span class="visually-hidden glow-status${glow.computer === "none" ? " hidden" : ""}">${glowMessage(glow.computer)}</span>
       </aside>
     `;
   }

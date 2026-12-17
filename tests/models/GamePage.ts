@@ -46,6 +46,10 @@ export class GamePage {
     return this.page.locator(`#${participant}-stats`);
   }
 
+  statsGlowState(participant: Participant): Promise<string | null> {
+    return this.statsContainer(participant).getAttribute("data-glow");
+  }
+
   statsCommonMoveContainer(participant: Participant): Locator {
     return this.statsContainer(participant).locator(".common-move-slot");
   }

@@ -472,6 +472,117 @@ test("Checkmate ends the game after its announcement", async ({
   await gamePage.verifyNewMatchButtonVisible();
 });
 
+test("shows the checkmate leader and danger glow", async ({
+  gamePage,
+  landingPage,
+  seed,
+}) => {
+  await seed({
+    progress: { match: 81, round: 1 },
+    playerStats: { health: 100, wins: 10 },
+    computerStats: { health: 100, wins: 0 },
+  });
+  await landingPage.continueMatch();
+
+  await expect(gamePage.statsGlowState(Participant.PLAYER)).resolves.toBe(
+    "leader",
+  );
+  await expect(gamePage.statsGlowState(Participant.COMPUTER)).resolves.toBe(
+    "danger",
+  );
+});
+
+test("does not glow when the checkmate lead is not close enough", async ({
+  gamePage,
+  landingPage,
+  seed,
+}) => {
+  await seed({
+    progress: { match: 81, round: 1 },
+    playerStats: { health: 100, wins: 9 },
+    computerStats: { health: 100, wins: 0 },
+  });
+  await landingPage.continueMatch();
+
+  await expect(gamePage.statsGlowState(Participant.PLAYER)).resolves.toBe(
+    "none",
+  );
+  await expect(gamePage.statsGlowState(Participant.COMPUTER)).resolves.toBe(
+    "none",
+  );
+});
+
+test("keeps the glow clear of the viewport edges on mobile", async ({
+  gamePage,
+  landingPage,
+  seed,
+}) => {
+  await gamePage.page.setViewportSize({ width: 375, height: 667 });
+  await seed({
+    progress: { match: 81, round: 1 },
+    playerStats: { health: 100, wins: 10 },
+    computerStats: { health: 100, wins: 0 },
+  });
+  await landingPage.continueMatch();
+
+  const layout = await gamePage.page.evaluate(() => {
+    const panels = Array.from(document.querySelectorAll(".stats"));
+    const readGlowShadows = (participant: "player" | "computer") => {
+      const panel = document.getElementById(`${participant}-stats`)!;
+      const intensity = panel.style.getPropertyValue("--glow");
+      const active = getComputedStyle(panel).boxShadow;
+      panel.style.setProperty("--glow", "1");
+      const maximum = getComputedStyle(panel).boxShadow;
+      panel.style.setProperty("--glow", intensity);
+      return { active, maximum };
+    };
+    document.documentElement.dataset.theme = "light";
+    const lightTheme = {
+      dangerColor: getComputedStyle(document.documentElement)
+        .getPropertyValue("--color-danger")
+        .trim(),
+      player: readGlowShadows("player"),
+      computer: readGlowShadows("computer"),
+    };
+    document.documentElement.dataset.theme = "dark";
+    const darkTheme = {
+      dangerColor: getComputedStyle(document.documentElement)
+        .getPropertyValue("--color-danger")
+        .trim(),
+      player: readGlowShadows("player"),
+      computer: readGlowShadows("computer"),
+    };
+
+    return {
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+      lightTheme,
+      darkTheme,
+      panelEdges: panels.map((panel) => {
+        const { left, right } = panel.getBoundingClientRect();
+        return { left, right };
+      }),
+    };
+  });
+
+  expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  expect(layout.panelEdges).toHaveLength(2);
+  expect(layout.lightTheme.dangerColor).not.toBe(layout.darkTheme.dangerColor);
+  for (const theme of [layout.lightTheme, layout.darkTheme]) {
+    expect(theme.player.active).toMatch(/0px 0px (?!0px)[\d.]+px/);
+    expect(theme.computer.active).toMatch(/0px 0px (?!0px)[\d.]+px/);
+    expect(theme.player.maximum).not.toBe(theme.player.active);
+    expect(theme.computer.maximum).not.toBe(theme.computer.active);
+  }
+  expect(layout.lightTheme.computer.active).not.toBe(
+    layout.darkTheme.computer.active,
+  );
+  for (const { left, right } of layout.panelEdges) {
+    expect(left).toBeGreaterThanOrEqual(40);
+    expect(375 - right).toBeGreaterThanOrEqual(40);
+  }
+});
+
 interface GameOutcomeTestCase {
   description: string;
   playerHealth: number;
