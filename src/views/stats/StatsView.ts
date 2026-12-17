@@ -113,6 +113,7 @@ export default class StatsView
       computerMostCommonMove,
       glow,
       matchNumber,
+      matchLimit,
       roundNumber,
     } = this._data;
     const glowMessage = (state: "leader" | "danger" | "none"): string => {
@@ -139,7 +140,7 @@ export default class StatsView
       </aside>
 
       <section id="game-progress-container">
-        <h2>Match ${matchNumber}</h2>
+        <h2>Match ${matchNumber} of ${matchLimit}</h2>
         <h3>Round ${roundNumber}</h3>
       </section>
 

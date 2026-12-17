@@ -24,6 +24,7 @@ describe("StatsView", () => {
       computerMostCommonMove: null,
       glow: { player: "none", computer: "none", intensity: 0 },
       matchNumber: 1,
+      matchLimit: 99,
       roundNumber: 1,
     };
   });
@@ -135,7 +136,16 @@ describe("StatsView", () => {
       ).toBe("00");
       expect(
         document.querySelector("#game-progress-container h2")!.textContent,
-      ).toBe("Match 1");
+      ).toBe("Match 1 of 99");
+    });
+
+    test("updates the match heading when the match limit changes", () => {
+      view.update(defaultData);
+      view.update({ ...defaultData, matchNumber: 4, matchLimit: 9 });
+
+      expect(
+        document.querySelector("#game-progress-container h2")!.textContent,
+      ).toBe("Match 4 of 9");
     });
 
     test("hides all common move icons when common move is null", () => {

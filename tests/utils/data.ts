@@ -8,6 +8,7 @@ export const defaultStats: Stats = {
 export const defaultProgress: Progress = {
   match: 1,
   round: 1,
+  matchLimit: 99,
 };
 
 export const MAX_TARA_MOVES = 3;
@@ -27,6 +28,7 @@ export enum Participant {
 export interface Progress {
   match: number;
   round: number;
+  matchLimit: number;
 }
 
 export interface Stats {

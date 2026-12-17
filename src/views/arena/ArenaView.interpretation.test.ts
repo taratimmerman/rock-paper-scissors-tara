@@ -192,6 +192,7 @@ describe("ArenaView Interpretation Logic", () => {
     });
 
     it("announces a forced draw without treating draw as a participant", () => {
+      view.render({ phase: "waiting" });
       view.playMatchResult("draw", false);
 
       expect(
@@ -200,13 +201,31 @@ describe("ArenaView Interpretation Logic", () => {
     });
 
     it("translates CHECKMATE with the winner", () => {
+      view.render({ phase: "waiting" });
       view.setAnnouncement({
         type: "CHECKMATE",
         payload: { winner: "player" },
       });
 
       expect(
-        document.querySelector("#announcement-container")?.textContent,
+        document
+          .querySelector("#announcement-container")
+          ?.textContent?.trim(),
+      ).toBe("CHECKMATE! PLAYER TAKES THE GAME!");
+    });
+
+    it("renders an announcement when the arena is waiting", () => {
+      view.render({ phase: "waiting" });
+
+      view.setAnnouncement({
+        type: "CHECKMATE",
+        payload: { winner: "player" },
+      });
+
+      expect(
+        document
+          .querySelector("#announcement-container")
+          ?.textContent?.trim(),
       ).toBe("CHECKMATE! PLAYER TAKES THE GAME!");
     });
   });
