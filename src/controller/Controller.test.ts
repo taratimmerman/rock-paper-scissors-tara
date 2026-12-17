@@ -111,8 +111,10 @@ describe("Controller", () => {
         bindResetGame: jest.fn(),
         bindSettings: jest.fn(),
         bindThemePreference: jest.fn(),
+        bindMatchLimit: jest.fn(),
         openSettings: jest.fn(),
         updateThemePreference: jest.fn(),
+        updateMatchLimit: jest.fn(),
       },
       statsView: {
         update: jest.fn(),
@@ -155,7 +157,10 @@ describe("Controller", () => {
 
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(mockViews.menuView.render).toHaveBeenCalledWith(
-      expect.objectContaining({ themePreference: "system" }),
+      expect.objectContaining({
+        themePreference: "system",
+        matchLimit: DEFAULT_MATCH_LIMIT,
+      }),
     );
 
     const onThemePreference =
@@ -167,6 +172,16 @@ describe("Controller", () => {
     expect(mockViews.menuView.updateThemePreference).toHaveBeenCalledWith(
       "dark",
     );
+  });
+
+  test("routes match limit selections to the model and menu view", () => {
+    controller.initialize();
+
+    const onMatchLimit = mockViews.menuView.bindMatchLimit.mock.calls[0][0];
+    onMatchLimit(9);
+
+    expect(mockModel.setMatchLimit).toHaveBeenCalledWith(9);
+    expect(mockViews.menuView.updateMatchLimit).toHaveBeenCalledWith(9);
   });
 
   describe("startGame", () => {
