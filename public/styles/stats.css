@@ -23,6 +23,10 @@
   font-family: var(--font-display);
 }
 
+#game-progress-container h2 {
+  white-space: nowrap;
+}
+
 .stats {
   flex: 1 1 40%;
   min-width: 0;

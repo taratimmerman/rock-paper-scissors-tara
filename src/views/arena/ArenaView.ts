@@ -331,10 +331,19 @@ export default class ArenaView
       announcementMessage = t(translationKey);
     }
 
-    this._data = { ...this._data, announcementMessage };
+    const announcementContainer = document.getElementById(
+      "announcement-container",
+    );
+    if (!announcementContainer) {
+      this.render({
+        ...this._data,
+        phase: "result",
+        announcementMessage,
+      });
+      return;
+    }
 
-    // Update only the announcement container to preserve animation classes on cards
-    const announcementContainer = this._getElement("announcement-container");
+    this._data = { ...this._data, announcementMessage };
     announcementContainer.innerHTML = `<h2>${announcementMessage}</h2>`;
   }
 

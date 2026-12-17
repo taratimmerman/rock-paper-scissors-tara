@@ -99,6 +99,7 @@ export class Controller {
       computerMostCommonMove: this.model.getComputerMostCommonMove(),
       glow: this.model.getGlowState(),
       matchNumber: this.model.getMatchNumber(),
+      matchLimit: this.model.getMatchLimit(),
       roundNumber: this.model.getRoundNumber(),
     };
 
@@ -113,7 +114,11 @@ export class Controller {
     this.statsView.toggleGameStatsVisibility(true);
     this.controlsView.toggleVisibility(true);
 
-    await this.handleNextRound();
+    if (this.model.isMatchOver()) {
+      await this.endRound();
+    } else {
+      await this.handleNextRound();
+    }
   }
 
   private handleGameOver(): void {

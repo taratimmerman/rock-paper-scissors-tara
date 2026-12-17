@@ -197,7 +197,11 @@ test.describe("Round 1", () => {
       const isPlayerWinner = expectedWinner === Participant.PLAYER;
       const { playerStats, computerStats } =
         getRound1ExpectedStats(expectedWinner);
-      const expectedProgress: Progress = { match: 1, round: 2 };
+      const expectedProgress: Progress = {
+        match: 1,
+        round: 2,
+        matchLimit: 99,
+      };
 
       await test.step("Verify default initial game state", async () => {
         await Promise.all([
@@ -301,7 +305,7 @@ const round2TestCases: RoundTestCase[] = [
 ];
 
 test.describe("Round 2", () => {
-  const round2Progress: Progress = { match: 3, round: 2 };
+  const round2Progress: Progress = { match: 3, round: 2, matchLimit: 99 };
   const initialPlayerStats: Stats = {
     availableTaraMoves: 1,
     commonMove: Move.PAPER,
@@ -394,6 +398,7 @@ test("Match ends with a double KO", async ({ gamePage, landingPage, seed }) => {
   const initialProgress: Progress = {
     match: 2,
     round: 2,
+    matchLimit: 99,
   };
 
   await seed({
@@ -440,7 +445,7 @@ test("Match resolves by health when the round limit is reached", async ({
     health: 100,
     wins: 0,
   };
-  const initialProgress: Progress = { match: 1, round: 99 };
+  const initialProgress: Progress = { match: 1, round: 99, matchLimit: 99 };
 
   await seed({
     progress: initialProgress,
@@ -564,11 +569,32 @@ test("Checkmate ends the game after its announcement", async ({
   await gamePage.verifyNewMatchButtonVisible();
 });
 
+test("resolves a defeated match when continuing saved game", async ({
+  gamePage,
+  landingPage,
+  seed,
+}) => {
+  await seed({
+    matchLimit: 9,
+    progress: { match: 8, round: 3 },
+    playerStats: { health: 90, wins: 5 },
+    computerStats: { health: 0, wins: 3 },
+  });
+  await landingPage.continueMatch();
+
+  await expect(gamePage.announcementContainer).toContainText(
+    "GAME OVER! YOU WIN!",
+    { timeout: 15000 },
+  );
+  await gamePage.verifyStatus("Checkmate at match 8 of 9. Game over.");
+});
+
 test("uses a stored match limit in the checkmate message", async ({
   gamePage,
   landingPage,
   seed,
 }) => {
+  await gamePage.page.setViewportSize({ width: 375, height: 667 });
   await seed({
     matchLimit: 9,
     progress: { match: 5, round: 1 },
@@ -576,6 +602,14 @@ test("uses a stored match limit in the checkmate message", async ({
     computerStats: { health: 50, wins: 0 },
   });
   await landingPage.continueMatch();
+  await gamePage.verifyProgress({ match: 5, round: 1, matchLimit: 9 });
+  await expect(
+    gamePage.progressMatchHeading.evaluate((heading) => {
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      return range.getClientRects().length;
+    }),
+  ).resolves.toBe(1);
 
   await gamePage.setComputerMove(Move.SCISSORS);
   await gamePage.choosePlayerAction(Move.ROCK);
@@ -794,7 +828,7 @@ test("Starting a new match after game over resets progress to Match 1", async ({
   await gamePage.startNewMatch();
 
   await Promise.all([
-    gamePage.verifyProgress({ match: 1, round: 1 }),
+    gamePage.verifyProgress({ match: 1, round: 1, matchLimit: 99 }),
     gamePage.verifyStats(Participant.PLAYER, defaultStats),
     gamePage.verifyStats(Participant.COMPUTER, defaultStats),
     gamePage.verifyStatus("Choose your attack!"),

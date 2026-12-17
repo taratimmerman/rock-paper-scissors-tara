@@ -134,7 +134,7 @@ export class GamePage {
   async verifyProgress(progress: Progress): Promise<void> {
     await Promise.all([
       expect(this.progressMatchHeading).toContainText(
-        new RegExp(`match ${progress.match}`, "i"),
+        new RegExp(`match ${progress.match} of ${progress.matchLimit}`, "i"),
       ),
       expect(this.progressRoundHeading).toContainText(
         new RegExp(`round ${progress.round}`, "i"),

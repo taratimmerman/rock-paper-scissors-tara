@@ -38,6 +38,7 @@ test("loads custom match UI with seeded game state", async ({
   const expectedProgress: Progress = {
     match: 2,
     round: 2,
+    matchLimit: 99,
   };
 
   const expectedPlayerStats: Stats = {
@@ -83,7 +84,7 @@ test("resets an active game to default state", async ({
   page,
   seed,
 }) => {
-  const customProgress: Progress = { match: 4, round: 5 };
+  const customProgress: Progress = { match: 4, round: 5, matchLimit: 99 };
   const customPlayerStats: Stats = {
     availableTaraMoves: 2,
     commonMove: null,

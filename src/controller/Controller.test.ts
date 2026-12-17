@@ -212,6 +212,7 @@ describe("Controller", () => {
     mockModel.getPlayerMostCommonMove.mockReturnValue(MOVES.ROCK);
     mockModel.getComputerMostCommonMove.mockReturnValue(MOVES.PAPER);
     mockModel.getMatchNumber.mockReturnValue(4);
+    mockModel.getMatchLimit.mockReturnValue(9);
     mockModel.getRoundNumber.mockReturnValue(5);
 
     initializeAndCaptureHandlers();
@@ -227,6 +228,7 @@ describe("Controller", () => {
       computerMostCommonMove: MOVES.PAPER,
       glow: { player: "none", computer: "none", intensity: 0 },
       matchNumber: 4,
+      matchLimit: 9,
       roundNumber: 5,
     });
   });

@@ -15,6 +15,7 @@ export interface StatsViewData {
   computerMostCommonMove: StandardMove | null;
   glow: GlowState;
   matchNumber: number;
+  matchLimit: number;
   roundNumber: number;
 }
 
