@@ -26,6 +26,7 @@ describe("MenuView", () => {
       isMatchActive: false,
       hasDataToReset: true,
       themePreference: "system",
+      matchLimit: 99,
     });
   });
 
@@ -125,6 +126,7 @@ describe("MenuView", () => {
       const themeHandler = jest.fn();
       view.bindSettings(settingsHandler);
       view.bindThemePreference(themeHandler);
+      view.updateMenu({ hasDataToReset: false });
 
       getSettingsBtn().click();
       expect(settingsHandler).toHaveBeenCalledTimes(1);
@@ -133,13 +135,60 @@ describe("MenuView", () => {
       const options = modal.open.mock.calls[0][0] as ModalOptions;
       const darkOption =
         options.content?.querySelector<HTMLInputElement>("#theme-dark");
+      const defaultMatchLimit =
+        options.content?.querySelector<HTMLInputElement>("#match-limit-99");
       expect(options.title).toBe("Settings");
-      expect(options.content?.tagName).toBe("FIELDSET");
+      expect(options.message).toBe("Adjust your game settings.");
+      expect(options.content?.querySelectorAll("fieldset")).toHaveLength(2);
+      expect(options.content?.querySelector("#theme-options")).toBeTruthy();
+      expect(
+        options.content?.querySelector("#match-limit-options"),
+      ).toBeTruthy();
 
       if (!darkOption) throw new Error("Dark theme option was not rendered");
+      if (!defaultMatchLimit) {
+        throw new Error("Default match length option was not rendered");
+      }
+
+      expect(defaultMatchLimit.checked).toBe(true);
       darkOption.checked = true;
       darkOption.dispatchEvent(new Event("change", { bubbles: true }));
       expect(themeHandler).toHaveBeenCalledWith("dark");
+    });
+
+    test("emits match limit changes and disables the group when game data exists", () => {
+      const matchLimitHandler = jest.fn();
+      view.bindMatchLimit(matchLimitHandler);
+      view.updateMenu({ hasDataToReset: false });
+      view.openSettings();
+
+      const options = modal.open.mock.calls[0][0] as ModalOptions;
+      const group = options.content?.querySelector<HTMLFieldSetElement>(
+        "#match-limit-options",
+      );
+      const nineMatches =
+        options.content?.querySelector<HTMLInputElement>("#match-limit-9");
+      if (!group || !nineMatches) {
+        throw new Error("Match length options were not rendered");
+      }
+
+      expect(group.disabled).toBe(false);
+      nineMatches.checked = true;
+      nineMatches.dispatchEvent(new Event("change", { bubbles: true }));
+      expect(matchLimitHandler).toHaveBeenCalledWith(9);
+
+      view.updateMenu({ hasDataToReset: true });
+      view.openSettings();
+
+      const lockedOptions = modal.open.mock.calls[1][0] as ModalOptions;
+      const lockedGroup =
+        lockedOptions.content?.querySelector<HTMLFieldSetElement>(
+          "#match-limit-options",
+        );
+      expect(lockedGroup?.disabled).toBe(true);
+      expect(lockedOptions.content?.textContent).toContain(
+        "Reset the game to change the match length.",
+      );
     });
   });
 });

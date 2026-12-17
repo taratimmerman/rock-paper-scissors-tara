@@ -90,6 +90,98 @@ const round1TestCases: RoundTestCase[] = [
   },
 ];
 
+test("persists match length and locks it until game data is reset", async ({
+  gamePage,
+  landingPage,
+  page,
+  seed,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.getByRole("button", { name: "Settings" }).click();
+
+  const dialog = page.getByRole("dialog");
+  const matchLengthGroup = dialog.getByRole("group", { name: "Match length" });
+  const nineMatches = matchLengthGroup.getByRole("radio", {
+    name: "9 matches",
+    exact: true,
+  });
+  const thirtyOneMatches = matchLengthGroup.getByRole("radio", {
+    name: "31 matches",
+  });
+  const ninetyNineMatches = matchLengthGroup.getByRole("radio", {
+    name: "99 matches",
+  });
+
+  await expect(dialog).toContainText("Adjust your game settings.");
+  await expect(ninetyNineMatches).toBeChecked();
+  await ninetyNineMatches.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(thirtyOneMatches).toBeChecked();
+
+  await nineMatches.focus();
+  await page.keyboard.press("Space");
+  await expect(nineMatches).toBeChecked();
+
+  const dialogBox = await dialog.boundingBox();
+  expect(dialogBox).not.toBeNull();
+  if (!dialogBox) throw new Error("Settings dialog was not visible");
+  expect(dialogBox.x).toBeGreaterThanOrEqual(0);
+  expect(dialogBox.y).toBeGreaterThanOrEqual(0);
+  expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(375);
+  expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(667);
+  expect(
+    await dialog.evaluate(
+      (element) => element.scrollHeight <= element.clientHeight + 1,
+    ),
+  ).toBe(true);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Settings" }).click();
+  const reloadedGroup = page
+    .getByRole("dialog")
+    .getByRole("group", { name: "Match length" });
+  await expect(
+    reloadedGroup.getByRole("radio", { name: "9 matches", exact: true }),
+  ).toBeChecked();
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+
+  await seed({
+    matchLimit: 9,
+    progress: { match: 1, round: 1 },
+    playerStats: { health: 0 },
+    computerStats: { health: 100 },
+  });
+  await landingPage.continueMatch();
+  await gamePage.verifyHomeButtonVisible();
+  await gamePage.goHome();
+
+  await page.getByRole("button", { name: "Settings" }).click();
+  const lockedDialog = page.getByRole("dialog");
+  const lockedGroup = lockedDialog.getByRole("group", {
+    name: "Match length",
+  });
+  await expect(lockedGroup).toHaveAttribute("disabled", "");
+  await expect(lockedGroup.locator("input").first()).toBeDisabled();
+  await expect(lockedDialog).toContainText(
+    "Reset the game to change the match length.",
+  );
+  await expect(
+    lockedDialog.getByRole("radio", { name: "System", exact: true }),
+  ).toBeFocused();
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+
+  await landingPage.resetGame();
+  await page.getByRole("button", { name: "Settings" }).click();
+  const resetGroup = page
+    .getByRole("dialog")
+    .getByRole("group", { name: "Match length" });
+  await expect(resetGroup).not.toHaveAttribute("disabled");
+  await expect(resetGroup.locator("input").first()).toBeEnabled();
+  await expect(
+    resetGroup.getByRole("radio", { name: "9 matches", exact: true }),
+  ).toBeChecked();
+});
+
 test.describe("Round 1", () => {
   test.beforeEach(async ({ landingPage }) => {
     await landingPage.startMatch();

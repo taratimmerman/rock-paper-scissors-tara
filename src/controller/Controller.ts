@@ -55,6 +55,7 @@ export class Controller {
       isMatchActive,
       hasDataToReset: this.model.hasDataToReset(),
       themePreference,
+      matchLimit: this.model.getMatchLimit(),
     });
 
     this.arenaView.render({ phase: "waiting" });
@@ -222,6 +223,10 @@ export class Controller {
     this.menuView.bindThemePreference((theme) => {
       this.themeService.setPreference(theme);
       this.menuView.updateThemePreference(theme);
+    });
+    this.menuView.bindMatchLimit((matchLimit) => {
+      this.model.setMatchLimit(matchLimit);
+      this.menuView.updateMatchLimit(matchLimit);
     });
   }
 
