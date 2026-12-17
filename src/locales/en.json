@@ -9,6 +9,8 @@
   "arena_matchWinner": "{{winner}} WON THE MATCH!",
   "arena_roundWin": "{{winner}} LANDS A BLOW!",
   "arena_tie": "IT'S A TIE!",
+  "stats_glowDanger": "In danger of checkmate",
+  "stats_glowLeader": "Close to winning by checkmate",
   "status_choose": "Choose your attack!",
   "status_checkmateReached": "Checkmate at match {{match}} of {{total}}. Game over.",
   "status_lockIn": "Locking in move...",

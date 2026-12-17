@@ -43,6 +43,76 @@ describe("StatsView", () => {
   });
 
   describe("update()", () => {
+    test("renders active glow states on first render", () => {
+      view.update({
+        ...defaultData,
+        glow: { player: "leader", computer: "danger", intensity: 0.5 },
+      });
+
+      const playerPanel = document.getElementById("player-stats")!;
+      const computerPanel = document.getElementById("computer-stats")!;
+      const playerStatus = playerPanel.querySelector(".glow-status")!;
+      const computerStatus = computerPanel.querySelector(".glow-status")!;
+
+      expect(playerPanel.dataset.glow).toBe("leader");
+      expect(playerPanel.style.getPropertyValue("--glow")).toBe("0.5");
+      expect(playerPanel.querySelectorAll(".glow-status")).toHaveLength(1);
+      expect(playerStatus.textContent).toBe("Close to winning by checkmate");
+      expect(playerStatus.classList.contains("visually-hidden")).toBe(true);
+      expect(playerStatus.classList.contains("hidden")).toBe(false);
+      expect(computerPanel.dataset.glow).toBe("danger");
+      expect(computerPanel.style.getPropertyValue("--glow")).toBe("0.5");
+      expect(computerPanel.querySelectorAll(".glow-status")).toHaveLength(1);
+      expect(computerStatus.textContent).toBe("In danger of checkmate");
+      expect(computerStatus.classList.contains("visually-hidden")).toBe(true);
+      expect(computerStatus.classList.contains("hidden")).toBe(false);
+    });
+
+    test("renders glow state and keeps hidden status spans in place across updates", () => {
+      view.update(defaultData);
+
+      const playerPanel = document.getElementById("player-stats")!;
+      const computerPanel = document.getElementById("computer-stats")!;
+      const playerStatus = playerPanel.querySelector(".glow-status")!;
+      const computerStatus = computerPanel.querySelector(".glow-status")!;
+
+      expect(playerPanel.querySelectorAll(".glow-status")).toHaveLength(1);
+      expect(computerPanel.querySelectorAll(".glow-status")).toHaveLength(1);
+      expect(playerPanel.dataset.glow).toBe("none");
+      expect(playerPanel.style.getPropertyValue("--glow")).toBe("0");
+      expect(playerStatus.classList.contains("hidden")).toBe(true);
+      expect(computerPanel.dataset.glow).toBe("none");
+      expect(computerPanel.style.getPropertyValue("--glow")).toBe("0");
+      expect(computerStatus.classList.contains("hidden")).toBe(true);
+
+      view.update({
+        ...defaultData,
+        glow: { player: "leader", computer: "danger", intensity: 0.5 },
+      });
+
+      expect(document.getElementById("player-stats")).toBe(playerPanel);
+      expect(document.getElementById("computer-stats")).toBe(computerPanel);
+      expect(playerPanel.dataset.glow).toBe("leader");
+      expect(playerPanel.style.getPropertyValue("--glow")).toBe("0.5");
+      expect(playerStatus.textContent).toBe("Close to winning by checkmate");
+      expect(playerStatus.classList.contains("hidden")).toBe(false);
+      expect(computerPanel.dataset.glow).toBe("danger");
+      expect(computerPanel.style.getPropertyValue("--glow")).toBe("0.5");
+      expect(computerStatus.textContent).toBe("In danger of checkmate");
+      expect(computerStatus.classList.contains("hidden")).toBe(false);
+
+      view.update(defaultData);
+
+      expect(playerPanel.dataset.glow).toBe("none");
+      expect(playerPanel.style.getPropertyValue("--glow")).toBe("0");
+      expect(playerStatus.textContent).toBe("Close to winning by checkmate");
+      expect(playerStatus.classList.contains("hidden")).toBe(true);
+      expect(computerPanel.dataset.glow).toBe("none");
+      expect(computerPanel.style.getPropertyValue("--glow")).toBe("0");
+      expect(computerStatus.textContent).toBe("In danger of checkmate");
+      expect(computerStatus.classList.contains("hidden")).toBe(true);
+    });
+
     test("generates and injects the full markup on first call (initial render)", () => {
       view.update(defaultData);
 
