@@ -6,7 +6,7 @@ import { IGameView } from "../views/game/IGameView";
 import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
-import { MAX_MATCHES, MAX_ROUNDS, MOVES } from "../utils/dataUtils";
+import { DEFAULT_MATCH_LIMIT, MAX_ROUNDS, MOVES } from "../utils/dataUtils";
 import type { ThemePreference } from "../utils/dataObjectUtils";
 import { ThemeSettings } from "../theme/ThemeSettings";
 import { ThemeService } from "../theme/ThemeService";
@@ -38,6 +38,9 @@ describe("Controller", () => {
     // 1. Setup Mock Model
     mockModel = {
       setDefaultMatchData: jest.fn(),
+      getMatchLimit: jest.fn().mockReturnValue(DEFAULT_MATCH_LIMIT),
+      setMatchLimit: jest.fn(),
+      isMatchLimitLocked: jest.fn().mockReturnValue(true),
       getPlayerMove: jest.fn().mockReturnValue(MOVES.ROCK),
       isMatchOver: jest.fn().mockReturnValue(false),
       taraIsEnabled: jest.fn().mockReturnValue(true),
@@ -305,7 +308,7 @@ describe("Controller", () => {
 
     test("announces game over and resets the model after the final match", async () => {
       mockModel.isMatchOver.mockReturnValue(true);
-      mockModel.getMatchNumber.mockReturnValue(MAX_MATCHES);
+      mockModel.getMatchNumber.mockReturnValue(DEFAULT_MATCH_LIMIT);
       mockModel.getGameEndReason.mockReturnValue({ reason: "matchLimit" });
       const { onPlayerMove } = initializeAndCaptureHandlers();
       onPlayerMove(MOVES.ROCK);
@@ -322,7 +325,8 @@ describe("Controller", () => {
     test("announces checkmate before game over after the delay", async () => {
       jest.useFakeTimers();
       mockModel.isMatchOver.mockReturnValue(true);
-      mockModel.getMatchNumber.mockReturnValue(50);
+      mockModel.getMatchNumber.mockReturnValue(5);
+      mockModel.getMatchLimit.mockReturnValue(9);
       mockModel.getGameEndReason.mockReturnValue({
         reason: "checkmate",
         winner: "player",
@@ -338,7 +342,7 @@ describe("Controller", () => {
       });
       expect(mockViews.statusView.handleEvent).toHaveBeenCalledWith({
         type: "CHECKMATE_REACHED",
-        payload: { matchNumber: 50, totalMatches: MAX_MATCHES },
+        payload: { matchNumber: 5, totalMatches: 9 },
       });
       expect(mockViews.controlsView.render).toHaveBeenCalledWith(
         expect.objectContaining({ isMatchOver: true }),

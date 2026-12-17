@@ -8,8 +8,14 @@ import {
   RoundResult,
   StandardMove,
 } from "../utils/dataObjectUtils";
+import type { MatchLimit } from "../utils/dataUtils";
 
 export interface IModel {
+  // Match settings
+  getMatchLimit(): MatchLimit;
+  setMatchLimit(matchLimit: MatchLimit): void;
+  isMatchLimitLocked(): boolean;
+
   // Score
   getPlayerScore(): number;
   getComputerScore(): number;

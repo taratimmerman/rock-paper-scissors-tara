@@ -178,7 +178,9 @@ export const DAMAGE_PER_TARA_LOSS = 70;
 export const DAMAGE_PER_TARA_TIE = 20;
 export const DAMAGE_PER_TIE = 10;
 export const DEFAULT_MATCH_NUMBER = 1;
-export const MAX_MATCHES = 99;
+export const MATCH_LIMIT_OPTIONS = [9, 15, 31, 99] as const;
+export type MatchLimit = (typeof MATCH_LIMIT_OPTIONS)[number];
+export const DEFAULT_MATCH_LIMIT: MatchLimit = 99;
 export const MAX_ROUNDS = 99;
 export const MAX_TARA_COUNT = 3;
 

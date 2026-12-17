@@ -1,7 +1,8 @@
 import type { IGameStorage } from "./IGameStorage";
 import type { ThemePreference } from "../utils/dataObjectUtils";
 import type { Match, MoveCount, Participant } from "../utils/dataObjectUtils";
-import { MOVES } from "../utils/dataUtils";
+import type { MatchLimit } from "../utils/dataUtils";
+import { MATCH_LIMIT_OPTIONS, MOVES } from "../utils/dataUtils";
 
 const KEY_SUFFIX_SCORE = "Score";
 const KEY_SUFFIX_TARA_COUNT = "TaraCount";
@@ -10,6 +11,7 @@ const KEY_SUFFIX_MOVE_COUNTS = "MoveCounts";
 const KEY_GLOBAL_MATCH_NUMBER = "globalMatchNumber";
 const KEY_CURRENT_MATCH = "currentMatch";
 const KEY_THEME_PREFERENCE = "themePreference";
+const KEY_MATCH_LIMIT = "matchLimit";
 
 const DEFAULT_NUMERIC_VALUE = 0;
 
@@ -130,6 +132,15 @@ export class LocalStorageGameStorage implements IGameStorage {
       : null;
   }
 
+  getMatchLimit(): MatchLimit | null {
+    const stored = this.safelyGetItem(KEY_MATCH_LIMIT);
+    return (
+      MATCH_LIMIT_OPTIONS.find(
+        (matchLimit) => matchLimit.toString() === stored,
+      ) ?? null
+    );
+  }
+
   // ===== Setters =====
 
   setScore(participant: Participant, score: number): void {
@@ -165,6 +176,10 @@ export class LocalStorageGameStorage implements IGameStorage {
 
   setThemePreference(theme: ThemePreference): void {
     this.safelySetItem(KEY_THEME_PREFERENCE, theme);
+  }
+
+  setMatchLimit(matchLimit: MatchLimit): void {
+    this.safelySetItem(KEY_MATCH_LIMIT, matchLimit.toString());
   }
 
   // ===== Removers =====

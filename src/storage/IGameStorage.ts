@@ -1,5 +1,6 @@
 import type { Match, MoveCount, Participant } from "../utils/dataObjectUtils";
 import type { ThemePreference } from "../utils/dataObjectUtils";
+import type { MatchLimit } from "../utils/dataUtils";
 
 /**
  * Interfaces for the module-specific slices of game state storage.
@@ -35,10 +36,16 @@ export interface IThemeStorage {
   setThemePreference(theme: ThemePreference): void;
 }
 
+export interface IMatchSettingsStorage {
+  getMatchLimit(): MatchLimit | null;
+  setMatchLimit(matchLimit: MatchLimit): void;
+}
+
 export interface IGameStorage
   extends
     IScoreStorage,
     ITaraStorage,
     IMoveStatsStorage,
     IMatchStorage,
-    IThemeStorage {}
+    IThemeStorage,
+    IMatchSettingsStorage {}

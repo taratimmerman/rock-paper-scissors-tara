@@ -4,6 +4,8 @@ import type {
   Participant,
   ThemePreference,
 } from "../utils/dataObjectUtils";
+import { MATCH_LIMIT_OPTIONS } from "../utils/dataUtils";
+import type { MatchLimit } from "../utils/dataUtils";
 
 export function createMockGameStorage(): jest.Mocked<IGameStorage> {
   return {
@@ -42,9 +44,20 @@ export function createMockGameStorage(): jest.Mocked<IGameStorage> {
         ? (preference as ThemePreference)
         : null;
     }),
+    getMatchLimit: jest.fn(() => {
+      const matchLimit = localStorage.getItem("matchLimit");
+      return (
+        MATCH_LIMIT_OPTIONS.find(
+          (option) => option.toString() === matchLimit,
+        ) ?? null
+      );
+    }),
     setMatch: jest.fn(),
     setThemePreference: jest.fn((preference: ThemePreference) => {
       localStorage.setItem("themePreference", preference);
+    }),
+    setMatchLimit: jest.fn((matchLimit: MatchLimit) => {
+      localStorage.setItem("matchLimit", matchLimit.toString());
     }),
     getGlobalMatchNumber: jest.fn(() => 1),
     setGlobalMatchNumber: jest.fn(),

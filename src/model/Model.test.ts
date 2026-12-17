@@ -6,7 +6,7 @@ import {
   DEFAULT_MATCH_NUMBER,
   GAME_OUTCOME,
   INITIAL_HEALTH,
-  MAX_MATCHES,
+  DEFAULT_MATCH_LIMIT,
   MOVES,
   PARTICIPANTS,
 } from "../utils/dataUtils";
@@ -17,6 +17,12 @@ describe("Model facade", () => {
   beforeEach(() => localStorage.clear());
 
   afterEach(() => localStorage.clear());
+
+  test("defaults to the maximum match limit when no setting is stored", () => {
+    const model = new Model(createMockGameStorage());
+
+    expect(model.getMatchLimit()).toBe(DEFAULT_MATCH_LIMIT);
+  });
 
   test("loads collaborator data from storage through the public API", () => {
     const storage = createMockGameStorage();
@@ -98,19 +104,30 @@ describe("Model facade", () => {
       matchNumber: number,
       playerScore: number,
       computerScore: number,
+      matchLimit = DEFAULT_MATCH_LIMIT,
     ): Model {
       const storage = createMockGameStorage();
       storage.getGlobalMatchNumber.mockReturnValue(matchNumber);
       storage.getScore.mockImplementation((participant) =>
         participant === PARTICIPANTS.PLAYER ? playerScore : computerScore,
       );
+      storage.getMatchLimit.mockReturnValue(matchLimit);
       return new Model(storage);
     }
 
     test("prioritizes the match limit over checkmate", () => {
-      const model = createModelAtMatch(MAX_MATCHES, 99, 0);
+      const model = createModelAtMatch(9, 9, 0, 9);
 
       expect(model.getGameEndReason()).toEqual({ reason: "matchLimit" });
+    });
+
+    test("uses the configured limit to detect checkmate", () => {
+      const model = createModelAtMatch(5, 5, 0, 9);
+
+      expect(model.getGameEndReason()).toEqual({
+        reason: "checkmate",
+        winner: PARTICIPANTS.PLAYER,
+      });
     });
 
     test("returns checkmate for the player when the lead is insurmountable", () => {
@@ -142,6 +159,21 @@ describe("Model facade", () => {
   });
 
   describe("getGlowState", () => {
+    test("uses the configured match limit to calculate remaining matches", () => {
+      const storage = createMockGameStorage();
+      storage.getGlobalMatchNumber.mockReturnValue(5);
+      storage.getScore.mockImplementation((participant) =>
+        participant === PARTICIPANTS.PLAYER ? 5 : 0,
+      );
+      storage.getMatchLimit.mockReturnValue(9);
+
+      expect(new Model(storage).getGlowState()).toEqual({
+        player: "leader",
+        computer: "danger",
+        intensity: 1,
+      });
+    });
+
     test("uses the current match as one of the remaining matches", () => {
       const createModelWithPlayerScore = (playerScore: number): Model => {
         const storage = createMockGameStorage();
@@ -275,6 +307,24 @@ describe("Model facade", () => {
     expect(storage.removeMoveCounts).toHaveBeenCalledWith(PARTICIPANTS.PLAYER);
     expect(storage.setMatch).toHaveBeenLastCalledWith(null);
     expect(storage.setThemePreference).not.toHaveBeenCalled();
+  });
+
+  test("locks match limit changes while there is game data and unlocks after reset", () => {
+    const storage = createMockGameStorage();
+    storage.getGlobalMatchNumber.mockReturnValue(1);
+    const model = new Model(storage);
+
+    expect(model.isMatchLimitLocked()).toBe(true);
+    model.setMatchLimit(9);
+    expect(model.getMatchLimit()).toBe(DEFAULT_MATCH_LIMIT);
+    expect(storage.setMatchLimit).not.toHaveBeenCalled();
+
+    model.resetGame();
+
+    expect(model.isMatchLimitLocked()).toBe(false);
+    model.setMatchLimit(9);
+    expect(model.getMatchLimit()).toBe(9);
+    expect(storage.setMatchLimit).toHaveBeenCalledWith(9);
   });
 
   test.each([

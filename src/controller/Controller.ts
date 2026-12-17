@@ -8,7 +8,6 @@ import { IStatusView } from "../views/status/IStatusView";
 import type { Move, Participant } from "../utils/dataObjectUtils";
 import { ThemeService } from "../theme/ThemeService";
 import {
-  MAX_MATCHES,
   MAX_ROUNDS,
   MOVE_DISPLAY_NAMES,
   PARTICIPANTS,
@@ -152,7 +151,7 @@ export class Controller {
       });
       this.statusView.handleEvent({
         type: "CHECKMATE_REACHED",
-        payload: { matchNumber, totalMatches: MAX_MATCHES },
+        payload: { matchNumber, totalMatches: this.model.getMatchLimit() },
       });
       await delay(CHECKMATE_DELAY_MS);
       this.handleGameOver();
