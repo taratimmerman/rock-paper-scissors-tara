@@ -518,13 +518,14 @@ test("Forced draw ends the match without awarding a win", async ({
   ]);
 });
 
-test("Final match resolves at the round limit and shows game over", async ({
+test("the match-limit end shows only the homepage action", async ({
   gamePage,
   landingPage,
   seed,
 }) => {
   await seed({
-    progress: { match: 99, round: 99 },
+    matchLimit: 9,
+    progress: { match: 9, round: 99 },
     playerStats: { health: 100, wins: 0 },
     computerStats: { health: 50, wins: 0 },
   });
@@ -538,7 +539,11 @@ test("Final match resolves at the round limit and shows game over", async ({
     { timeout: 15000 },
   );
   await gamePage.verifyStatus("Match limit reached. Game over.");
-  await gamePage.verifyNewMatchButtonVisible();
+  await Promise.all([
+    gamePage.verifyHomeButtonVisible(),
+    gamePage.verifyNewMatchButtonVisible(false),
+  ]);
+  await expect(gamePage.newMatchButton).toHaveCount(0);
 });
 
 test("Checkmate ends the game after its announcement", async ({
@@ -547,8 +552,8 @@ test("Checkmate ends the game after its announcement", async ({
   seed,
 }) => {
   await seed({
-    progress: { match: 50, round: 1 },
-    playerStats: { health: 100, wins: 49 },
+    progress: { match: 91, round: 1 },
+    playerStats: { health: 100, wins: 10 },
     computerStats: { health: 50, wins: 0 },
   });
   await landingPage.continueMatch();
@@ -560,13 +565,17 @@ test("Checkmate ends the game after its announcement", async ({
     "CHECKMATE! PLAYER TAKES THE GAME!",
     { timeout: 15000 },
   );
-  await gamePage.verifyStatus("Checkmate at match 50 of 99. Game over.");
+  await gamePage.verifyStatus("Checkmate at match 91 of 99. Game over.");
+  await Promise.all([
+    gamePage.verifyHomeButtonVisible(),
+    gamePage.verifyNewMatchButtonVisible(false),
+  ]);
   await expect(gamePage.announcementContainer).toContainText(
     "GAME OVER! YOU WIN!",
     { timeout: 15000 },
   );
-  await gamePage.verifyStatus("Checkmate at match 50 of 99. Game over.");
-  await gamePage.verifyNewMatchButtonVisible();
+  await gamePage.verifyStatus("Checkmate at match 91 of 99. Game over.");
+  await expect(gamePage.newMatchButton).toHaveCount(0);
 });
 
 test("resolves a defeated match when continuing saved game", async ({
@@ -806,33 +815,112 @@ for (const {
   });
 }
 
-test("Starting a new match after game over resets progress to Match 1", async ({
+test("an ordinary match end offers a new match and continues the game", async ({
   gamePage,
   landingPage,
   seed,
 }) => {
   await seed({
-    progress: { match: 99, round: 2 },
-    playerStats: { health: 100, wins: 0 },
-    computerStats: { health: 1, wins: 0 },
+    progress: { match: 2, round: 99 },
+    playerStats: { health: 100, wins: 1 },
+    computerStats: { health: 50, wins: 0 },
   });
   await landingPage.continueMatch();
 
-  await gamePage.setComputerMove(Move.ROCK);
+  await gamePage.setComputerMove(Move.PAPER);
+  await gamePage.choosePlayerAction(Move.PAPER);
+  await expect(gamePage.announcementContainer).toContainText(
+    /player won the match/i,
+    { timeout: 15000 },
+  );
+  await Promise.all([
+    gamePage.verifyHomeButtonVisible(),
+    gamePage.verifyNewMatchButtonVisible(),
+  ]);
+
+  await gamePage.startNewMatch();
+
+  await Promise.all([
+    gamePage.verifyProgress({ match: 3, round: 1, matchLimit: 99 }),
+    gamePage.verifyStats(Participant.PLAYER, { ...defaultStats, wins: 2 }),
+    gamePage.verifyStats(Participant.COMPUTER, defaultStats),
+    gamePage.verifyStatus("Choose your attack!"),
+  ]);
+});
+
+for (const key of ["Enter", "Space"]) {
+  test(`the homepage action is keyboard-activatable with ${key}`, async ({
+    gamePage,
+    landingPage,
+    seed,
+  }) => {
+    await gamePage.page.setViewportSize({ width: 375, height: 667 });
+    await seed({
+      matchLimit: 9,
+      progress: { match: 9, round: 99 },
+      playerStats: { health: 100, wins: 0 },
+      computerStats: { health: 50, wins: 0 },
+    });
+    await landingPage.continueMatch();
+
+    await gamePage.setComputerMove(Move.PAPER);
+    await gamePage.choosePlayerAction(Move.PAPER);
+    await expect(gamePage.announcementContainer).toContainText(
+      "GAME OVER! YOU WIN!",
+      { timeout: 15000 },
+    );
+
+    await gamePage.homeButton.focus();
+    await expect(gamePage.homeButton).toBeFocused();
+    await gamePage.page.keyboard.press(key);
+
+    await landingPage.verifyHeadingVisible();
+  });
+}
+
+test("the single homepage action fits on a mobile viewport in both themes", async ({
+  gamePage,
+  landingPage,
+  seed,
+}) => {
+  await gamePage.page.setViewportSize({ width: 375, height: 667 });
+  await seed({
+    matchLimit: 9,
+    progress: { match: 9, round: 99 },
+    playerStats: { health: 100, wins: 0 },
+    computerStats: { health: 50, wins: 0 },
+  });
+  await landingPage.continueMatch();
+
+  await gamePage.setComputerMove(Move.PAPER);
   await gamePage.choosePlayerAction(Move.PAPER);
   await expect(gamePage.announcementContainer).toContainText(
     "GAME OVER! YOU WIN!",
     { timeout: 15000 },
   );
 
-  await gamePage.startNewMatch();
+  const layoutByTheme = await gamePage.page.evaluate(() => {
+    const results: Record<
+      string,
+      { hasHorizontalScroll: boolean; fits: boolean }
+    > = {};
+    for (const theme of ["light", "dark"]) {
+      document.documentElement.dataset.theme = theme;
+      const button = document.getElementById("go-home")!;
+      const bounds = button.getBoundingClientRect();
+      results[theme] = {
+        hasHorizontalScroll:
+          document.documentElement.scrollWidth > window.innerWidth,
+        fits: bounds.left >= 0 && bounds.right <= window.innerWidth,
+      };
+    }
+    return results;
+  });
 
-  await Promise.all([
-    gamePage.verifyProgress({ match: 1, round: 1, matchLimit: 99 }),
-    gamePage.verifyStats(Participant.PLAYER, defaultStats),
-    gamePage.verifyStats(Participant.COMPUTER, defaultStats),
-    gamePage.verifyStatus("Choose your attack!"),
-  ]);
+  expect(layoutByTheme).toEqual({
+    light: { hasHorizontalScroll: false, fits: true },
+    dark: { hasHorizontalScroll: false, fits: true },
+  });
 });
 
 test("Home returns to the landing menu after match over", async ({
@@ -853,7 +941,10 @@ test("Home returns to the landing menu after match over", async ({
     "GAME OVER! YOU WIN!",
     { timeout: 15000 },
   );
-  await gamePage.verifyHomeButtonVisible();
+  await Promise.all([
+    gamePage.verifyHomeButtonVisible(),
+    gamePage.verifyNewMatchButtonVisible(false),
+  ]);
 
   await gamePage.goHome();
 

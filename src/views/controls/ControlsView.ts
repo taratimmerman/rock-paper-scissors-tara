@@ -44,14 +44,18 @@ export default class ControlsView
   }
 
   protected _generateMarkup(): string {
-    const { isMatchOver, moves, taraIsEnabled } = this._data;
+    const { isMatchOver, isGameOver, moves, taraIsEnabled } = this._data;
 
     if (isMatchOver) {
       return `
         <div id="progression-zone" aria-live="polite">
-          <button id="play-again" class="btn-primary">
+          ${
+            !isGameOver
+              ? `<button id="play-again" class="btn-primary">
             Start New Match
-          </button>
+          </button>`
+              : ""
+          }
           <button id="go-home" class="btn-secondary">
             Go to Homepage
           </button>

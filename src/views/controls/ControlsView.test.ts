@@ -178,6 +178,20 @@ describe("ControlsView", () => {
     expect(document.getElementById("play-again")).toBeFalsy();
   });
 
+  test("renders move buttons when game is over but match is NOT over", () => {
+    view.render({
+      playerMove: null,
+      isMatchOver: false,
+      isGameOver: true,
+      taraIsEnabled: true,
+      moves: mockMoves,
+    });
+
+    expect(document.getElementById("choices")).toBeTruthy();
+    expect(document.getElementById("play-again")).toBeFalsy();
+    expect(document.getElementById("go-home")).toBeFalsy();
+  });
+
   test("renders 'Start New Match' button ONLY when match is over", () => {
     view.render({
       playerMove: MOVES.ROCK,
@@ -190,7 +204,30 @@ describe("ControlsView", () => {
     const btn = document.getElementById("play-again");
     expect(btn).toBeTruthy();
     expect(btn?.textContent?.trim()).toBe("Start New Match");
+    expect(document.getElementById("go-home")).toBeTruthy();
     expect(document.getElementById("choices")).toBeFalsy();
+  });
+
+  test("omits 'Start New Match' when the game is over and keeps the home action", () => {
+    const handler = jest.fn();
+    view.bindGoHome(handler);
+
+    view.render({
+      playerMove: MOVES.ROCK,
+      isMatchOver: true,
+      isGameOver: true,
+      taraIsEnabled: true,
+      moves: mockMoves,
+    });
+
+    const progressionZone = document.getElementById("progression-zone");
+    expect(progressionZone?.getAttribute("aria-live")).toBe("polite");
+    expect(document.getElementById("play-again")).toBeFalsy();
+    expect(document.getElementById("go-home")).toBeTruthy();
+
+    document.getElementById("go-home")?.click();
+
+    expect(handler).toHaveBeenCalledTimes(1);
   });
 
   test("cards remain in DOM if playerMove exists but match is NOT over", () => {
