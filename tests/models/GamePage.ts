@@ -22,12 +22,8 @@ export class GamePage {
     this.page = page;
 
     this.announcementContainer = page.locator("#announcement-container");
-    this.homeButton = page.getByRole("button", {
-      name: /go to homepage/i,
-    });
-    this.newMatchButton = page.getByRole("button", {
-      name: /start new match/i,
-    });
+    this.homeButton = page.locator("#go-home");
+    this.newMatchButton = page.locator("#play-again");
     this.progressContainer = page.locator("#game-progress-container");
     this.progressMatchHeading = this.progressContainer.locator("h2");
     this.progressRoundHeading = this.progressContainer.locator("h3");
