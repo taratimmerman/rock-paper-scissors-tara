@@ -4,6 +4,7 @@ import type { MoveCard } from "../../utils/dataObjectUtils";
 export interface ControlsViewData {
   playerMove: Move | null;
   isMatchOver: boolean;
+  isGameOver: boolean;
   taraIsEnabled: boolean;
   moves: MoveCard[];
 }

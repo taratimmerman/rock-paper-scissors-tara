@@ -78,10 +78,14 @@ export class Controller {
     this.controlsView.bindGoHome(() => window.location.reload());
   }
 
-  private updateControlsView(isMatchOver = this.model.isMatchOver()): void {
+  private updateControlsView(
+    isMatchOver = this.model.isMatchOver(),
+    isGameOver = false,
+  ): void {
     this.controlsView.render({
       playerMove: this.model.getPlayerMove(),
       isMatchOver,
+      isGameOver,
       taraIsEnabled: this.model.taraIsEnabled(),
       moves: PLAYER_MOVES_DATA,
     });
@@ -141,9 +145,9 @@ export class Controller {
     }
 
     this.updateStatsView();
-    this.updateControlsView(true);
-
     const gameEndReason = this.model.getGameEndReason();
+    this.updateControlsView(true, gameEndReason != null);
+
     if (gameEndReason?.reason === "matchLimit") {
       this.statusView.handleEvent({ type: "MATCH_LIMIT_REACHED" });
       this.handleGameOver();
