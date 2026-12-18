@@ -252,6 +252,7 @@ describe("Controller", () => {
       expect(mockViews.controlsView.render).toHaveBeenCalledWith(
         expect.objectContaining({
           isMatchOver: true,
+          isGameOver: false,
         }),
       );
       expect(mockModel.setMatch).toHaveBeenCalledWith(null);
@@ -279,6 +280,12 @@ describe("Controller", () => {
 
       expect(mockModel.increaseRoundNumber).toHaveBeenCalled();
       expect(mockModel.resetMoves).toHaveBeenCalled();
+      expect(mockViews.controlsView.render).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          isMatchOver: false,
+          isGameOver: false,
+        }),
+      );
     });
 
     test("forces a match winner when the round limit is reached", async () => {
@@ -296,6 +303,7 @@ describe("Controller", () => {
       expect(mockViews.controlsView.render).toHaveBeenCalledWith(
         expect.objectContaining({
           isMatchOver: true,
+          isGameOver: false,
         }),
       );
       expect(mockModel.increaseRoundNumber).not.toHaveBeenCalled();
@@ -318,6 +326,7 @@ describe("Controller", () => {
       expect(mockViews.controlsView.render).toHaveBeenCalledWith(
         expect.objectContaining({
           isMatchOver: true,
+          isGameOver: false,
         }),
       );
       expect(mockModel.setMatch).toHaveBeenCalledWith(null);
@@ -337,6 +346,12 @@ describe("Controller", () => {
       });
       expect(mockModel.resetGame).toHaveBeenCalled();
       expect(mockModel.setMatch).not.toHaveBeenCalledWith(null);
+      expect(mockViews.controlsView.render).toHaveBeenCalledWith(
+        expect.objectContaining({
+          isMatchOver: true,
+          isGameOver: true,
+        }),
+      );
     });
 
     test("announces checkmate before game over after the delay", async () => {
@@ -362,7 +377,10 @@ describe("Controller", () => {
         payload: { matchNumber: 5, totalMatches: 9 },
       });
       expect(mockViews.controlsView.render).toHaveBeenCalledWith(
-        expect.objectContaining({ isMatchOver: true }),
+        expect.objectContaining({
+          isMatchOver: true,
+          isGameOver: true,
+        }),
       );
       expect(mockModel.resetGame).not.toHaveBeenCalled();
 
@@ -388,6 +406,12 @@ describe("Controller", () => {
       expect(mockModel.incrementMatchNumber).toHaveBeenCalled();
       expect(mockModel.setMatch).toHaveBeenCalledWith(null);
       expect(mockModel.resetGame).not.toHaveBeenCalled();
+      expect(mockViews.controlsView.render).toHaveBeenCalledWith(
+        expect.objectContaining({
+          isMatchOver: true,
+          isGameOver: false,
+        }),
+      );
     });
   });
 
@@ -462,6 +486,12 @@ describe("Controller", () => {
       expect(
         mockViews.statsView.toggleGameStatsVisibility,
       ).toHaveBeenCalledWith(false);
+      expect(mockViews.controlsView.render).toHaveBeenCalledWith(
+        expect.objectContaining({
+          isMatchOver: false,
+          isGameOver: false,
+        }),
+      );
     });
   });
 });

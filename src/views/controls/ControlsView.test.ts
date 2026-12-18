@@ -24,6 +24,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -63,6 +64,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -77,6 +79,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -95,6 +98,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: PLAYER_MOVES_DATA,
     });
@@ -109,6 +113,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: false,
       moves: mockMoves,
     });
@@ -126,6 +131,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -142,6 +148,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -160,6 +167,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -174,6 +182,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: MOVES.ROCK,
       isMatchOver: true,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -188,6 +197,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: MOVES.ROCK,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -201,6 +211,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: MOVES.ROCK,
       isMatchOver: true,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -216,6 +227,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: MOVES.ROCK,
       isMatchOver: true,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -243,6 +255,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -255,6 +268,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: MOVES.ROCK,
       isMatchOver: true,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -283,6 +297,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -295,6 +310,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: MOVES.ROCK,
       isMatchOver: true,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -313,6 +329,7 @@ describe("ControlsView", () => {
     const data = {
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       moves: PLAYER_MOVES_DATA,
       taraIsEnabled: true,
     };
@@ -331,6 +348,7 @@ describe("ControlsView", () => {
     const data = {
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       moves: PLAYER_MOVES_DATA,
       taraIsEnabled: true,
     };
@@ -349,6 +367,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -369,6 +388,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
@@ -388,6 +408,7 @@ describe("ControlsView", () => {
     view.render({
       playerMove: null,
       isMatchOver: false,
+      isGameOver: false,
       taraIsEnabled: true,
       moves: mockMoves,
     });
