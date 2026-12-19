@@ -31,6 +31,43 @@ describe("MenuView", () => {
   });
 
   describe("Rendering Logic", () => {
+    test.each([false, true])(
+      "renders the logo and title text when isMatchActive is %s",
+      (isMatchActive) => {
+        view.render({
+          isMatchActive,
+          hasDataToReset: true,
+          themePreference: "system",
+          matchLimit: 99,
+        });
+
+        const title = document.getElementById("game-title");
+        const logos = title?.querySelectorAll("img.title-logo");
+        const titleText = title?.querySelector("span.title-text");
+
+        expect(logos).toHaveLength(1);
+        expect(logos?.[0]?.getAttribute("alt")).toBe("");
+        expect(logos?.[0]?.getAttribute("width")).toBe("966");
+        expect(logos?.[0]?.getAttribute("height")).toBe("900");
+        expect(titleText?.textContent).toBe("Rock Paper Scissors Tara");
+      },
+    );
+
+    test("keeps the title markup identical between start and continue states", () => {
+      const startStateMarkup = container.innerHTML;
+      const titleMarkup = document.getElementById("game-title")?.outerHTML;
+
+      view.updateMenu({ isMatchActive: true });
+
+      expect(document.getElementById("game-title")?.outerHTML).toBe(
+        titleMarkup,
+      );
+      expect(getStartBtn().textContent?.trim()).toBe("Continue Match");
+      expect(container.innerHTML.replace("Continue Match", "Start Match")).toBe(
+        startStateMarkup,
+      );
+    });
+
     test("sets correct text for 'Start' vs 'Continue'", () => {
       expect(getStartBtn().textContent?.trim()).toBe("Start Match");
 

@@ -4,6 +4,7 @@ import { IMenuView, MenuViewData } from "./IMenuView";
 import type { ThemePreference } from "../../utils/dataObjectUtils";
 import { MATCH_LIMIT_OPTIONS } from "../../utils/dataUtils";
 import type { MatchLimit } from "../../utils/dataUtils";
+import titleLogo from "url:../../../public/images/rock-paper-scissors-tara.png";
 
 export default class MenuView extends View<MenuViewData> implements IMenuView {
   declare protected _parentElement: HTMLElement;
@@ -52,7 +53,16 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
 
     return `
       <div class="menu-content">
-        <h1 id="game-title" class="title-large">Rock Paper Scissors Tara</h1>
+        <h1 id="game-title" class="title-large">
+          <img
+            class="title-logo"
+            src="${titleLogo}"
+            alt=""
+            width="966"
+            height="900"
+          />
+          <span class="title-text">Rock Paper Scissors Tara</span>
+        </h1>
         <div class="menu-controls">
           <button id="start" class="btn-primary">${startText}</button>
           <button id="open-settings" class="btn-secondary">Settings</button>
