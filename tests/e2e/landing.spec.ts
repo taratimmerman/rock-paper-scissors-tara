@@ -1,4 +1,4 @@
-import { test } from "../baseTest";
+import { expect, test } from "../baseTest";
 import {
   defaultProgress,
   defaultStats,
@@ -7,6 +7,130 @@ import {
   Progress,
   Stats,
 } from "../utils/data";
+import { seedStorage } from "../utils/localStorageSeed";
+
+test("the title logo swaps with accessible title text on hover", async ({
+  landingPage,
+  page,
+}) => {
+  const heading = page.getByRole("heading", {
+    name: "Rock Paper Scissors Tara",
+  });
+
+  await expect(heading).toBeVisible();
+  await expect(landingPage.titleLogo).toHaveJSProperty("naturalWidth", 966);
+  await expect(landingPage.titleLogo).toHaveCSS("opacity", "1");
+  await expect(landingPage.titleText).toHaveCSS("opacity", "0");
+
+  await heading.hover();
+
+  await expect(landingPage.titleLogo).toHaveCSS("opacity", "0");
+  await expect(landingPage.titleText).toHaveCSS("opacity", "1");
+
+  await page.mouse.move(0, 0);
+
+  await expect(landingPage.titleLogo).toHaveCSS("opacity", "1");
+  await expect(landingPage.titleText).toHaveCSS("opacity", "0");
+});
+
+test("the title logo and text stack on touch-sized screens", async ({
+  browser,
+  browserName,
+  baseURL,
+}) => {
+  test.skip(browserName !== "chromium", "Mobile emulation uses Chromium.");
+  if (!baseURL) throw new Error("Playwright baseURL is not configured.");
+
+  const context = await browser.newContext({
+    baseURL,
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 375, height: 667 },
+  });
+
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    await seedStorage(page, {
+      progress: { match: 2, round: 2 },
+      playerStats: { health: 100 },
+      computerStats: { health: 100 },
+    });
+
+    expect(
+      await page.evaluate(() => window.matchMedia("(hover: none)").matches),
+    ).toBe(true);
+
+    const heading = page.getByRole("heading", {
+      name: "Rock Paper Scissors Tara",
+    });
+    const titleLogo = page.locator(".title-logo");
+    const titleText = page.locator(".title-text");
+    const continueButton = page.getByRole("button", {
+      name: "Continue Match",
+      exact: true,
+    });
+    const settingsButton = page.getByRole("button", {
+      name: "Settings",
+      exact: true,
+    });
+    const resetButton = page.getByRole("button", {
+      name: "Reset Game State",
+      exact: true,
+    });
+
+    await expect(heading).toBeVisible();
+    await expect(titleLogo).toHaveJSProperty("naturalWidth", 966);
+    await expect(titleLogo).toHaveCSS("opacity", "1");
+    await expect(titleText).toHaveCSS("opacity", "1");
+    await Promise.all([
+      expect(continueButton).toBeInViewport(),
+      expect(settingsButton).toBeInViewport(),
+      expect(resetButton).toBeInViewport(),
+    ]);
+
+    const layoutByTheme = await page.evaluate(() =>
+      ["light", "dark"].map((theme) => {
+        document.documentElement.dataset.theme = theme;
+        const image = document.querySelector(".title-logo")!;
+        const text = document.querySelector(".title-text")!;
+        const imageBounds = image.getBoundingClientRect();
+        const textBounds = text.getBoundingClientRect();
+        return {
+          theme,
+          imageOpacity: getComputedStyle(image).opacity,
+          textOpacity: getComputedStyle(text).opacity,
+          textBelowImage: textBounds.top >= imageBounds.bottom,
+          hasHorizontalScroll:
+            document.documentElement.scrollWidth > window.innerWidth,
+          fitsVertically:
+            document.documentElement.scrollHeight <= window.innerHeight,
+        };
+      }),
+    );
+
+    expect(layoutByTheme).toEqual([
+      {
+        theme: "light",
+        imageOpacity: "1",
+        textOpacity: "1",
+        textBelowImage: true,
+        hasHorizontalScroll: false,
+        fitsVertically: true,
+      },
+      {
+        theme: "dark",
+        imageOpacity: "1",
+        textOpacity: "1",
+        textBelowImage: true,
+        hasHorizontalScroll: false,
+        fitsVertically: true,
+      },
+    ]);
+  } finally {
+    await context.close();
+  }
+});
 
 test("loads default match UI with no saved game state", async ({
   gamePage,

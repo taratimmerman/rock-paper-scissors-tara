@@ -5,6 +5,8 @@ export class LandingPage {
 
   readonly continueButton: Locator;
   readonly heading: Locator;
+  readonly titleLogo: Locator;
+  readonly titleText: Locator;
   readonly resetGameButton: Locator;
   readonly startButton: Locator;
 
@@ -15,6 +17,8 @@ export class LandingPage {
     this.heading = page.getByRole("heading", {
       name: /rock paper scissors tara/i,
     });
+    this.titleLogo = page.locator(".title-logo");
+    this.titleText = page.locator(".title-text");
     this.resetGameButton = page.getByRole("button", { name: /reset game/i });
     this.startButton = page.getByRole("button", {
       name: /start match/i,
