@@ -113,8 +113,7 @@ describe("MenuView", () => {
       const options = modal.open.mock.calls[0][0];
       expect(options).toMatchObject({
         title: "How to Play",
-        message:
-          "Beat the computer: Rock beats Scissors, Scissors beats Paper, Paper beats Rock.",
+        message: "Rock beats Scissors, Scissors beats Paper, Paper beats Rock.",
         actions: [],
       });
       expect(options.content?.matches("ul.how-to-play-list")).toBe(true);
@@ -125,9 +124,9 @@ describe("MenuView", () => {
       expect(
         Array.from(listItems ?? []).map((item) => item.textContent),
       ).toEqual([
-        "Tara: a wild card that shakes up the damage.",
-        "Habit: the computer reacts to the move you repeat, so mix it up.",
-        "Win: take more matches than the computer, or lead by more than the matches remaining for an early checkmate.",
+        "Tara: Beats Rock, Paper, and Scissors.",
+        "Habit: Adapts when you repeat a move, so mix up your picks.",
+        "Win: Win more matches than the computer, or take an unbeatable lead early.",
       ]);
       expect(listItems?.[0]?.querySelector("strong")?.textContent).toBe(
         "Tara:",
