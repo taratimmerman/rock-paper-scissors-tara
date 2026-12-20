@@ -7,6 +7,8 @@ export class LandingPage {
   readonly heading: Locator;
   readonly titleLogo: Locator;
   readonly titleText: Locator;
+  readonly howToPlayButton: Locator;
+  readonly howToPlayDialog: Locator;
   readonly resetGameButton: Locator;
   readonly startButton: Locator;
 
@@ -19,6 +21,13 @@ export class LandingPage {
     });
     this.titleLogo = page.locator(".title-logo");
     this.titleText = page.locator(".title-text");
+    this.howToPlayButton = page.getByRole("button", {
+      name: "How to Play",
+      exact: true,
+    });
+    this.howToPlayDialog = page.getByRole("dialog", {
+      name: "How to Play",
+    });
     this.resetGameButton = page.getByRole("button", { name: /reset game/i });
     this.startButton = page.getByRole("button", {
       name: /start match/i,
@@ -31,6 +40,16 @@ export class LandingPage {
 
   async continueMatch(): Promise<void> {
     await this.continueButton.click();
+  }
+
+  async openHowToPlay(): Promise<void> {
+    await this.howToPlayButton.click();
+  }
+
+  async closeHowToPlay(): Promise<void> {
+    await this.howToPlayDialog
+      .getByRole("button", { name: "Close", exact: true })
+      .click();
   }
 
   async resetGame(): Promise<void> {
@@ -55,6 +74,10 @@ export class LandingPage {
 
   async verifyHeadingVisible(isVisible = true): Promise<void> {
     await expect(this.heading).toBeVisible({ visible: isVisible });
+  }
+
+  async verifyHowToPlayDialogVisible(isVisible = true): Promise<void> {
+    await expect(this.howToPlayDialog).toBeVisible({ visible: isVisible });
   }
 
   async verifyResetButtonVisible(isVisible = true): Promise<void> {

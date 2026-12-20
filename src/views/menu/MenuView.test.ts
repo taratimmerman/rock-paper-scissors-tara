@@ -84,7 +84,57 @@ describe("MenuView", () => {
         container.querySelectorAll<HTMLButtonElement>(".menu-controls button"),
       ).map((button) => button.id);
 
-      expect(buttonIds).toEqual(["start", "open-settings", "reset-game-state"]);
+      expect(buttonIds).toEqual([
+        "start",
+        "open-how-to-play",
+        "open-settings",
+        "reset-game-state",
+      ]);
+    });
+
+    test.each([
+      { hasDataToReset: false, isMatchActive: false },
+      { hasDataToReset: true, isMatchActive: true },
+    ])(
+      "renders How to Play when hasDataToReset is $hasDataToReset and isMatchActive is $isMatchActive",
+      ({ hasDataToReset, isMatchActive }) => {
+        view.updateMenu({ hasDataToReset, isMatchActive });
+
+        expect(container.querySelector("#open-how-to-play")).toBeTruthy();
+      },
+    );
+
+    test("opens How to Play without a bound handler", () => {
+      document
+        .getElementById("open-how-to-play")
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+      expect(modal.open).toHaveBeenCalledTimes(1);
+      const options = modal.open.mock.calls[0][0];
+      expect(options).toMatchObject({
+        title: "How to Play",
+        message: "Rock beats Scissors, Scissors beats Paper, Paper beats Rock.",
+        actions: [],
+      });
+      expect(options.content?.matches("ul.how-to-play-list")).toBe(true);
+      const listItems = options.content?.querySelectorAll(
+        "ul.how-to-play-list > li",
+      );
+      expect(listItems).toHaveLength(3);
+      expect(
+        Array.from(listItems ?? []).map((item) => item.textContent),
+      ).toEqual([
+        "Tara: Beats Rock, Paper, and Scissors.",
+        "Habit: Adapts when you repeat a move, so mix up your picks.",
+        "Win: Win more matches than the computer, or take an unbeatable lead early.",
+      ]);
+      expect(listItems?.[0]?.querySelector("strong")?.textContent).toBe(
+        "Tara:",
+      );
+      expect(listItems?.[1]?.querySelector("strong")?.textContent).toBe(
+        "Habit:",
+      );
+      expect(listItems?.[2]?.querySelector("strong")?.textContent).toBe("Win:");
     });
 
     test("does not render reset button when there is no data to reset", () => {

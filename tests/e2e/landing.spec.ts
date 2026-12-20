@@ -74,6 +74,10 @@ test("the title logo and text stack on touch-sized screens", async ({
       name: "Settings",
       exact: true,
     });
+    const howToPlayButton = page.getByRole("button", {
+      name: "How to Play",
+      exact: true,
+    });
     const resetButton = page.getByRole("button", {
       name: "Reset Game State",
       exact: true,
@@ -85,6 +89,7 @@ test("the title logo and text stack on touch-sized screens", async ({
     await expect(titleText).toHaveCSS("opacity", "1");
     await Promise.all([
       expect(continueButton).toBeInViewport(),
+      expect(howToPlayButton).toBeInViewport(),
       expect(settingsButton).toBeInViewport(),
       expect(resetButton).toBeInViewport(),
     ]);
@@ -127,9 +132,50 @@ test("the title logo and text stack on touch-sized screens", async ({
         fitsVertically: true,
       },
     ]);
+
+    const howToPlayDialog = page.getByRole("dialog", {
+      name: "How to Play",
+    });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((selectedTheme) => {
+        document.documentElement.dataset.theme = selectedTheme;
+      }, theme);
+      await howToPlayButton.click();
+      await expect(howToPlayDialog).toBeInViewport({ ratio: 1 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth,
+        ),
+      ).toBe(false);
+      await page
+        .getByRole("dialog", { name: "How to Play" })
+        .getByRole("button", { name: "Close", exact: true })
+        .click();
+      await expect(howToPlayDialog).toBeHidden();
+    }
   } finally {
     await context.close();
   }
+});
+
+test("opens and closes How to Play from the menu", async ({
+  landingPage,
+  page,
+}) => {
+  await landingPage.openHowToPlay();
+  await landingPage.verifyHowToPlayDialogVisible();
+  await expect(
+    landingPage.howToPlayDialog.locator(".how-to-play-list > li"),
+  ).toHaveCount(3);
+
+  await landingPage.closeHowToPlay();
+  await landingPage.verifyHowToPlayDialogVisible(false);
+  await expect(landingPage.howToPlayButton).toBeFocused();
+
+  await landingPage.openHowToPlay();
+  await page.keyboard.press("Escape");
+  await landingPage.verifyHowToPlayDialogVisible(false);
+  await expect(landingPage.howToPlayButton).toBeFocused();
 });
 
 test("loads default match UI with no saved game state", async ({
