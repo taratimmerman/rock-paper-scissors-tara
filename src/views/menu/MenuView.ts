@@ -38,6 +38,10 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
         event.preventDefault();
         this._showResetConfirmation(this._resetGameHandler);
         break;
+      case "open-how-to-play":
+        button.focus();
+        this._showHowToPlay();
+        break;
       case "open-settings":
         if (!this._settingsHandler) return;
         event.preventDefault();
@@ -65,6 +69,7 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
         </h1>
         <div class="menu-controls">
           <button id="start" class="btn-primary">${startText}</button>
+          <button id="open-how-to-play" class="btn-secondary">How to Play</button>
           <button id="open-settings" class="btn-secondary">Settings</button>
           ${
             this._data.hasDataToReset
@@ -244,6 +249,35 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
         },
       ],
       initialFocusActionId: "cancel",
+    });
+  }
+
+  private _showHowToPlay(): void {
+    const list = document.createElement("ul");
+    list.className = "how-to-play-list";
+
+    const tips = [
+      ["Tara:", " Beats Rock, Paper, and Scissors."],
+      ["Habit:", " Adapts when you repeat a move, so mix up your picks."],
+      [
+        "Win:",
+        " Win more matches than the computer, or take an unbeatable lead early.",
+      ],
+    ];
+
+    tips.forEach(([lead, message]) => {
+      const item = document.createElement("li");
+      const strong = document.createElement("strong");
+      strong.textContent = lead;
+      item.append(strong, document.createTextNode(message));
+      list.append(item);
+    });
+
+    this.modal.open({
+      title: "How to Play",
+      message: "Rock beats Scissors, Scissors beats Paper, Paper beats Rock.",
+      actions: [],
+      content: list,
     });
   }
 
