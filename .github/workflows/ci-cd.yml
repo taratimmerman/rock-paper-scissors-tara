@@ -53,6 +53,13 @@ jobs:
       - name: Build Project
         run: npm run build
 
+      - name: Check Build for E2E Override
+        run: |
+          if grep -qE '__E2E_NEXT_COMPUTER_MOVE__|process\.env' dist/*.js; then
+            echo "Production bundle contains an E2E override or process.env reference" >&2
+            exit 1
+          fi
+
       - name: Upload Build Artifacts
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
