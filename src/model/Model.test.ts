@@ -13,13 +13,19 @@ import {
 import { IComputerBrain } from "../utils/computer/IComputerBrain";
 import { createMockGameStorage } from "../test/mockGameStorage";
 
+function createMockComputerBrain(): IComputerBrain {
+  return {
+    calculateNextMove: jest.fn().mockReturnValue(MOVES.ROCK),
+  };
+}
+
 describe("Model facade", () => {
   beforeEach(() => localStorage.clear());
 
   afterEach(() => localStorage.clear());
 
   test("defaults to the maximum match limit when no setting is stored", () => {
-    const model = new Model(createMockGameStorage());
+    const model = new Model(createMockGameStorage(), createMockComputerBrain());
 
     expect(model.getMatchLimit()).toBe(DEFAULT_MATCH_LIMIT);
   });
@@ -38,7 +44,7 @@ describe("Model facade", () => {
       playerHealth: 70,
     });
     storage.getGlobalMatchNumber.mockReturnValue(8);
-    const model = new Model(storage);
+    const model = new Model(storage, createMockComputerBrain());
 
     expect(model.getPlayerScore()).toBe(4);
     expect(model.getComputerScore()).toBe(2);
@@ -77,7 +83,7 @@ describe("Model facade", () => {
     storage.getScore.mockImplementation((participant) =>
       participant === PARTICIPANTS.PLAYER ? 2 : 1,
     );
-    const model = new Model(storage);
+    const model = new Model(storage, createMockComputerBrain());
 
     model.incrementWinnerScore(PARTICIPANTS.PLAYER);
     model.registerComputerMove(MOVES.SCISSORS);
@@ -112,7 +118,7 @@ describe("Model facade", () => {
         participant === PARTICIPANTS.PLAYER ? playerScore : computerScore,
       );
       storage.getMatchLimit.mockReturnValue(matchLimit);
-      return new Model(storage);
+      return new Model(storage, createMockComputerBrain());
     }
 
     test("prioritizes the match limit over checkmate", () => {
@@ -167,7 +173,9 @@ describe("Model facade", () => {
       );
       storage.getMatchLimit.mockReturnValue(9);
 
-      expect(new Model(storage).getGlowState()).toEqual({
+      expect(
+        new Model(storage, createMockComputerBrain()).getGlowState(),
+      ).toEqual({
         player: "leader",
         computer: "danger",
         intensity: 1,
@@ -181,7 +189,7 @@ describe("Model facade", () => {
         storage.getScore.mockImplementation((participant) =>
           participant === PARTICIPANTS.PLAYER ? playerScore : 0,
         );
-        return new Model(storage);
+        return new Model(storage, createMockComputerBrain());
       };
 
       const glowState = createModelWithPlayerScore(10).getGlowState();
@@ -201,7 +209,10 @@ describe("Model facade", () => {
 
   describe("evaluateRound", () => {
     test("rejects a round when either move is missing", () => {
-      const model = new Model(createMockGameStorage());
+      const model = new Model(
+        createMockGameStorage(),
+        createMockComputerBrain(),
+      );
       model.registerPlayerMove(MOVES.ROCK);
       expect(() => model.evaluateRound()).toThrow(
         "Cannot evaluate round with missing moves.",
@@ -209,7 +220,10 @@ describe("Model facade", () => {
     });
 
     test("calculates and applies a winner's damage without changing scores", () => {
-      const model = new Model(createMockGameStorage());
+      const model = new Model(
+        createMockGameStorage(),
+        createMockComputerBrain(),
+      );
       model.setMatch({ ...DEFAULT_MATCH });
       model.registerPlayerMove(MOVES.ROCK);
       model.registerComputerMove(MOVES.SCISSORS);
@@ -227,7 +241,10 @@ describe("Model facade", () => {
     });
 
     test("applies tie damage to both participants and reports a double KO", () => {
-      const model = new Model(createMockGameStorage());
+      const model = new Model(
+        createMockGameStorage(),
+        createMockComputerBrain(),
+      );
       model.setMatch({
         ...DEFAULT_MATCH,
         playerHealth: DAMAGE_PER_TIE,
@@ -246,7 +263,10 @@ describe("Model facade", () => {
     });
 
     test("falls back to rock when Tara is unavailable", () => {
-      const model = new Model(createMockGameStorage());
+      const model = new Model(
+        createMockGameStorage(),
+        createMockComputerBrain(),
+      );
       model.registerPlayerMove(MOVES.TARA);
       model.registerComputerMove(MOVES.TARA);
 
@@ -260,7 +280,7 @@ describe("Model facade", () => {
       storage.getTaraCount.mockImplementation((participant) =>
         participant === PARTICIPANTS.PLAYER ? 1 : 0,
       );
-      const model = new Model(storage);
+      const model = new Model(storage, createMockComputerBrain());
       model.registerPlayerMove(MOVES.TARA);
       model.registerComputerMove(MOVES.ROCK);
 
@@ -285,7 +305,7 @@ describe("Model facade", () => {
     storage.getScore.mockImplementation((participant) =>
       participant === PARTICIPANTS.PLAYER ? 2 : 0,
     );
-    const model = new Model(storage);
+    const model = new Model(storage, createMockComputerBrain());
     expect(model.hasDataToReset()).toBe(true);
 
     model.registerPlayerMove(MOVES.ROCK);
@@ -312,7 +332,7 @@ describe("Model facade", () => {
   test("locks match limit changes while there is game data and unlocks after reset", () => {
     const storage = createMockGameStorage();
     storage.getGlobalMatchNumber.mockReturnValue(1);
-    const model = new Model(storage);
+    const model = new Model(storage, createMockComputerBrain());
 
     expect(model.isMatchLimitLocked()).toBe(true);
     model.setMatchLimit(9);
@@ -334,7 +354,10 @@ describe("Model facade", () => {
   ] as const)(
     "forceMatchWinner resolves health %s vs %s to %s",
     (playerHealth, computerHealth, expectedWinner) => {
-      const model = new Model(createMockGameStorage());
+      const model = new Model(
+        createMockGameStorage(),
+        createMockComputerBrain(),
+      );
       model.setMatch({
         ...DEFAULT_MATCH,
         playerHealth,

@@ -15,9 +15,7 @@ import {
   ComputerContext,
   IComputerBrain,
 } from "../utils/computer/IComputerBrain";
-import { AdaptiveComputer } from "../utils/computer/AdaptiveComputer";
 import { IGameStorage } from "../storage/IGameStorage";
-import { LocalStorageGameStorage } from "../storage/LocalStorageGameStorage";
 import {
   determineWinner,
   getDamageAmount,
@@ -47,10 +45,7 @@ export class Model implements IModel {
   private readonly moveTracker: MoveTracker;
   private readonly resettableModules: readonly ResettableModule[];
 
-  constructor(
-    gameStorage: IGameStorage = new LocalStorageGameStorage(),
-    computer: IComputerBrain = new AdaptiveComputer(),
-  ) {
+  constructor(gameStorage: IGameStorage, computer: IComputerBrain) {
     this.computer = computer;
     this.matchState = new MatchState(gameStorage);
     this.matchSettings = new MatchSettings(gameStorage);
