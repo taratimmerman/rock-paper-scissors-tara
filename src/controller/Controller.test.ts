@@ -7,18 +7,12 @@ import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
 import { DEFAULT_MATCH_LIMIT, MAX_ROUNDS, MOVES } from "../utils/dataUtils";
-import type { ThemePreference } from "../utils/dataObjectUtils";
-import { ThemeSettings } from "../theme/ThemeSettings";
-import { ThemeService } from "../theme/ThemeService";
+import { IThemeService } from "../theme/IThemeService";
 
 describe("Controller", () => {
   let controller: Controller;
   let mockModel: jest.Mocked<IModel>;
-  let themeService: ThemeService;
-  let mockThemeStorage: jest.Mocked<{
-    getThemePreference(): ThemePreference | null;
-    setThemePreference(theme: ThemePreference): void;
-  }>;
+  let themeService: jest.Mocked<IThemeService>;
   let mockViews: {
     arenaView: jest.Mocked<IArenaView>;
     controlsView: jest.Mocked<IControlsView>;
@@ -30,11 +24,11 @@ describe("Controller", () => {
 
   beforeEach(() => {
     delete document.documentElement.dataset.theme;
-    mockThemeStorage = {
-      getThemePreference: jest.fn().mockReturnValue(null),
-      setThemePreference: jest.fn(),
+    themeService = {
+      initialize: jest.fn(),
+      getPreference: jest.fn().mockReturnValue("system"),
+      setPreference: jest.fn(),
     };
-    themeService = new ThemeService(new ThemeSettings(mockThemeStorage));
     // 1. Setup Mock Model
     mockModel = {
       setDefaultMatchData: jest.fn(),
@@ -152,10 +146,10 @@ describe("Controller", () => {
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
   };
 
-  test("applies the model preference and coordinates theme selection", async () => {
+  test("initializes the theme service and coordinates theme selection", () => {
     controller.initialize();
 
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(themeService.initialize).toHaveBeenCalled();
     expect(mockViews.menuView.render).toHaveBeenCalledWith(
       expect.objectContaining({
         themePreference: "system",
@@ -167,8 +161,7 @@ describe("Controller", () => {
       mockViews.menuView.bindThemePreference.mock.calls[0][0];
     onThemePreference("dark");
 
-    expect(mockThemeStorage.setThemePreference).toHaveBeenCalledWith("dark");
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(themeService.setPreference).toHaveBeenCalledWith("dark");
     expect(mockViews.menuView.updateThemePreference).toHaveBeenCalledWith(
       "dark",
     );

@@ -6,7 +6,7 @@ import { IMenuView } from "../views/menu/IMenuView";
 import { IStatsView, StatsViewData } from "../views/stats/IStatsView";
 import { IStatusView } from "../views/status/IStatusView";
 import type { Move, Participant } from "../utils/dataObjectUtils";
-import { ThemeService } from "../theme/ThemeService";
+import { IThemeService } from "../theme/IThemeService";
 import {
   MAX_ROUNDS,
   MOVE_DISPLAY_NAMES,
@@ -35,7 +35,7 @@ export class Controller {
 
   constructor(
     model: IModel,
-    private readonly themeService: ThemeService,
+    private readonly themeService: IThemeService,
     views: ControllerViews,
   ) {
     this.model = model;
