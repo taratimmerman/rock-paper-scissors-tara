@@ -2,9 +2,15 @@ import { LocalStorageGameStorage } from "./LocalStorageGameStorage";
 import {
   DEFAULT_MATCH,
   MATCH_LIMIT_OPTIONS,
+  MOVES,
   PARTICIPANTS,
 } from "../utils/dataUtils";
+import type { IComputerBrain } from "../utils/computer/IComputerBrain";
 import { Model } from "../model/Model";
+
+const computer: IComputerBrain = {
+  calculateNextMove: () => MOVES.ROCK,
+};
 
 describe("LocalStorageGameStorage", () => {
   let storage: LocalStorageGameStorage;
@@ -63,7 +69,7 @@ describe("LocalStorageGameStorage", () => {
 
   test("keeps the match limit when the game data is reset", () => {
     storage.setMatchLimit(9);
-    const model = new Model(storage);
+    const model = new Model(storage, computer);
     model.setMatch({ ...DEFAULT_MATCH });
 
     model.resetGame();
