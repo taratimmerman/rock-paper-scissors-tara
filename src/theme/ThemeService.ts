@@ -1,7 +1,8 @@
 import type { ThemePreference } from "../utils/dataObjectUtils";
+import { IThemeService } from "./IThemeService";
 import { ThemeSettings } from "./ThemeSettings";
 
-export class ThemeService {
+export class ThemeService implements IThemeService {
   private systemThemeQuery?: MediaQueryList;
 
   constructor(private readonly themeSettings: ThemeSettings) {}
