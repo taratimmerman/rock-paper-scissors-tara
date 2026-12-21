@@ -8,7 +8,7 @@ export const defaultStats: Stats = {
 export const defaultProgress: Progress = {
   match: 1,
   round: 1,
-  matchLimit: 99,
+  matchLimit: 9,
 };
 
 export const MAX_TARA_MOVES = 3;
