@@ -27,6 +27,11 @@
   "engines": {
     "node": ">=20"
   },
+  "targets": {
+    "default": {
+      "context": "browser"
+    }
+  },
   "author": "Tara Timmerman",
   "license": "MIT",
   "devDependencies": {
