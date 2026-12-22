@@ -2,6 +2,8 @@
 
 An adaptive, browser-based rock-paper-scissors game built with TypeScript and Parcel. It includes a computer opponent, match and score tracking, unit tests, and Playwright end-to-end tests.
 
+This is a capstone project. Learn more about the build and design [on my portfolio](https://taratimmerman.github.io/portfolio/rock-paper-scissors-tara).
+
 ## Scripts
 
 - `npm start` - serve the app locally and open it in the browser.
