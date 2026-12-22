@@ -12,6 +12,8 @@ describe("MenuView", () => {
     document.getElementById("reset-game-state") as HTMLButtonElement;
   const getSettingsBtn = () =>
     document.getElementById("open-settings") as HTMLButtonElement;
+  const getAboutBtn = () =>
+    document.getElementById("open-about") as HTMLButtonElement;
 
   beforeEach(() => {
     document.body.innerHTML = `
@@ -156,6 +158,26 @@ describe("MenuView", () => {
   });
 
   describe("Interaction Bindings", () => {
+    test("opens the About modal", () => {
+      getAboutBtn().click();
+
+      expect(modal.open).toHaveBeenCalledTimes(1);
+      const options = modal.open.mock.calls[0][0] as ModalOptions;
+      expect(options.title).toBe("About");
+      expect(options.actions).toEqual([]);
+      expect(options.content?.className).toBe("about-copy");
+      expect(options.content?.textContent).toContain(
+        "This is a capstone project, learn more",
+      );
+
+      const link = options.content?.querySelector<HTMLAnchorElement>("a");
+      expect(link?.href).toBe(
+        "https://taratimmerman.github.io/portfolio/rock-paper-scissors-tara",
+      );
+      expect(link?.target).toBe("_blank");
+      expect(link?.rel).toBe("noopener noreferrer");
+    });
+
     test("triggers 'Start' handler on click", () => {
       const handler = jest.fn();
       view.bindStartMatch(handler);
