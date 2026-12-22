@@ -79,7 +79,11 @@ test("the title logo and text stack on touch-sized screens", async ({
       exact: true,
     });
     const resetButton = page.getByRole("button", {
-      name: "Reset Game State",
+      name: "Reset Game",
+      exact: true,
+    });
+    const aboutButton = page.getByRole("button", {
+      name: "About",
       exact: true,
     });
 
@@ -91,6 +95,7 @@ test("the title logo and text stack on touch-sized screens", async ({
       expect(continueButton).toBeInViewport(),
       expect(howToPlayButton).toBeInViewport(),
       expect(settingsButton).toBeInViewport(),
+      expect(aboutButton).toBeInViewport(),
       expect(resetButton).toBeInViewport(),
     ]);
 
@@ -176,6 +181,29 @@ test("opens and closes How to Play from the menu", async ({
   await page.keyboard.press("Escape");
   await landingPage.verifyHowToPlayDialogVisible(false);
   await expect(landingPage.howToPlayButton).toBeFocused();
+});
+
+test("opens and closes About from the menu", async ({ page }) => {
+  const aboutButton = page.getByRole("button", {
+    name: "About",
+    exact: true,
+  });
+  const aboutDialog = page.getByRole("dialog", { name: "About" });
+
+  await aboutButton.click();
+  await expect(aboutDialog).toBeVisible();
+  await expect(aboutDialog).toContainText(
+    "This is a capstone project, learn more here.",
+  );
+
+  await aboutDialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(aboutDialog).toBeHidden();
+  await expect(aboutButton).toBeFocused();
+
+  await aboutButton.click();
+  await page.keyboard.press("Escape");
+  await expect(aboutDialog).toBeHidden();
+  await expect(aboutButton).toBeFocused();
 });
 
 test("loads default match UI with no saved game state", async ({

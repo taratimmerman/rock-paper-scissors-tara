@@ -47,6 +47,10 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
         event.preventDefault();
         this._settingsHandler();
         break;
+      case "open-about":
+        button.focus();
+        this._showAbout();
+        break;
     }
   };
 
@@ -71,9 +75,10 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
           <button id="start" class="btn-primary">${startText}</button>
           <button id="open-how-to-play" class="btn-secondary">How to Play</button>
           <button id="open-settings" class="btn-secondary">Settings</button>
+          <button id="open-about" class="btn-secondary">About</button>
           ${
             this._data.hasDataToReset
-              ? '<button id="reset-game-state" class="btn-secondary">Reset Game State</button>'
+              ? '<button id="reset-game-state" class="btn-secondary">Reset Game</button>'
               : ""
           }
         </div>
@@ -243,7 +248,7 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
         },
         {
           id: "reset",
-          label: "Reset Game State",
+          label: "Reset Game",
           onSelect: onConfirm,
           variant: "danger",
         },
@@ -278,6 +283,31 @@ export default class MenuView extends View<MenuViewData> implements IMenuView {
       message: "Rock beats Scissors, Scissors beats Paper, Paper beats Rock.",
       actions: [],
       content: list,
+    });
+  }
+
+  private _showAbout(): void {
+    const paragraph = document.createElement("p");
+    paragraph.className = "about-copy";
+
+    const link = document.createElement("a");
+    link.href =
+      "https://taratimmerman.github.io/portfolio/rock-paper-scissors-tara";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "here";
+
+    paragraph.append(
+      document.createTextNode("This is a capstone project, learn more "),
+      link,
+      document.createTextNode("."),
+    );
+
+    this.modal.open({
+      title: "About",
+      message: "",
+      actions: [],
+      content: paragraph,
     });
   }
 

@@ -55,8 +55,8 @@ export class LandingPage {
   async resetGame(): Promise<void> {
     await this.resetGameButton.click();
     await this.page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Reset Game State", exact: true })
+      .getByRole("dialog", { name: "Reset saved game data?" })
+      .getByRole("button", { name: "Reset Game", exact: true })
       .click();
   }
 
