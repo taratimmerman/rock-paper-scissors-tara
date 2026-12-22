@@ -88,6 +88,7 @@ describe("MenuView", () => {
         "start",
         "open-how-to-play",
         "open-settings",
+        "open-about",
         "reset-game-state",
       ]);
     });
